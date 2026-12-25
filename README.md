@@ -4,7 +4,7 @@ One launcher for all the games, for Windows and Mac. It keeps every game up to d
 
 ## Get it
 
-Download the latest installer from the [releases page](https://github.com/mandeep-bajwa/rubber-regime/releases):
+Download the latest installer from the [releases page](https://github.com/mandeep-bajwa/cousin-arcade/releases):
 
 * **Windows:** `Cousin-Arcade-Windows-Setup.exe`. Windows may say it does not know the app. Choose **More info**, then **Run anyway**.
 * **Mac:** `Cousin-Arcade-Mac-Apple-Silicon.zip` for M1 and newer, `Cousin-Arcade-Mac-Intel.zip` for older Macs. Unzip, move the app to Applications and open it. The first time, macOS blocks it. Go to **System Settings, Privacy & Security**, scroll down and choose **Open Anyway**.
@@ -15,7 +15,7 @@ Open a game, make a room and send the invite link or code. Friends paste it into
 
 ## Release something
 
-Everything the launcher shows comes from `catalog.json` on this branch. Launchers look for changes when they start, every 20 minutes, and before a game opens.
+Everything the launcher shows comes from `catalog.json` on the `main` branch. Launchers look for changes when they start, every 20 minutes, and before a game opens.
 
 First run `npm install`. Then:
 
@@ -41,4 +41,4 @@ Commit and push the result to release it. A game is a folder with an `index.html
 
 `node tools/build.mjs` makes the installers. They only need rebuilding when `shell` in `launcher/boot.js` goes up, for example for a new Electron. Everything else reaches people through the launcher.
 
-If a repository called `cousin-arcade` appears with a `catalog.json` on its `main` branch, launchers read that too and use whichever catalog has the higher number.
+Launchers up to 1.3 also read the old `arcade` branch of the rubber-regime repository. Leave it in place; the higher catalog number wins, so this repository is the one they follow.
