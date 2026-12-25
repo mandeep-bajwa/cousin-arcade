@@ -12,7 +12,7 @@ const pretty = (m, o = {}) => {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, LOOK.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 w9=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw9=instanceMatrix*w9;\n#endif\nvWp=(modelMatrix*w9).xyz;}');
-    const grain = { ground: 'float a9=o9(p9*.045),b9=n9(p9*.9)*.6+n9(p9*2.3)*.4,k9=clamp(1.3-fwidth(p9.x)*2.2-fwidth(p9.y)*2.2,0.,1.),c9=n9(p9*vec2(9.,7.));diffuseColor.rgb*=.8+a9*.44;diffuseColor.rgb*=1.+((b9-.5)*.17+(c9-.5)*.13*k9)*clamp(1.6-fwidth(p9.x),0.,1.);', road: 'float k9=clamp(1.2-(fwidth(p9.x)+fwidth(p9.y))*5.,0.,1.);diffuseColor.rgb*=.9+o9(p9*.11)*.2;diffuseColor.rgb*=1.+(h9(floor(p9*26.))-.5)*.2*k9;diffuseColor.rgb*=1.-.16*smoothstep(.62,.8,n9(p9*vec2(.5,.35)))*k9;', rock: 'vec2 q9=vec2(vWp.x+vWp.z,vWp.y*2.2);diffuseColor.rgb*=.72+o9(q9*.5)*.55;' }[o.grain] || '';
+    const grain = { ground: 'float a9=o9(p9*.045),b9=n9(p9*.9)*.6+n9(p9*2.3)*.4,k9=clamp(1.3-fwidth(p9.x)*2.2-fwidth(p9.y)*2.2,0.,1.),c9=n9(p9*vec2(9.,7.));diffuseColor.rgb*=.8+a9*.44;diffuseColor.rgb*=1.+((b9-.5)*.17+(c9-.5)*.2*k9)*clamp(1.6-fwidth(p9.x),0.,1.);', road: 'float k9=clamp(1.2-(fwidth(p9.x)+fwidth(p9.y))*5.,0.,1.);diffuseColor.rgb*=.9+o9(p9*.11)*.2;diffuseColor.rgb*=1.+(h9(floor(p9*26.))-.5)*.2*k9;diffuseColor.rgb*=1.-.16*smoothstep(.62,.8,n9(p9*vec2(.5,.35)))*k9;', rock: 'vec2 q9=vec2(vWp.x+vWp.z,vWp.y*2.2);diffuseColor.rgb*=.72+o9(q9*.5)*.55;' }[o.grain] || '';
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;\n' + NOISE + HAZE).replace('#include <color_fragment>', '#include <color_fragment>\n{vec2 p9=vWp.xz;' + grain + '}')
       .replace('#include <envmap_fragment>', o.flat ? '' : `{float r9=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);outgoingLight+=mix(uHz,uSc,.35)*r9*${(o.rim === undefined ? .3 : o.rim).toFixed(2)}*(.35+diffuseColor.rgb);}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb=haze9(gl_FragColor.rgb,vWp);');
@@ -23,8 +23,8 @@ const water = (y, deep, size = 5200) => {
   const D = new THREE.Color(deep), m = new THREE.ShaderMaterial({ uniforms: { ...LOOK.u, uD: { value: D } }, vertexShader: 'varying vec3 vWp;void main(){vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying vec3 vWp;uniform vec3 uD,uZe;uniform float uT;' + NOISE + HAZE + `
 void main(){vec2 p=vWp.xz;vec3 V=normalize(cameraPosition-vWp);float l=length(cameraPosition-vWp),k=1./(1.+l*.012);float e=.25;vec2 q=p*.22+uT*vec2(.21,.13),r=p*.61-uT*vec2(.17,.31);
 float a=o9(q)+n9(r)*.35;vec2 g=vec2(o9(q+vec2(e,0.))+n9(r+vec2(e,0.))*.35-a,o9(q+vec2(0.,e))+n9(r+vec2(0.,e))*.35-a);vec3 N=normalize(vec3(-g.x*2.6*k,1.,-g.y*2.6*k));
-float f=pow(1.-max(0.,dot(N,V)),4.);vec3 R=reflect(-V,N);vec3 sk=mix(uHz,uZe,smoothstep(0.,.6,R.y));vec3 c=uD*(.72+a*.5);c=mix(c,sk,clamp(.08+f*.72,0.,.8));
-float s=max(0.,dot(R,uSun));c+=uSc*(pow(s,240.)*2.2+pow(s,24.)*.22);c+=smoothstep(.74,.86,a)*.1*k;gl_FragColor=vec4(haze9(c,vWp),1.);}` });
+float f=pow(1.-max(0.,dot(N,V)),4.);vec3 R=reflect(-V,N);vec3 sk=mix(uHz,uZe,smoothstep(0.,.6,R.y));vec3 c=uD*(.84+a*.26);c=mix(c,sk,clamp(.08+f*.72,0.,.8));
+float s=max(0.,dot(R,uSun));c+=uSc*(pow(s,240.)*2.2+pow(s,24.)*.22);c+=smoothstep(.86,1.,a)*.08*k;gl_FragColor=vec4(haze9(c,vWp),1.);}` });
   const g = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m); g.rotation.x = -Math.PI / 2; g.position.y = y; g.frustumCulled = false; g.water = 1; return g;
 };
 const Sky = {

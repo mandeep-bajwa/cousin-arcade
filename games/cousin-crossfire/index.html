@@ -1090,6 +1090,8 @@ S.players.forEach((q,i)=>pot(q,i===S.turn&&!anim&&S.phase==='play'));
   else if(f.k==='txt'){const z=Math.max(22,17/sc);c.font=`800 ${z}px ${face()}`;c.textAlign='center';c.strokeStyle='#14160f';c.lineWidth=5;c.strokeText(f.s,f.x,f.y-34-f.t*24);c.fillStyle='#f0bf35';c.fillText(f.s,f.x,f.y-34-f.t*24)}}
  c.restore()}
 
+// F3 shows how fast the game is running
+{const l=[];let e=null,p=0,n=0;const go=t=>{if(!e||e.hidden)return;requestAnimationFrame(go);if(p)l.push(t-p);p=t;if(l.length>240)l.shift();if(++n%40||!l.length)return;const s=[...l].sort((a,b)=>a-b);e.textContent=Math.round(1000*l.length/l.reduce((a,b)=>a+b,0))+' frames a second\nslowest '+s[s.length-1].toFixed(1)+' ms'};addEventListener('keydown',k=>{if(k.key!=='F3')return;k.preventDefault();if(!e){e=document.createElement('pre');e.style.cssText='position:fixed;right:14px;top:60px;margin:0;z-index:99;padding:8px 12px;border-radius:8px;background:rgba(10,12,24,.85);color:#fff;font:600 13px/1.4 system-ui;pointer-events:none';e.hidden=true;document.body.append(e)}e.hidden=!e.hidden;p=0;l.length=0;requestAnimationFrame(go)})}
 if(/Electron\//.test(navigator.userAgent)){$('quitB').hidden=false;$('quitB').onclick=()=>closeGame()} // only in the arcade launcher
 if(!store.get('seen'))$('help').hidden=false;size();looks();badges();demo();if(NET&&/^#[A-Z2-9]{5}$/i.test(location.hash)){$('code').value=location.hash.slice(1).toUpperCase();tab(true)}requestAnimationFrame(frame);
 const hot=null;

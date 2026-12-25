@@ -45,9 +45,11 @@ class Store extends EventEmitter {
     return this.checking = (async () => {
       this.emit('change');
       try {
-        const got = await Promise.allSettled(cfg.sources.map(async b => { const c = goodCatalog(JSON.parse((await this.get('catalog.json?t=' + Date.now(), null, 5e6, b)).toString('utf8'))); if (!c) throw new Error('Bad catalog'); return [c, b]; })), good = got.filter(x => x.status === 'fulfilled').map(x => x.value).sort((a, b) => b[0].rev - a[0].rev)[0]; if (!good) throw got[0].reason;
+        // A connection that has gone stale (sleep, a VPN switching) fails at once and works on the next try, so do not call that offline.
+        let got, good; for (const pause of [0, 1200, 4000]) { if (pause) { await new Promise(r => setTimeout(r, pause)); if (this.reset) await this.reset().catch(() => { }); }
+        got = await Promise.allSettled(cfg.sources.map(async b => { const c = goodCatalog(JSON.parse((await this.get('catalog.json?t=' + Date.now(), null, 5e6, b)).toString('utf8'))); if (!c) throw new Error('Bad catalog'); return [c, b]; })); good = got.filter(x => x.status === 'fulfilled').map(x => x.value).sort((a, b) => b[0].rev - a[0].rev)[0]; if (good) break; } if (!good) throw got[0].reason;
         const c = good[0]; this.online = true; if (c.rev >= this.cat.rev) { this.state.source = good[1]; this.save(); this.cat = c; writeJson(path.join(this.dir, 'catalog.json'), c); }
-      } catch (e) { this.online = false; this.why = String(e && e.message || e); }
+      } catch (e) { this.online = false; this.why = String(e && e.message || e); clearTimeout(this.again); this.again = setTimeout(() => this.refresh(), 45e3); if (this.again.unref) this.again.unref(); }
       this.checked = Date.now(); this.checking = null; this.emit('change');
       await this.launcher().catch(() => { }); await this.art(); for (const g of this.cat.games) if (this.state.installed[g.id] && this.stale(g)) this.install(g.id).catch(() => { });
     })();

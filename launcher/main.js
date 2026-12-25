@@ -19,7 +19,7 @@ function start() {
   app.on('activate', () => showUi());
   app.whenReady().then(() => {
     if (app.isPackaged) app.setAsDefaultProtocolClient(SCHEME);
-    store = new Store(app.getPath('userData'), ARCADE.seed, (u, o) => net.fetch(u, o));
+    store = new Store(app.getPath('userData'), ARCADE.seed, (u, o) => net.fetch(u, o)); store.reset = () => session.defaultSession.closeAllConnections();
     menu(); let t = 0; store.on('change', () => { clearTimeout(t); t = setTimeout(push, 30); }); showUi();
     // First start: put in every game that came with the launcher.
     (async () => { await store.art(); for (const g of store.cat.games) if (!store.state.installed[g.id] && !store.state.removed[g.id] && fs.existsSync(path.join(ARCADE.seed, g.package.path))) await store.install(g.id).catch(() => { }); await store.refresh(); })();
