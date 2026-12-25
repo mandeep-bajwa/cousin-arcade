@@ -17,7 +17,7 @@ class Rumble {
     this.net = !!this.crew; this.crew = (this.crew || CREW.slice(0, 4).map(c => ({ n: c.n, slot: null }))).map((c, i) => ({ ...CREW[i], ...c })); this.N = this.crew.length; this.score = this.crew.map(() => 0); this.tape = new Tape(.07); this.I = {}; this.round = 0; this.t = 0; this.camx = 0; this.build(); this.next();
   }
   build() {
-    const a = this.arena; G.clear([0x58c4cf, 0xffb27a, 0xb9a5f0][a], 60, 190); const st = G.stat, m = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshPhongMaterial({ color: [0x1597a5, 0xe0633f, 0x5b46b8][a], shininess: 60 })); m.rotation.x = -Math.PI / 2; m.position.y = -12; G.world.add(m);
+    const a = this.arena; G.clear([0xa6e2e4, 0xffc592, 0xcdbdf6][a], 70, 620, [{ zen: 0x2f8fd0, clouds: .9 }, { zen: 0xd9603f, sun: [.42, .5, -.6], sunC: 0xffe0a0, clouds: 1 }, { zen: 0x5a45b8, sun: [-.4, .6, .6], sunC: 0xffd7f0, clouds: .9 }][a]); const st = G.stat; G.world.add(water(-12, [0x12869a, 0xc4523a, 0x4c3aa6][a], 3000));
     this.hw = a === 2 ? 11.7 : 12; this.hd = a === 2 ? 9.1 : 8;
     if (a < 2) { st.box(0, -1.2, 0, 24, 1.2, 16, 0, a ? 0x8a7f9c : 0xe9dcc4); st.box(0, -6, 0, 20, 4.8, 12, 0, a ? 0x5c5270 : 0xc9614a); for (let x = -9; x <= 9; x += 3) for (const z of [-6.05, 6.05]) st.box(x, -4.2, z, 1.4, 1.8, .1, 0, 0xffe9a8); for (const [x, z, w, d] of [[0, -7.85, 24, .3], [0, 7.85, 24, .3], [-11.85, 0, .3, 16], [11.85, 0, .3, 16]]) st.box(x, -.05, z, w, .1, d, 0, PAL.yel); }
     if (a === 0) { for (let x = -10; x < 12; x += 4) for (let z = -6; z < 8; z += 4) if ((x + z) % 8 === 0) st.box(x, -.04, z, 3.8, .06, 3.8, 0, 0xdccaa9); st.post(0, -14, -20, 1.4, 34, PAL.tom); st.box(0, 19, -9, 2, 1.6, 30, 0, PAL.tom); st.box(0, 18, -20, 4, 3, 4, 0, PAL.cream); }

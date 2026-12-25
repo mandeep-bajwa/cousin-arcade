@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 17,
+  "rev": 21,
   "launcher": {
     "version": "1.4.0",
     "shell": 1,
@@ -32,15 +32,24 @@
         "path": "art/cousin-crossfire.jpg",
         "sha256": "74b8a6dc86270d0d7572fadaf814cb349ea890fcb87e61e5145ca74e309ee2e8"
       },
-      "version": "1.0",
+      "version": "1.1",
       "package": {
-        "path": "packages/cousin-crossfire-1.0.zip",
-        "sha256": "72b39c0ae66fad23a4c05f9fa3a127a50d7e8d80e6d826123e4330170489efa2",
-        "size": 86315
+        "path": "packages/cousin-crossfire-1.1.zip",
+        "sha256": "d5c56355e7f81c5455458fb246ded2431e971fabc92661e9b4d8487e3623e287",
+        "size": 87673
       },
       "added": "2026-12-25",
       "updated": "2026-12-25",
       "notes": [
+        {
+          "version": "1.1",
+          "date": "2026-12-25",
+          "items": [
+            "Quit game button on the main menu",
+            "Glow, haze, soil texture and brighter explosions",
+            "Shells fly smoothly on fast screens"
+          ]
+        },
         {
           "version": "1.0",
           "date": "2026-12-25",
@@ -68,15 +77,26 @@
         "path": "art/cinderwake.jpg",
         "sha256": "5432b16f198b41e5e6411049cbdedd91961f5108bca8301ede6a21b53b4c0d9a"
       },
-      "version": "1.2",
+      "version": "1.3",
       "package": {
-        "path": "packages/cinderwake-1.2.zip",
-        "sha256": "c1a67bf5bcf0fc8e34ddd72b29494e202f7b454ff8cdfad1255b790367eb855d",
-        "size": 944017
+        "path": "packages/cinderwake-1.3.zip",
+        "sha256": "5a89793f224ae5ce3ce95ce6de3f8d07c1bb6182d48eb744078d57fdd1b8940f",
+        "size": 946364
       },
       "added": "2026-12-25",
       "updated": "2026-12-25",
       "notes": [
+        {
+          "version": "1.3",
+          "date": "2026-12-25",
+          "items": [
+            "Driving is smoother: detail adjusts itself to keep the frame rate up, and turning no longer makes the game sort the whole map again",
+            "See the whole battlefield when driving, with less haze and enemies visible in the open from much farther away",
+            "Third person camera sits farther back. Mouse wheel moves it, and Settings has field of view and distance",
+            "Stronger sunlight, shadows over a wider area, denser ground cover and sharper surfaces",
+            "Quit game button on the main menu, and F3 shows the frame rate"
+          ]
+        },
         {
           "version": "1.2",
           "date": "2026-12-25",
@@ -119,15 +139,26 @@
         "path": "art/rubber-regime.jpg",
         "sha256": "d21b2bf104371e96ab3a4d2819c2097ac225bcd8795bbc151e786ff12d566ddd"
       },
-      "version": "1.2",
+      "version": "1.3",
       "package": {
-        "path": "packages/rubber-regime-1.2.zip",
-        "sha256": "b1d124479d02d9cd3cdfc51c8ad55b3ef04913dd7e4d7351921b175385b9966b",
-        "size": 311903
+        "path": "packages/rubber-regime-1.3.zip",
+        "sha256": "c762a6bf8c9de9e92c4a630b7fbad28159f5b8bc2bf2e8ff256e6321a2814bad",
+        "size": 320955
       },
       "added": "2026-12-25",
       "updated": "2026-12-25",
       "notes": [
+        {
+          "version": "1.3",
+          "date": "2026-12-25",
+          "items": [
+            "Smooth movement on fast screens: every frame is new, instead of 60 a second",
+            "Much farther view in the war and on the highway, with the camera pulled back. Mouse wheel moves it in and out while driving",
+            "Field of view and camera distance settings",
+            "New skies, sea, hills, city lights, grass, glow and sharper shadows",
+            "Quit game button on the main menu, and F3 shows the frame rate"
+          ]
+        },
         {
           "version": "1.2",
           "date": "2026-12-25",
@@ -176,15 +207,24 @@
         "path": "art/thawbreakers.jpg",
         "sha256": "369fee9eb6f2be1f8dafffafa72f23bf4690a1a244dee48b2410946a63cc0f19"
       },
-      "version": "1.0",
+      "version": "1.1",
       "package": {
-        "path": "packages/thawbreakers-1.0.zip",
-        "sha256": "716c8af33732111dab3d1e271b67b342f7e7d6471a0367d3eb86b77828ea3d5e",
-        "size": 81684
+        "path": "packages/thawbreakers-1.1.zip",
+        "sha256": "a53c834539ec5e0fc2b5d24144f426dd9ca0a0c0b0b9805a579d7487404d8caf",
+        "size": 82660
       },
       "added": "2026-12-25",
       "updated": "2026-12-25",
       "notes": [
+        {
+          "version": "1.1",
+          "date": "2026-12-25",
+          "items": [
+            "Quit game button on the main menu",
+            "Glow around lanterns and embers, soft shadows, and the cave carries on past the edges of a wide screen",
+            "Animations run at the right speed on fast screens"
+          ]
+        },
         {
           "version": "1.0",
           "date": "2026-12-25",

@@ -58,16 +58,16 @@ class War {
     for (let i = 0; i < 3; i++) { this.addU('lug', 0, -41 + i * 1.5, 33); this.addU('lug', 1, 41 - i * 1.5, -33); } for (let i = 0; i < 3; i++) { this.addU('bru', 0, -39, 24 + i * 1.6); this.addU('bru', 1, 39, -24 - i * 1.6); }
     this.ai = { t: 4, wave: this.D.wave, n: 0, list: this.diff ? ['dep', 'gym', 'boi', 'tow', 'gar', 'dep', 'boi', 'tow', 'gym', 'sil', 'boi', 'tow', 'tow'] : ['gym', 'boi', 'dep', 'tow', 'boi', 'gar'], train: 0 };
   }
-  hears(x, z) { const c = this.ctrl; return Math.hypot(x - (c ? c.x : this.cx), z - (c ? c.z : this.cz)) < (c ? 45 : this.zoom * 1.3); }
+  hears(x, z) { const c = this.ctrl; return Math.hypot(x - (c ? c.x : this.cx), z - (c ? c.z : this.cz)) < (c ? 80 : this.zoom * 1.3); }
   say(tm, t, bad, s) { Net.say(p => tm < 0 || p.tm === tm, t, bad, s); }
   terrain() {
     const real = Math.random; let sd = 4711; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; try { this.terrain2(); } finally { Math.random = real; }
   }
   terrain2() {
-    G.clear(0x3cb4bd, 120, 330); const W = G.world, sh = new THREE.Shape(); for (let i = 0; i <= 160; i++) { const a = i / 160 * TAU, r = edgeR(a); sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, -Math.sin(a) * r); }
+    G.clear(0xa9dfe4, 180, 1500, { zen: 0x2f8fd0, sun: [.5, .72, .46], clouds: .9, hills: .2, hillC: 0x5f9fa6 }); const W = G.world, sh = new THREE.Shape(); for (let i = 0; i <= 160; i++) { const a = i / 160 * TAU, r = edgeR(a); sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, -Math.sin(a) * r); }
     for (const p of PITS) { const h = new THREE.Path(); for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU; h[i ? 'lineTo' : 'moveTo'](p[0] + Math.cos(a) * p[2], -p[1] + Math.sin(a) * p[3]); } sh.holes.push(h); }
     const g = new THREE.ExtrudeGeometry(sh, { depth: 9, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, -9, 0); const P = g.attributes.position; for (let i = 0; i < P.count; i++) if (P.getY(i) < -5) { P.setX(i, P.getX(i) * .95); P.setZ(i, P.getZ(i) * .95); } g.computeVertexNormals();
-    const tex = canvasTex(1536, 1140, (c, w, h) => {
+    const tex = canvasTex(3072, 2280, (c, w, h) => { c.scale(2, 2); w /= 2; h /= 2;
       const X = x => (x + 70) / 140 * w, Z = z => (z + 52) / 104 * h; c.fillStyle = '#a5d6a0'; c.fillRect(0, 0, w, h);
       for (let i = 0; i < 260; i++) { c.fillStyle = pick(['#98cc95', '#b3dfaa', '#9fd29b']); c.beginPath(); c.ellipse(rnd(0, w), rnd(0, h), rnd(12, 60), rnd(8, 34), rnd(0, 3), 0, 7); c.fill(); }
       c.lineCap = 'round'; c.lineJoin = 'round'; for (const [col, wd] of [['#d2b78a', 58], ['#e6cfa2', 44]]) { c.strokeStyle = col; c.lineWidth = wd; for (const s of [1, -1]) { c.beginPath(); c.moveTo(X(-46 * s), Z(27 * s)); c.quadraticCurveTo(X(-22 * s), Z(6 * s), X(0), Z(0)); c.stroke(); c.beginPath(); c.moveTo(X(-46 * s), Z(27 * s)); c.quadraticCurveTo(X(-34 * s), Z(42 * s), X(0), Z(40 * s)); c.quadraticCurveTo(X(34 * s), Z(38 * s), X(45 * s), Z(8 * s)); c.lineTo(X(46 * s), Z(-22 * s)); c.stroke(); } }
@@ -76,10 +76,13 @@ class War {
       for (let i = 0; i < 700; i++) { c.fillStyle = pick(['#86bd86', '#fff1d6', '#c8e8bd', '#7db37f']); c.fillRect(rnd(0, w), rnd(0, h), 4, 4); }
     });
     const uv = g.attributes.uv; for (let i = 0; i < P.count; i++) uv.setXY(i, (P.getX(i) + 70) / 140, 1 - (P.getZ(i) + 52) / 104);
-    const m = new THREE.Mesh(g, [new THREE.MeshPhongMaterial({ map: tex, shininess: 4 }), new THREE.MeshPhongMaterial({ color: 0xc07a56, shininess: 4, flatShading: true })]); m.receiveShadow = true; W.add(m); this.mapImg = tex.image;
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshPhongMaterial({ color: 0x1597a5, shininess: 70 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -13; W.add(sea);
+    const m = new THREE.Mesh(g, [pretty(new THREE.MeshPhongMaterial({ map: tex, shininess: 4 }), { grain: 'ground', rim: 0 }), pretty(new THREE.MeshPhongMaterial({ color: 0xd08a62, shininess: 4 }), { grain: 'rock', rim: .1 })]); m.receiveShadow = true; W.add(m); this.mapImg = tex.image;
+    W.add(water(-13, 0x12869a));
     const st = G.stat; let n = 0; for (let i = 0; i < 1500 && n < 95; i++) { const x = rnd(-60, 60), z = rnd(-44, 44); if (!land(x, z, 1.2) || Math.hypot(Math.abs(x) - 46, z + Math.sign(x) * 27) < 20 && x * z < 0 || this.nodes && this.nodes.some(o => Math.hypot(o.x - x, o.z - z) < 7) || Math.abs(z) < 5 || land(x, z, 5) && Math.random() < .75) continue; n++; const s = rnd(.7, 1.25), k = Math.random(); if (k < .6) { st.post(x, 0, z, .18 * s, 1 * s, 0x9a6a45); st.cone(x, .7 * s, z, 1.15 * s, 1.7 * s, 0x3f9a76); st.cone(x, 1.6 * s, z, .85 * s, 1.5 * s, 0x56b388); } else if (k < .85) { st.sph(x, .15, z, .55 * s, 0xb7b2c4); st.sph(x + .5 * s, .1, z + .2, .35 * s, 0xa29cb4); } else { st.sph(x, .35 * s, z, .6 * s, 0x6cc08f); st.sph(x + .4, .3, z + .3, .4 * s, 0x82d0a0); } }
-    for (let i = 0; i < 30; i++) { const a = rnd(0, TAU), r = rnd(95, 170); st.sph(Math.cos(a) * r, -13.5, Math.sin(a) * r, rnd(1.5, 5), pick([0xc07a56, 0xa5d6a0, 0xb7b2c4])); } st.end();
+    for (let i = 0; i < 30; i++) { const a = rnd(0, TAU), r = rnd(95, 170); st.sph(Math.cos(a) * r, -13.5, Math.sin(a) * r, rnd(1.5, 5), pick([0xc07a56, 0xa5d6a0, 0xb7b2c4])); }
+    /* far islands, and grass, flowers and pebbles underfoot */
+    for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + rnd(-.1, .1), r = rnd(230, 760), x = Math.cos(a) * r, z = Math.sin(a) * r, s = rnd(10, 30); for (let j = 0; j < 5; j++) { const X = x + rnd(-s, s) * 1.3, Z = z + rnd(-s, s), e = s * rnd(.5, 1); st.ell(X, -14, Z, e * 1.3, e * .3, e * 1.05, 0, pick([0xb5805e, 0xc99a70])); st.ell(X, -14, Z, e * 1.02, e * rnd(.55, .95), e * .84, 0, pick([0x7dbb86, 0x5fa878])); } }
+    for (let i = 0; i < 5200; i++) { const x = rnd(-62, 62), z = rnd(-46, 46); if (!land(x, z, 1) || Math.hypot(Math.abs(x) - 47, z + Math.sign(x) * 27) < 9 && x * z < 0 || Math.hypot(x, z) < 7) continue; const k = Math.random(), s = rnd(.7, 1.3); if (k < .8) for (let j = 0; j < 3; j++) st.cone(x + rnd(-.16, .16), -.02, z + rnd(-.16, .16), .035 * s, rnd(.18, .4) * s, pick([0x6fb27b, 0x5aa06c, 0x86c48a, 0x4f9465])); else if (k < .9) { st.cone(x, -.02, z, .025, .3 * s, 0x5aa06c); st.sph(x, .32 * s, z, .07 * s, pick([0xfff1d6, 0xffc52e, 0xff8fb0])); } else st.sph(x, 0, z, .09 * s, pick([0xb7b2c4, 0x9b93ad])); } st.end();
   }
   /* ----- creating and removing things ----- */
   addU(k, tm, x, z, id) {
@@ -277,7 +280,7 @@ class War {
   pilots(dt) { for (const { u, I } of [...this.pil.values()]) this.steer(u, I, dt); G.em = null; }
   input(dt) {
     if (this.done) return; if (this.ctrl) { if (this.ctrl.gone || this.ctrl.dying) this.drop('Your unit is out cold for good'); else return this.pilot(); } const k = In.k, h = In.hit, sp = this.zoom * 1.1 * dt; let mx = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), mz = (k.KeyS || k.ArrowDown ? 1 : 0) - (k.KeyW || k.ArrowUp ? 1 : 0); if (In.win && !In.b[0] && !In.touch) { if (In.ex > G.W - 8) mx = 1; if (!In.ui) { if (In.ex < 8) mx = -1; if (In.ey < 8) mz = -1; if (In.ey > G.Hh - 8) mz = 1; } }
-    this.cx += mx * sp; this.cz += mz * sp; if (In.b[1]) { this.cx -= In.dx * this.zoom * .0017; this.cz -= In.dy * this.zoom * .0021; } if (In.wheel) this.zoom = clamp(this.zoom * (1 + clamp(In.wheel, -120, 120) * .0012), 20, 82); this.cx = clamp(this.cx, -58, 58); this.cz = clamp(this.cz, -40, 48);
+    this.cx += mx * sp; this.cz += mz * sp; if (In.b[1]) { this.cx -= In.dx * this.zoom * .0017; this.cz -= In.dy * this.zoom * .0021; } if (In.wheel) this.zoom = clamp(this.zoom * (1 + clamp(In.wheel, -120, 120) * .0012), 16, 120); this.cx = clamp(this.cx, -58, 58); this.cz = clamp(this.cz, -40, 48);
     if (h.KeyH) { this.cx = this.hq[this.tm].x; this.cz = this.hq[this.tm].z; } if (h.Space && this.lastA) { this.cx = this.lastA[0]; this.cz = this.lastA[1]; } if (h.KeyX) this.tellSel({ k: 'stop' }); if (h.KeyQ && this.sel.length) { this.am = true; } if (h.KeyF) { if (this.sel.length) return this.jumpIn(this.sel[0]); toast('Select a unit first'); } if (h.KeyZ) { this.sel = this.units.filter(u => u.tm === this.tm && u.k !== 'lug' && !u.dying); this.selB = null; snd.click(); }
     for (let i = 1; i < 10; i++) if (h['Digit' + i]) { if (k.ControlLeft || k.ControlRight || k.ShiftLeft) { this.groups[i] = this.sel.slice(); toast('Group ' + i + ' set'); } else { const g = (this.groups[i] || []).filter(u => !u.gone && !u.dying); if (g.length) { if (this.sel[0] === g[0] && this.sel.length === g.length) { this.cx = g[0].x; this.cz = g[0].z; } this.sel = g; } } }
     const [wx, wz] = this.floorAt(In.x, In.y); this.mw = [wx, wz]; if (h.Escape) { this.place = null; this.aimF = false; this.am = false; this.sel = []; }
@@ -293,6 +296,8 @@ class War {
     if (In.bhit[2]) { if (this.place || this.aimF || this.am) { this.place = null; this.aimF = this.am = false; } else this.rclick(this.pickAt(In.x, In.y), wx, wz); }
   }
   rclick(t, x, z) { if (!this.sel.length) { if (this.selB && UTAT[this.selB.k] && land(x, z, 1)) { this.selB.rally = [x, z]; this.cmd({ c: 'rally', b: this.selB.id, x, z }); FX.add(x, .1, z, 0, 0, 0, 1.4, PAL.yel, .5, 2); snd.click(); } return; } if (t && t.tm !== this.tm) return this.tellSel({ k: 'atk', t }); const n = this.nodes.find(n => Math.hypot(n.x - x, n.z - z) < 3.4); if (n && this.sel.some(u => u.k === 'lug')) return this.tellSel({ k: 'haul', n, x, z }); if (t && t.bld && t.tm === this.tm && (t.k === 'dep' || t.k === 'hq')) return this.tellSel({ k: 'haul', x, z, n: null }); if (land(x, z)) this.tellSel({ k: 'move', x, z }); }
+  /* where the driven unit was a step ago and is now, for the camera */
+  mark() { const u = this.ctrl; if (!u) { this.mB = null; return; } const p = [u.x, Math.max(-6, u.b ? u.b.y : 1), u.z]; this.mA = this.mB || p; if (Math.hypot(p[0] - this.mA[0], p[2] - this.mA[2]) > 5) this.mA = p; this.mB = p; }
   draw(d) {
     for (const b of this.blds) drawBuilding(d, b.k, b.x, b.z, b.tm, { sq: b.sq * (.6 + .4 * Math.sin(G.time * 26)), rise: b.rise, yaw: b.yaw, ext: b.ext, len: b.len, ch: b.ch, fl: b.fl * .6, low: b.tm === this.tm && b.k === 'boi' && this.lowNow });
     for (const u of this.units) { if (u.k === 'tnk') drawTank(d, u.x, u.z, u.yaw, u.tur, u.tm, u); else { if (u.k === 'bik') drawBike(d, u.b.riding ? u.x : u.bx, u.b.riding ? u.y || 0 : .2, u.b.riding ? u.z : u.bz, u.yaw, u.pitch || 0, u.b.riding ? -(u.lean || 0) * .6 : 1.3, TEAM[u.tm].c, u.spin); u.b.draw(d); } }
@@ -302,9 +307,15 @@ class War {
     for (const f of this.fists) { const c = TEAM[f.tm].c, y = f.t < 2.4 ? 60 * (1 - (f.t / 2.4) ** 3) : Math.max(0, f.t - 3.3) ** 2 * 40; d.ring(f.x, .15, f.z, 9 * (.9 + .1 * Math.sin(G.time * 12)), f.tm !== this.tm ? PAL.tom : 0xffffff); d.cyl(f.x, y + 5, f.z, f.x, y + 22, f.z, 2.3, PAL.cream); d.sph(f.x, y + 3.2, f.z, 3.6, c); for (let i = 0; i < 4; i++) d.sph(f.x - 2.5 + i * 1.7, y + 1.7, f.z + 1.4, 1.35, c); d.sph(f.x + 3.2, y + 3.4, f.z + 1, 1.3, c); }
     if (this.place && this.mw) { const x = Math.round(this.mw[0]), z = Math.round(this.mw[1]), ok = this.canPlace(this.place, x, z, this.tm), b = BT[this.place]; drawBuilding(d, this.place, x, z, this.tm, { fl: .5 + .1 * Math.sin(G.time * 8) }); d.box(x, .02, z, b.w + 1, .08, b.d + 1, 0, ok ? 0x5fd0a5 : 0xf0432c); } if (this.aimF && this.mw) d.ring(this.mw[0], .2, this.mw[1], 9, PAL.yel);
   }
-  camera() {
-    if (this.ctrl) { const u = this.ctrl, y = Math.max(-6, u.b ? u.b.y : 1), S = Math.sin(this.yawC), C = Math.cos(this.yawC), k = u.b ? 6.5 + (u.d.s - 1) * 5 + (u.k === 'bik' ? 1.5 : 0) : 10; G.light(u.x, 0, u.z, 28); this.cp = this.cp || [u.x, u.z]; this.cp[0] = lerp(this.cp[0], u.x, .3); this.cp[1] = lerp(this.cp[1], u.z, .3); G.look(this.cp[0] - S * k, y + k * .55, this.cp[1] - C * k, this.cp[0] + S * 3, y + .5, this.cp[1] + C * 3); return; }
-    this.cp = null; const z = this.zoom; G.light(this.cx, 0, this.cz, clamp(z * .85, 26, 72)); const off = G.W > 700 ? z * .12 : 0; G.look(this.cx + off, z * .8, this.cz + z * .62, this.cx + off, 0, this.cz);
+  get free() { return true; }
+  camera(dt) {
+    if (this.ctrl && this.mB) {
+      const u = this.ctrl, A = this.mA, B = this.mB, m = G.k || 0, S = Math.sin(this.yawC), C = Math.cos(this.yawC), x = lerp(A[0], B[0], m), y = lerp(A[1], B[1], m), z = lerp(A[2], B[2], m), e = 1 - Math.exp(-dt * 22), big = u.b ? (u.d.s - 1) * 5 + (u.k === 'bik' ? 2 : 0) : 4.5, D = (8.6 + big) * SET.dist;
+      const c = this.cp = this.cp || [x, y, z, 0]; c[0] = lerp(c[0], x, e); c[1] = lerp(c[1], y, e * .7); c[2] = lerp(c[2], z, e); const px = c[0] - S * D, pz = c[2] - C * D; let py = c[1] + 1.1 + D * .4, up = 0; for (const b of this.blds) for (let q = .3; q < 1.15; q += .1) if (Math.abs(b.x - c[0] + S * D * q) < b.d.w / 2 + .8 && Math.abs(b.z - c[2] + C * D * q) < b.d.d / 2 + .8) up = Math.max(up, Math.min(13, (b.d.h + 1.6) / Math.min(1, q)) - py); c[3] = lerp(c[3], up, 1 - Math.exp(-dt * 7)); py += c[3];
+      G.light(c[0] + S * 22, 0, c[2] + C * 22, 58); G.fov(G.wide(u.v > 6 ? (u.v - 6) * .5 : 0)); G.look(px, py, pz, c[0] + S * 7, c[1] + 1.4, c[2] + C * 7); return;
+    }
+    G.fov(42);
+    this.cp = null; const z = this.zoom; G.light(this.cx, 0, this.cz, clamp(z * 1.05, 26, 100)); const off = G.W > 700 ? z * .12 : 0; G.look(this.cx + off, z * .8, this.cz + z * .62, this.cx + off, 0, this.cz);
   }
   hud(o) {
     this.lowNow = this.low(this.tm); const bar = (x, y, w, f, c) => { o.fillStyle = '#2a1836'; o.fillRect(x - w / 2 - 1.5, y - 1.5, w + 3, 7); o.fillStyle = c; o.fillRect(x - w / 2, y, w * clamp(f, 0, 1), 4); };

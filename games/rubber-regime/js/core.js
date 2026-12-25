@@ -10,17 +10,29 @@ const VOID = -1e6;
 const PAL = { tom: 0xf0432c, vio: 0x6c4be6, yel: 0xffc52e, cream: 0xfff1d6, ink: 0x2a1836, teal: 0x14808a, mint: 0x5fd0a5, pink: 0xff8fb0, steel: 0x8b93a8, dark: 0x3b3050, brick: 0xc65a3a, wood: 0xb9793f };
 
 /* ---------- player settings ---------- */
-const SET = { sfx: 1, mus: .8, look: 1, shake: 1, gfx: 0 }; try { const s = JSON.parse(localStorage.getItem('rr-set') || '{}'); for (const k in SET) if (typeof s[k] === 'number' && isFinite(s[k])) SET[k] = s[k]; } catch (e) { }
+const SET = { sfx: 1, mus: .8, look: 1, shake: 1, gfx: 0, fov: 66, dist: 1 }; try { const s = JSON.parse(localStorage.getItem('rr-set') || '{}'); for (const k in SET) if (typeof s[k] === 'number' && isFinite(s[k])) SET[k] = s[k]; } catch (e) { }
 const saveSet = () => { try { localStorage.setItem('rr-set', JSON.stringify(SET)); } catch (e) { } };
 
 /* ---------- drawing: every shape is an instance of a few simple meshes ---------- */
 class Batch {
-  constructor(scene, geo, cap, mat, shadow) {
+  constructor(scene, geo, cap, mat, shadow, live) {
     const m = this.mesh = new THREE.InstancedMesh(geo, mat, cap);
     m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.frustumCulled = false; m.castShadow = m.receiveShadow = shadow; m.count = 0;
-    this.cap = cap; this.n = 0; this.M = m.instanceMatrix.array; this.C = m.instanceColor.array; scene.add(m);
+    this.cap = cap; this.n = this.on = 0; this.M = m.instanceMatrix.array; this.C = m.instanceColor.array; scene.add(m);
+    /* moving things keep this step and the one before, and what is drawn is a blend of the two */
+    if (live) { this.M = new Float32Array(cap * 16); this.C = new Float32Array(cap * 3); this.oM = new Float32Array(cap * 16); this.oC = new Float32Array(cap * 3); }
+  }
+  swap() { if (this.oM) { [this.M, this.oM] = [this.oM, this.M]; [this.C, this.oC] = [this.oC, this.C]; this.on = this.n; } this.n = 0; }
+  mix(k) {
+    const m = this.mesh, O = m.instanceMatrix.array, P = m.instanceColor.array, M = this.M, A = this.oM, C = this.C, D = this.oC, n = this.n, on = this.on; m.count = n; m.visible = n > 0; if (!n) return;
+    for (let i = 0; i < n; i++) {
+      const o = i * 16, c = i * 3; let j = k; if (i >= on) j = 1; else { const x = M[o + 12] - A[o + 12], y = M[o + 13] - A[o + 13], z = M[o + 14] - A[o + 14]; if (x * x + y * y + z * z > 7 || Math.abs(C[c] - D[c]) + Math.abs(C[c + 1] - D[c + 1]) + Math.abs(C[c + 2] - D[c + 2]) > .5) j = 1; }
+      if (j === 1) for (let q = o; q < o + 16; q++) O[q] = M[q]; else for (let q = o; q < o + 16; q++) O[q] = A[q] + (M[q] - A[q]) * j;
+      P[c] = C[c]; P[c + 1] = C[c + 1]; P[c + 2] = C[c + 2];
+    }
+    m.instanceMatrix.updateRange.count = n * 16; m.instanceColor.updateRange.count = n * 3; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
   }
   end() {
     const m = this.mesh; m.count = this.n; m.visible = this.n > 0; if (!this.n) return;
@@ -29,19 +41,20 @@ class Batch {
   }
 }
 class DrawSet {
-  constructor(scene, cap) {
-    const mat = new THREE.MeshPhongMaterial({ shininess: 45, specular: 0x333333 });
-    const flat = new THREE.MeshPhongMaterial({ shininess: 8, specular: 0x111111, flatShading: true });
-    this.S = new Batch(scene, new THREE.SphereGeometry(1, 14, 10), cap, mat, true);
-    this.C = new Batch(scene, new THREE.CylinderGeometry(1, 1, 1, 12), cap, mat, true);
-    this.B = new Batch(scene, new THREE.BoxGeometry(1, 1, 1), cap, flat, true);
-    this.H = new Batch(scene, new THREE.SphereGeometry(1, 14, 7, 0, TAU, 0, Math.PI / 2), 600, new THREE.MeshPhongMaterial({ shininess: 60, specular: 0x444444, side: THREE.DoubleSide }), true);
-    this.K = new Batch(scene, new THREE.ConeGeometry(1, 1, 9), Math.min(cap, 3000), flat, true);
-    const ring = new THREE.RingGeometry(.82, 1, 28); ring.rotateX(-Math.PI / 2);
-    this.R = new Batch(scene, ring, 400, new THREE.MeshBasicMaterial({ transparent: true, opacity: .95, depthWrite: false }), false);
-    this.all = [this.S, this.C, this.B, this.H, this.K, this.R]; this.f = null; this.flash = 0;
+  constructor(scene, cap, live) {
+    const mat = pretty(new THREE.MeshPhongMaterial(live ? { shininess: 60, specular: 0x4a4a4a } : { shininess: 14, specular: 0x161616 }));
+    const flat = pretty(new THREE.MeshPhongMaterial({ shininess: 12, specular: 0x1c1c1c, flatShading: true }), { rim: .1 });
+    this.S = new Batch(scene, new THREE.SphereGeometry(1, 24, 16), cap, mat, true, live);
+    this.C = new Batch(scene, new THREE.CylinderGeometry(1, 1, 1, 20), cap, mat, true, live);
+    this.B = new Batch(scene, new THREE.BoxGeometry(1, 1, 1), cap, flat, true, live);
+    this.H = new Batch(scene, new THREE.SphereGeometry(1, 24, 10, 0, TAU, 0, Math.PI / 2), 600, pretty(new THREE.MeshPhongMaterial({ shininess: 80, specular: 0x555555, side: THREE.DoubleSide })), true, live);
+    this.K = new Batch(scene, new THREE.ConeGeometry(1, 1, 9), live ? 1500 : cap, flat, true, live);
+    const ring = new THREE.RingGeometry(.84, 1, 48); ring.rotateX(-Math.PI / 2);
+    this.R = new Batch(scene, ring, 400, new THREE.MeshBasicMaterial({ transparent: true, opacity: .95, depthWrite: false }), false, live);
+    this.all = [this.S, this.C, this.B, this.H, this.K, this.R]; this.f = null; this.flash = 0; this.glow = 1;
   }
-  begin() { for (const b of this.all) b.n = 0; this.f = null; this.flash = 0; }
+  begin() { for (const b of this.all) b.swap(); this.f = null; this.flash = 0; this.glow = 1; }
+  mix(k) { for (const b of this.all) b.mix(k); }
   end() { for (const b of this.all) b.end(); }
   put(b, ax, ay, az, bx, by, bz, cx, cy, cz, x, y, z, col) {
     if (b.n >= b.cap) return;
@@ -57,8 +70,8 @@ class DrawSet {
       M[o + 8] = cx; M[o + 9] = cy; M[o + 10] = cz; M[o + 12] = x; M[o + 13] = y; M[o + 14] = z;
     }
     M[o + 3] = M[o + 7] = M[o + 11] = 0; M[o + 15] = 1;
-    o = b.n * 3; const w = this.flash;
-    b.C[o] = lerp((col >> 16 & 255) / 255, 1, w); b.C[o + 1] = lerp((col >> 8 & 255) / 255, 1, w); b.C[o + 2] = lerp((col & 255) / 255, 1, w);
+    o = b.n * 3; const w = this.flash, g = this.glow;
+    b.C[o] = lerp((col >> 16 & 255) / 255, 1, w) * g; b.C[o + 1] = lerp((col >> 8 & 255) / 255, 1, w) * g; b.C[o + 2] = lerp((col & 255) / 255, 1, w) * g;
     b.n++;
   }
   sph(x, y, z, r, col) { this.put(this.S, r, 0, 0, 0, r, 0, 0, 0, r, x, y, z, col); }
@@ -82,36 +95,37 @@ class DrawSet {
 const lockMouse = () => { try { const p = $('gl').requestPointerLock(); p && p.catch && p.catch(() => { }); } catch (e) { } };
 const G = { mode: null, shake: 0, slow: 1, fx: [], words: [], time: 0, paused: false, focus: new THREE.Vector3(), span: 40 };
 G.boot = () => {
-  const r = G.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: false });
-  r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-  G.scene = new THREE.Scene(); G.cam = new THREE.PerspectiveCamera(42, 1, .3, 900);
-  G.hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a9a, .56); G.scene.add(G.hemi);
-  const s = G.sun = new THREE.DirectionalLight(0xfff0d8, .52); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -.0006; s.shadow.normalBias = .03;
+  const r = G.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  G.scene = new THREE.Scene(); G.cam = new THREE.PerspectiveCamera(42, 1, .3, 3000); G.pc = G.cam;
+  G.hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a9a, .5); G.scene.add(G.hemi);
+  const s = G.sun = new THREE.DirectionalLight(0xfff0d8, .64); s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -.0005; s.shadow.normalBias = .035;
   G.scene.add(s, s.target);
   G.world = new THREE.Group(); G.scene.add(G.world);
-  G.stat = new DrawSet(G.scene, 7000); G.d = new DrawSet(G.scene, 7000);
+  G.lamp = new THREE.SpotLight(0xffe9b8, 0, 90, .5, .7, 1.2); G.scene.add(G.lamp, G.lamp.target); Sky.init(); Post.init();
+  G.stat = new DrawSet(G.scene, 26000); G.d = new DrawSet(G.scene, 7000, true);
   G.over = $('over'); G.o = G.over.getContext('2d');
   addEventListener('resize', G.size); G.size();
 };
 G.size = () => {
   const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio, 2);
-  G.W = w; G.Hh = h; G.r.setSize(w, h, false); G.cam.aspect = w / h; G.cam.updateProjectionMatrix();
+  G.W = w; G.Hh = h; G.r.setSize(w, h, false); Post.size(G.r.domElement.width, G.r.domElement.height); hudOld = true; G.cam.aspect = w / h; G.cam.updateProjectionMatrix();
   G.over.width = w * p; G.over.height = h * p; G.o.setTransform(p, 0, 0, p, 0, 0);
 };
-G.clear = (sky, near, far) => {
+G.clear = (sky, near, far, air) => {
   G.world.children.slice().forEach(c => { G.world.remove(c); c.geometry && c.geometry.dispose(); [].concat(c.material || []).forEach(m => { m.map && m.map.dispose(); m.dispose(); }); });
   G.stat.begin(); G.fx.length = 0; G.words.length = 0; G.shake = 0;
-  G.scene.background = new THREE.Color(sky); G.scene.fog = new THREE.Fog(sky, near, far);
-  G.hemi.intensity = .56; G.sun.intensity = .52; G.sun.color.set(0xfff0d8);
+  G.air(sky, near, far, air); Eye.cut = true; G.lamp.intensity = 0;
+  G.hemi.intensity = .5; G.sun.intensity = .64; G.sun.color.set(0xfff0d8);
 };
 G.light = (x, y, z, span) => {
-  const s = G.sun, c = s.shadow.camera, st = span * 2 / 2048 * 8; x = Math.round(x / st) * st; z = Math.round(z / st) * st;
-  s.position.set(x + span * .5, y + span * 1.6, z + span * .55); s.target.position.set(x, y, z); s.target.updateMatrixWorld();
+  const s = G.sun, c = s.shadow.camera, st = span * 2 / s.shadow.mapSize.x * 8, L = LOOK.sun; x = Math.round(x / st) * st; z = Math.round(z / st) * st;
+  s.position.set(x + L.x * span * 2, y + L.y * span * 2, z + L.z * span * 2); s.target.position.set(x, y, z); s.target.updateMatrixWorld();
   if (G.span !== span) { G.span = span; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = span * 4; c.updateProjectionMatrix(); }
 };
 const _v = new THREE.Vector3();
-G.project = (x, y, z) => { _v.set(x, y, z).project(G.cam); return _v.z > 1 ? null : { x: (_v.x + 1) / 2 * G.W, y: (1 - _v.y) / 2 * G.Hh }; };
-G.look = (px, py, pz, tx, ty, tz) => { const k = G.shake * SET.shake; G.cam.position.set(px + rnd(-k, k), py + rnd(-k, k), pz + rnd(-k, k)); G.cam.lookAt(tx, ty, tz); };
+G.project = (x, y, z) => { _v.set(x, y, z).project(G.pc); return _v.z > 1 ? null : { x: (_v.x + 1) / 2 * G.W, y: (1 - _v.y) / 2 * G.Hh }; };
+G.look = (px, py, pz, tx, ty, tz) => { const k = G.shake * SET.shake * .7; G.cam.position.set(px + rnd(-k, k), py + rnd(-k, k), pz + rnd(-k, k)); G.cam.lookAt(tx, ty, tz); };
 
 /* ---------- effects ---------- */
 const FX = {
