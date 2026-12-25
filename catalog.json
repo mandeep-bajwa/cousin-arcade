@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 28,
+  "rev": 29,
   "launcher": {
     "version": "1.4.1",
     "shell": 1,
@@ -160,15 +160,22 @@
         "path": "art/rubber-regime.jpg",
         "sha256": "d21b2bf104371e96ab3a4d2819c2097ac225bcd8795bbc151e786ff12d566ddd"
       },
-      "version": "1.4",
+      "version": "1.5",
       "package": {
-        "path": "packages/rubber-regime-1.4.zip",
-        "sha256": "679395a96346e9323755d304a24a83205eed76aacb868a5bfc77a91c767d67c0",
-        "size": 320954
+        "path": "packages/rubber-regime-1.5.zip",
+        "sha256": "be456600bfdee20dd87d972ad483a575d2c21e59ce39f3267102caa5c0b8c0ad",
+        "size": 321171
       },
       "added": "2026-12-25",
       "updated": "2026-12-25",
       "notes": [
+        {
+          "version": "1.5",
+          "date": "2026-12-25",
+          "items": [
+            "The Fastest graphics setting is light again for older computers"
+          ]
+        },
         {
           "version": "1.4",
           "date": "2026-12-25",

@@ -43,6 +43,7 @@ class Road {
   }
   /* more to look at beside the road. It uses its own dice, so the race itself is the same for everyone in a room */
   extras(st) {
+    if (lite()) return;
     const real = Math.random, R = this.R; let sd = (this.seed % 99991) + 7; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     try {
       const L = this.len + 420; for (let s = 8; s < L; s += 2.4) for (const g of [-1, 1]) {

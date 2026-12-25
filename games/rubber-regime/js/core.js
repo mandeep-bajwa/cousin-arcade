@@ -42,10 +42,11 @@ class Batch {
 }
 class DrawSet {
   constructor(scene, cap, live) {
+    const few = SET.gfx === 2;
     const mat = pretty(new THREE.MeshPhongMaterial(live ? { shininess: 60, specular: 0x4a4a4a } : { shininess: 14, specular: 0x161616 }));
     const flat = pretty(new THREE.MeshPhongMaterial({ shininess: 12, specular: 0x1c1c1c, flatShading: true }), { rim: .1 });
-    this.S = new Batch(scene, new THREE.SphereGeometry(1, 24, 16), cap, mat, true, live);
-    this.C = new Batch(scene, new THREE.CylinderGeometry(1, 1, 1, 20), cap, mat, true, live);
+    this.S = new Batch(scene, new THREE.SphereGeometry(1, few ? 14 : 24, few ? 10 : 16), cap, mat, true, live);
+    this.C = new Batch(scene, new THREE.CylinderGeometry(1, 1, 1, few ? 12 : 20), cap, mat, true, live);
     this.B = new Batch(scene, new THREE.BoxGeometry(1, 1, 1), cap, flat, true, live);
     this.H = new Batch(scene, new THREE.SphereGeometry(1, 24, 10, 0, TAU, 0, Math.PI / 2), 600, pretty(new THREE.MeshPhongMaterial({ shininess: 80, specular: 0x555555, side: THREE.DoubleSide })), true, live);
     this.K = new Batch(scene, new THREE.ConeGeometry(1, 1, 9), live ? 1500 : cap, flat, true, live);

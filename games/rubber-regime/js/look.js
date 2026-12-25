@@ -2,6 +2,8 @@
 const HOST = /Electron\//.test(navigator.userAgent); // running from the arcade launcher
 const LOOK = { sun: new THREE.Vector3(.47, .78, .42).normalize(), u: { uSun: { value: null }, uHz: { value: new THREE.Color() }, uZe: { value: new THREE.Color() }, uSc: { value: new THREE.Color() }, uN: { value: 200 }, uF: { value: 1000 }, uT: { value: 0 }, uK: { value: new THREE.Vector4() }, uM: { value: new THREE.Color() } }, level: 0 };
 LOOK.u.uSun.value = LOOK.sun;
+/* on the Fastest setting, or once a slow computer has stepped down: no grass, clouds or ripples, and simpler shapes */
+const lite = () => SET.gfx === 2 || LOOK.level >= 4;
 const NOISE = `float h9(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float n9(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h9(i),h9(i+vec2(1,0)),f.x),mix(h9(i+vec2(0,1)),h9(i+vec2(1,1)),f.x),f.y);}
 float o9(vec2 p){return n9(p)*.5+n9(p*2.1+3.7)*.27+n9(p*4.3+9.1)*.15+n9(p*8.7)*.08;}`;
@@ -9,6 +11,7 @@ const HAZE = `uniform vec3 uSun,uHz,uSc;uniform float uN,uF;
 vec3 haze9(vec3 c,vec3 p){vec3 d=p-cameraPosition;float l=length(d);d/=l;float f=smoothstep(uN,uF,l);f=f*(2.-f);return mix(c,mix(uHz,uSc,pow(max(0.,dot(d,uSun)),8.)*.55),f);}`;
 /* adds a soft edge light, haze that matches the sky, and optional ground detail to an ordinary material */
 const pretty = (m, o = {}) => {
+  if (o.grain && lite()) o = { ...o, grain: '' };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, LOOK.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 w9=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw9=instanceMatrix*w9;\n#endif\nvWp=(modelMatrix*w9).xyz;}');
@@ -20,11 +23,11 @@ const pretty = (m, o = {}) => {
   m.customProgramCacheKey = () => 'p9' + (o.grain || '') + (o.rim === undefined ? '' : o.rim) + (o.flat ? 'f' : ''); m.fog = false; return m;
 };
 const water = (y, deep, size = 5200) => {
-  const D = new THREE.Color(deep), m = new THREE.ShaderMaterial({ uniforms: { ...LOOK.u, uD: { value: D } }, vertexShader: 'varying vec3 vWp;void main(){vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying vec3 vWp;uniform vec3 uD,uZe;uniform float uT;' + NOISE + HAZE + `
-void main(){vec2 p=vWp.xz;vec3 V=normalize(cameraPosition-vWp);float l=length(cameraPosition-vWp),k=1./(1.+l*.012);float e=.25;vec2 q=p*.22+uT*vec2(.21,.13),r=p*.61-uT*vec2(.17,.31);
+  const D = new THREE.Color(deep), calmSea = lite(), m = new THREE.ShaderMaterial({ uniforms: { ...LOOK.u, uD: { value: D } }, vertexShader: 'varying vec3 vWp;void main(){vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying vec3 vWp;uniform vec3 uD,uZe;uniform float uT;' + NOISE + HAZE + `
+` + (calmSea ? 'void main(){vec3 V=normalize(cameraPosition-vWp);float f=pow(1.-max(0.,V.y),4.);gl_FragColor=vec4(haze9(mix(uD,uHz,.08+f*.6),vWp),1.);}' : `void main(){vec2 p=vWp.xz;vec3 V=normalize(cameraPosition-vWp);float l=length(cameraPosition-vWp),k=1./(1.+l*.012);float e=.25;vec2 q=p*.22+uT*vec2(.21,.13),r=p*.61-uT*vec2(.17,.31);
 float a=o9(q)+n9(r)*.35;vec2 g=vec2(o9(q+vec2(e,0.))+n9(r+vec2(e,0.))*.35-a,o9(q+vec2(0.,e))+n9(r+vec2(0.,e))*.35-a);vec3 N=normalize(vec3(-g.x*2.6*k,1.,-g.y*2.6*k));
 float f=pow(1.-max(0.,dot(N,V)),4.);vec3 R=reflect(-V,N);vec3 sk=mix(uHz,uZe,smoothstep(0.,.6,R.y));vec3 c=uD*(.84+a*.26);c=mix(c,sk,clamp(.08+f*.72,0.,.8));
-float s=max(0.,dot(R,uSun));c+=uSc*(pow(s,240.)*2.2+pow(s,24.)*.22);c+=smoothstep(.86,1.,a)*.08*k;gl_FragColor=vec4(haze9(c,vWp),1.);}` });
+float s=max(0.,dot(R,uSun));c+=uSc*(pow(s,240.)*2.2+pow(s,24.)*.22);c+=smoothstep(.86,1.,a)*.08*k;gl_FragColor=vec4(haze9(c,vWp),1.);}`) });
   const g = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m); g.rotation.x = -Math.PI / 2; g.position.y = y; g.frustumCulled = false; g.water = 1; return g;
 };
 const Sky = {
@@ -41,7 +44,7 @@ gl_FragColor=vec4(c,1.);}` });
 };
 /* o: zen, sunC, sun [x,y,z], clouds, hills, stars, city, hillC */
 G.air = (sky, near, far, o = {}) => {
-  const u = LOOK.u, h = u.uHz.value.set(sky), z = u.uZe.value; if (o.zen === undefined) z.copy(h).multiplyScalar(.62).lerp(new THREE.Color(0x2f6fc0), .35); else z.set(o.zen); u.uSc.value.set(o.sunC === undefined ? 0xfff0d0 : o.sunC); LOOK.sun.set(...(o.sun || [.47, .78, .42])).normalize(); u.uN.value = near; u.uF.value = far; u.uK.value.set(o.clouds === undefined ? .8 : o.clouds, o.hills || 0, o.stars || 0, o.city || 0); u.uM.value.set(o.hillC || 0x6a7f9a); G.scene.background = null; G.scene.fog = null; G.r.setClearColor(sky); G.span = 0;
+  const u = LOOK.u, h = u.uHz.value.set(sky), z = u.uZe.value; if (o.zen === undefined) z.copy(h).multiplyScalar(.62).lerp(new THREE.Color(0x2f6fc0), .35); else z.set(o.zen); u.uSc.value.set(o.sunC === undefined ? 0xfff0d0 : o.sunC); LOOK.sun.set(...(o.sun || [.47, .78, .42])).normalize(); u.uN.value = near; u.uF.value = far; u.uK.value.set(lite() ? 0 : o.clouds === undefined ? .8 : o.clouds, lite() ? 0 : o.hills || 0, o.stars || 0, o.city || 0); u.uM.value.set(o.hillC || 0x6a7f9a); G.scene.background = null; G.scene.fog = null; G.r.setClearColor(sky); G.span = 0;
 };
 /* glow and a gentle colour finish, for computers with a graphics card */
 const Post = {
