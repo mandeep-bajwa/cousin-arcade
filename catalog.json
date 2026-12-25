@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 29,
+  "rev": 30,
   "launcher": {
     "version": "1.4.1",
     "shell": 1,
@@ -272,6 +272,42 @@
           "date": "2026-12-25",
           "items": [
             "First version in the launcher"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sukhu-speedway",
+      "name": "Sukhu Speedway",
+      "tagline": "Race it, wreck it, blame the monkeys.",
+      "about": "A kart race with weapons, dreamed up by Sukhu. Seven tracks and seven arenas, from a beach with short tempered crabs to a sky road over a neon city. Ten drivers to dress up and seven vehicles, from a motorcycle to a tank.\n\nRace for any number of laps, fight it out in versus, or go two against two with one driving and one on the guns. To play online, host a room and send the code. Chat with emojis and GIFs.",
+      "players": "1 to 4 players online, plus computer drivers",
+      "color": "#1fa36a",
+      "ink": "#06281f",
+      "room": {
+        "link": "?room={code}",
+        "code": "^[A-Z]{5}$",
+        "hint": "Codes have five letters."
+      },
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/sukhu-speedway/",
+      "art": {
+        "path": "art/sukhu-speedway.jpg",
+        "sha256": "5cf03c85003ee7f29bca75d07e5b1685ba9a6d48c86f7f0dfeda4cda81b841e3"
+      },
+      "version": "1.0",
+      "package": {
+        "path": "packages/sukhu-speedway-1.0.zip",
+        "sha256": "39ed3caac8d24434251abaad7472790875480e8cfb30b767380acc636a8d506f",
+        "size": 1011503
+      },
+      "added": "2026-12-25",
+      "updated": "2026-12-25",
+      "notes": [
+        {
+          "version": "1.0",
+          "date": "2026-12-25",
+          "items": [
+            "The first version"
           ]
         }
       ]

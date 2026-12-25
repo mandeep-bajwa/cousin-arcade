@@ -1,0 +1,6 @@
+import * as esbuild from 'esbuild'; import fs from 'node:fs';
+const min = !process.argv.includes('--dev');
+await esbuild.build({ entryPoints: ['src/main.js'], bundle: true, format: 'iife', outfile: 'js/game.js', minify: min, target: 'chrome120', legalComments: 'none', banner: { js: '/* Sukhu Speedway. Includes three.js (MIT), see three.LICENSE.txt */' } });
+const N = 'node_modules/'; fs.copyFileSync(N + 'peerjs/dist/peerjs.min.js', 'js/peerjs.min.js'); fs.writeFileSync('js/peerjs.min.js', fs.readFileSync('js/peerjs.min.js', 'utf8').replace(/\/\/# sourceMappingURL.*$/m, '')); fs.copyFileSync(N + 'peerjs/LICENSE', 'js/peerjs.LICENSE.txt'); fs.copyFileSync(N + 'three/LICENSE', 'js/three.LICENSE.txt');
+fs.copyFileSync(N + '@fontsource/bagel-fat-one/files/bagel-fat-one-latin-400-normal.woff2', 'fonts/bagel.woff2'); fs.copyFileSync(N + '@fontsource-variable/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-wght-normal.woff2', 'fonts/sofia.woff2'); fs.copyFileSync(N + '@fontsource/bagel-fat-one/LICENSE', 'fonts/bagel.LICENSE.txt'); fs.copyFileSync(N + '@fontsource-variable/sofia-sans-semi-condensed/LICENSE', 'fonts/sofia.LICENSE.txt');
+console.log((fs.statSync('js/game.js').size / 1024 | 0) + ' KB');

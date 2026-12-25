@@ -12,6 +12,9 @@ export const GAMES = {
     async join(g) { await g.fill('#onN', J); await g.click('#onJ'); }, start: '#lobS' },
   thawbreakers: { name: 'Thawbreakers',
     async host(g) { await g.fill('#name', S); await g.click('#bhost'); return g.until(`(document.body.innerText.match(/room code\\s*([A-Z]{5})/i)||[])[1]`); },
-    async join(g) { await g.fill('#name', J); await g.click('#bjoin'); }, start: '#bstart' }
+    async join(g) { await g.fill('#name', J); await g.click('#bjoin'); }, start: '#bstart' },
+  'sukhu-speedway': { name: 'Sukhu Speedway',
+    async host(g) { await g.click('[data-go=online]'); await g.fill('#pname', S); await g.click('#bhost'); return g.until(`(document.getElementById('lcode').innerText.match(/^[A-Z]{5}$/)||[])[0]`); },
+    async join(g) { await g.fill('#pname', J); await g.click('#bjoin'); }, start: '#bstart2' }
 };
 export const HOST = S, JOIN = J;

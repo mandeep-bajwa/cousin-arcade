@@ -75,7 +75,7 @@ jobs:
         with: { name: 'shots-mac-${{ matrix.zip }}', path: shots }
   modes:
     needs: build
-    strategy: { fail-fast: false, matrix: { game: [rubber-regime, thawbreakers, cousin-crossfire, cinderwake] } }
+    strategy: { fail-fast: false, matrix: { game: [rubber-regime, thawbreakers, cousin-crossfire, cinderwake, sukhu-speedway] } }
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
