@@ -1,5 +1,6 @@
 name: Arcade
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ['launcher/**', 'build/**', 'tools/build.mjs', 'tests/smoke.mjs', 'tests/cdp.mjs', 'tests/games.mjs', '.github/workflows/arcade.yml']
