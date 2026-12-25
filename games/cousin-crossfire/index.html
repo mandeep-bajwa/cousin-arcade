@@ -885,7 +885,9 @@ const cv=$('cv'),main=cv.getContext('2d'),lo=document.createElement('canvas'),lc
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],LUT=BAYER.map(b=>Uint8Array.from({length:256},(_,v)=>Math.min(4,Math.floor(v/255*4+(b+.5)/16*.9))*63.75));
 function crunch(){const w=lo.width,h=lo.height,im=lc.getImageData(0,0,w,h),d=im.data;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const l=LUT[(y&3)*4+(x&3)];d[i]=l[d[i]];d[i+1]=l[d[i+1]];d[i+2]=l[d[i+2]]}lc.putImageData(im,0,0)}
 const face=()=>retro?'"VT323","Courier New",monospace':'"Barlow Semi Condensed",system-ui';
-const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);vw=r.width;vh=r.height;cv.width=vw*d;cv.height=vh*d;main.setTransform(d,0,0,d,0,0);setScale()};
+// on a very large screen the picture is drawn a little smaller, and smaller again if the computer cannot keep up
+let most=6.5e6,pace=[];const keepUp=ms=>{if(ms>200)return;pace.push(ms);if(pace.length<90)return;const s=pace.sort((a,b)=>a-b),av=s.reduce((a,b)=>a+b,0)/90,steady=av>15.6&&av<17.8&&s[84]<19;pace=[];if(av>13.3&&!steady&&most>2.2e6&&cv.width*cv.height>2.2e6){most=Math.max(2.2e6,Math.min(most,cv.width*cv.height)*.72);size()}};
+const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1,Math.sqrt(most/Math.max(1,r.width*r.height)));vw=r.width;vh=r.height;cv.width=vw*d;cv.height=vh*d;main.setTransform(d,0,0,d,0,0);setScale()};
 let zoom=1;const baseSc=h=>Math.min(h/H,vw/430),fitZoom=()=>Math.min(1,vw/(W+30)/baseSc(vh));
 function setScale(){if(!vw||!vh)return;zoom=Math.max(fitZoom(),Math.min(1,zoom));sc=baseSc(vh)*zoom;$('seeAll').textContent=zoom<.99?'Zoom in':'See all'}
 const ro=new ResizeObserver(size);ro.observe(cv);
@@ -948,16 +950,26 @@ function blow(dt){const w=S.wind+(anim?gust(S,anim.sim.t):gust(S,lt/1000));breez
  for(let i=0;i<n;i++){const p=STREAK[i];if(!calm.matches)p.x+=breeze*p.v*2.6*dt/Math.max(300,vw);p.x-=Math.floor(p.x);const x=p.x*(vw+240)-120,y=p.y*vh+Math.sin(lt/900+p.q)*5,L=len*p.v,b=Math.sin(lt/500+p.q)*4;
   for(const[z,k]of[[3.4,'#14160f'],[1.7,'#ffffff']]){c.strokeStyle=k;c.lineWidth=z;c.globalAlpha=(z>3?.16:.62)*Math.min(1,a/25);c.beginPath();c.moveTo(x-g*L,y);c.quadraticCurveTo(x-g*L*.45,y+b,x,y);if(i%4===0)c.bezierCurveTo(x+g*13,y-1,x+g*12,y-13,x+g*3,y-9);c.stroke()}}
  c.globalAlpha=1;c.lineCap='butt'}
+let layC=null,layX=null,offX=0,offY=0;
 function land(T){
  const m=M(S),lv=S.liq||m.acid,lq=m.acid||!S.liq?m.liq:['#e4571c','#ffc04a'];if(lv){c.fillStyle=lq[0]+'cc';c.fillRect(-900,lv,2800,400);c.fillStyle=lq[1];c.fillRect(-900,lv,2800,3);for(let i=0;i<14;i++){const t=(lt/2600+i*.31)%1;c.beginPath();c.arc((i*139)%1000,lv+30-t*30,1+t*4,0,7);c.fill()}}
  const top=()=>{c.moveTo(-900,T[0]);for(let i=0;i<=500;i++)c.lineTo(i*2,T[i]);c.lineTo(1900,T[500])};
+ const soil=()=>{
  c.save();c.beginPath();top();c.lineTo(1900,H+400);c.lineTo(-900,H+400);c.closePath();const g=c.createLinearGradient(0,210,0,H);g.addColorStop(0,m.soil[0]);g.addColorStop(.5,m.soil[1]);g.addColorStop(1,m.soil[2]);c.fillStyle=g;c.fill();c.clip();
  for(const[y,col,h]of[[270,m.band[0],9],[345,m.band[1],22],[430,m.band[2],7],[490,m.band[3],30]]){c.fillStyle=col;c.beginPath();c.moveTo(-900,y);for(let x=-900;x<=1900;x+=20)c.lineTo(x,y+Math.sin(x/90+y)*14+Math.sin(x/17)*2);for(let x=1900;x>=-900;x-=20)c.lineTo(x,y+h+Math.sin(x/70+y)*14);c.fill()}
  for(let i=0;i<120;i++){const x=(i*197)%1000,y=225+(i*83)%330,q=3+i%6;c.fillStyle=i%3?'#00000030':'#d9a06a30';c.beginPath();c.moveTo(x-q,y);c.lineTo(x,y-q*.7);c.lineTo(x+q,y);c.lineTo(x+q*.4,y+q*.7);c.fill()}
- if(!retro){c.fillStyle=grain();c.globalAlpha=.32;c.fillRect(-900,150,2800,H+100);c.globalAlpha=1;c.lineJoin='round';for(const[w,q]of[[70,'#ffffff0c'],[44,'#ffffff10'],[24,'#ffffff16']]){c.strokeStyle=q;c.lineWidth=w;c.beginPath();top();c.stroke()}}
- c.fillStyle=m.liq[0];c.beginPath();c.moveTo(-900,H+99);for(let x=-900;x<=1900;x+=20)c.lineTo(x,H-22+Math.sin(x/40+lt/900)*4);c.lineTo(1900,H+99);c.fill();c.fillStyle=m.liq[1];c.fillRect(-900,H-9,2800,60);
+ if(!retro){c.fillStyle=grain();c.globalAlpha=.32;c.fillRect(-900,150,2800,H+100);c.globalAlpha=1;c.lineJoin='round';c.filter=`blur(${(9*sc*c.getTransform().a/sc).toFixed(1)}px)`;for(const[w,q]of[[60,'#ffffff10'],[22,'#ffffff18']]){c.strokeStyle=q;c.lineWidth=w;c.beginPath();top();c.stroke()}c.filter='none'}
  c.lineJoin='round';c.strokeStyle=m.soil[1];c.lineWidth=14;c.beginPath();top();c.stroke();c.restore();
  c.strokeStyle=m.edge;c.lineWidth=2.5;c.beginPath();top();c.stroke();
+ };
+ if(retro)soil();else{
+  // the ground is painted once and kept until it is dug up or the view moves
+  let z=T.length;for(let i=0;i<=500;i++)z=(z*31+T[i]*64)|0;const key=[z,S.map,cam.toFixed(2),sc.toFixed(4),cv.width,cv.height].join();if(!layC){layC=document.createElement('canvas');layX=layC.getContext('2d')}
+  if(layC.key!==key){layC.key=key;layC.width=cv.width;layC.height=cv.height;const q=cv.width/vw,old=c;c=layX;c.setTransform(q,0,0,q,0,0);c.translate(vw/2,vh-H*sc);c.scale(sc,sc);c.translate(-cam,0);soil();c=old}
+  c.save();c.setTransform(cv.width/vw,0,0,cv.width/vw,0,0);c.drawImage(layC,offX,offY,vw,vh);c.restore()}
+ c.save();c.beginPath();c.rect(-900,H-30,2800,130);c.clip();c.beginPath();top();c.lineTo(1900,H+400);c.lineTo(-900,H+400);c.closePath();c.clip();
+ c.fillStyle=m.liq[0];c.beginPath();c.moveTo(-900,H+99);for(let x=-900;x<=1900;x+=20)c.lineTo(x,H-22+Math.sin(x/40+lt/900)*4);c.lineTo(1900,H+99);c.fill();c.fillStyle=m.liq[1];c.fillRect(-900,H-9,2800,60);
+ c.restore();
  if(S.walls&&S.walls!=='open')for(const x of[0,W]){const q=S.walls==='bounce'?'#bff3ff':'#f0bf35';c.strokeStyle=q;c.globalAlpha=.75;c.lineWidth=4;c.setLineDash(S.walls==='bounce'?[]:[10,12]);c.beginPath();c.moveTo(x,-900);c.lineTo(x,surf(T,x));c.stroke();c.setLineDash([]);c.globalAlpha=1;c.fillStyle='#14160f';c.fillRect(x-6,surf(T,x)-16,12,18);c.fillStyle=q;c.fillRect(x-3,surf(T,x)-13,6,5)}}
 // emblem and topper art, each drawn around 0,0
 const EMB=[()=>{},()=>{c.moveTo(-3.5,2.5);c.lineTo(0,-3);c.lineTo(3.5,2.5);c.lineTo(1.5,2.5);c.lineTo(0,0);c.lineTo(-1.5,2.5);c.fill()},
@@ -1043,7 +1055,7 @@ function shine(dt){if(slowN>90)return;slowN=dt>.024?slowN+1:Math.max(0,slowN-.5)
 let grainP=null;const grain=()=>{if(grainP)return grainP;const k=document.createElement('canvas');k.width=k.height=256;const x=k.getContext('2d'),d=x.createImageData(256,256),V=(i,j)=>{const a=Math.sin((i&15)*127.1+(j&15)*311.7)*43758.5;return a-Math.floor(a)},N=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,U=u*u*(3-2*u),W=v*v*(3-2*v);return(V(i,j)*(1-U)+V(i+1,j)*U)*(1-W)+(V(i,j+1)*(1-U)+V(i+1,j+1)*U)*W};for(let j=0;j<256;j++)for(let i=0;i<256;i++){const n=N(i/16,j/16)*.6+N(i/16*3.0001,j/16*3.0001)*.0+Math.random()*.4,q=(j*256+i)*4,z=n>.5?255:0;d.data[q]=d.data[q+1]=d.data[q+2]=z;d.data[q+3]=Math.abs(n-.5)*120}x.putImageData(d,0,0);return grainP=c.createPattern(k,'repeat')};
 let fast=false;const botsOnly=()=>!!S&&S.phase==='play'&&mode!=='demo'&&!S.players.some(p=>p.kind==='human'&&p.hp>0);
 setInterval(()=>{if(document.hidden&&S&&mode==='online'){if(anim)anim.back?rewound():settle(anim.to);else tick(performance.now())}},700);
-function frame(now){requestAnimationFrame(frame);tick(now)}
+let was=0;function frame(now){requestAnimationFrame(frame);if(was&&!document.hidden)keepUp(now-was);was=now;tick(now)}
 function tick(now){
  const dt=Math.min(.05,(now-lt)/1000);lt=now;kickT=dt*3;gFrame(now);if(!S||!vw)return;
  if(anim){anim.acc+=dt*(anim.slow||(fast&&botsOnly()?2.2:1));let end=false;while(anim.acc>=DT&&!end){anim.acc-=DT;end=anim.sim.step()||(anim.rep&&(anim.sim.t>anim.rep||!!pending))}if(end)finish()}
@@ -1065,7 +1077,7 @@ function tick(now){
  if(document.hidden)return;
  const half=vw/sc/2,p=anim&&anim.sim.ps[0],tx=half*2>=W?500:Math.max(half,Math.min(W-half,p?p.x:cur().x));
  if(half*2>=W)cam=500;else if(!held)cam+=(tx-cam)*Math.min(1,dt*5);else cam=Math.max(half,Math.min(W-half,cam));
- shake*=Math.pow(.88,dt*60);const ox=vw/2+(Math.random()-.5)*shake,oy=vh-H*sc+(Math.random()-.5)*shake,world=()=>{c.save();c.translate(ox,oy);c.scale(sc,sc);c.translate(-cam,0)};
+ shake*=Math.pow(.88,dt*60);const ox=vw/2+(Math.random()-.5)*shake,oy=vh-H*sc+(Math.random()-.5)*shake;offX=ox-vw/2;offY=oy-(vh-H*sc);const world=()=>{c.save();c.translate(ox,oy);c.scale(sc,sc);c.translate(-cam,0)};
  if(retro){const q=Math.min(1,Math.max(.42,200/vh)),w=Math.ceil(vw*q),h=Math.ceil(vh*q);if(lo.width!==w||lo.height!==h)lo.width=w,lo.height=h;c=lc;c.setTransform(q,0,0,q,0,0)}
  sky();blow(dt);world();
  land(S.terr);for(const b of S.box||[])crate(b);

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 27,
+  "rev": 28,
   "launcher": {
     "version": "1.4.1",
     "shell": 1,
@@ -32,15 +32,22 @@
         "path": "art/cousin-crossfire.jpg",
         "sha256": "74b8a6dc86270d0d7572fadaf814cb349ea890fcb87e61e5145ca74e309ee2e8"
       },
-      "version": "1.2",
+      "version": "1.3",
       "package": {
-        "path": "packages/cousin-crossfire-1.2.zip",
-        "sha256": "ba950944334ebefbf965efdf899465547bf2b99a72f1e9b06928491c8a10a69d",
-        "size": 88093
+        "path": "packages/cousin-crossfire-1.3.zip",
+        "sha256": "fbef967bb667dfea7ed653f8ced416d975b56a740e8836c3f1b9a1a4bf46606a",
+        "size": 88671
       },
       "added": "2026-12-25",
       "updated": "2026-12-25",
       "notes": [
+        {
+          "version": "1.3",
+          "date": "2026-12-25",
+          "items": [
+            "Much faster on very large screens"
+          ]
+        },
         {
           "version": "1.2",
           "date": "2026-12-25",
