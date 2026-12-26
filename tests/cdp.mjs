@@ -19,7 +19,7 @@ let port = 9400;
 export class Launcher {
   constructor(exe, name, { dir, args = [], pre = [], env = {} } = {}) { this.exe = exe; this.name = name; this.dir = dir || fs.mkdtempSync(path.join(os.tmpdir(), 'arcade-' + name + '-')); this.args = args; this.pre = pre; this.env = env; }
   async start() {
-    this.port = ++port; this.p = spawn(this.exe, [...this.pre, `--remote-debugging-port=${this.port}`, `--user-data-dir=${this.dir}`, ...this.args], { stdio: 'ignore', env: { ...process.env, ...this.env } }); this.p.on('error', e => console.log('start failed', e.message)); this.pages = new Map();
+    this.port = ++port; this.p = spawn(this.exe, [...this.pre, `--remote-debugging-port=${this.port}`, `--user-data-dir=${this.dir}`, ...this.args], { stdio: process.env.LOUD?'inherit':'ignore', env: { ...process.env, ...this.env } }); this.p.on('error', e => console.log('start failed', e.message)); this.pages = new Map();
     this.ui = await this.page(u => u.startsWith('file:') && u.includes('/ui/index.html'), 60000, 'ui'); await until(() => this.ui.ev(`!!document.querySelector('.sp')`), 30000, 'launcher list'); return this;
   }
   async list() { return (await (await fetch(`http://127.0.0.1:${this.port}/json/list`)).json()).filter(t => t.type === 'page'); }

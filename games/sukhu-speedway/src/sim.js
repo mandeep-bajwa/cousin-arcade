@@ -33,7 +33,7 @@ export class Car {
 export class Match {
   /* o: { track, mode: 'race' | 'versus', laps, lives, teams, seed, skill, cars: [...] }   me: which player this computer is; link: how to tell the others */
   constructor(o, me = 0, link = null) {
-    this.o = o; this.me = me; this.link = link; this.host = me === 0; this.race = o.mode === 'race'; this.w = new World(o.track, this.race, o.seed); this.t = -4.2; this.acc = 0; this.shots = []; this.drops = []; this.q = []; this.sid = 0; this.gone = new Set(); this.over = null; this.endAt = 0; this.rnd = rng(o.seed + me * 77 + 5); this.fins = 0; this.zone = this.w.R || 0;
+    this.o = o; this.me = me; this.link = link; this.host = me === (o.host || 0); this.race = o.mode === 'race'; this.w = new World(o.track, this.race, o.seed); this.t = -4.2; this.acc = 0; this.shots = []; this.drops = []; this.q = []; this.sid = 0; this.gone = new Set(); this.over = null; this.endAt = 0; this.rnd = rng(o.seed + me * 77 + 5); this.fins = 0; this.zone = this.w.R || 0;
     this.cars = o.cars.map((d, i) => { const c = new Car(i, d); c.lives = o.lives || 3; this.place(c, i); return c; }); for (const c of this.cars) if (this.race) { c.ls = c.s; c.prog = c.s - this.w.len; c.safe = 0; }
   }
   owns(c) { return c.own === this.me; } arms(c) { return c.gun === this.me; }
@@ -178,7 +178,18 @@ export class Match {
   pack() { const r = v => Math.round(v * 100) / 100, L = [], A = []; for (const c of this.cars) { if (this.owns(c)) L.push([c.i, r(c.x), r(c.y), r(c.z), r(c.vx), r(c.vy), r(c.vz), r(c.yaw * 10) / 10, r(-c.steer * c.turn + c.spin), (c.air ? 1 : 0) | (c.hb ? 2 : 0) | (c.thr ? 4 : 0), r(c.steer), r(c.armor), r(c.armorMax), r(c.hp), FXN.map(k => r(c.fx[k])), r(c.prog), r(Math.max(0, c.dead)), r(c.skid || 0)]); if (this.arms(c)) A.push([c.i, r(c.aim), c.mgOn]); } return { t: r(this.t), L, A }; }
   unpack(m, from) { if (Math.abs(m.t) > 1e6 || !Array.isArray(m.L)) return; for (const a of m.L) { const c = this.cars[a[0]]; if (!c || this.owns(c) || (from !== undefined && c.own !== from)) continue; const n = { t: m.t, x: a[1], y: a[2], z: a[3], vx: a[4], vy: a[5], vz: a[6], yaw: a[7], yr: a[8], air: a[9] & 1 }; if (c.net && m.t < c.net.t) continue; c.net = n; c.vx = n.vx; c.vy = n.vy; c.vz = n.vz; c.yr = n.yr; c.air = !!n.air; c.hb = a[9] & 2; c.thr = a[9] & 4 ? 1 : 0; c.steer = a[10]; c.armor = a[11]; c.armorMax = a[12]; c.hp = a[13]; FXN.forEach((k, i) => c.fx[k] = a[14][i]); if (!c.fin) c.prog = a[15]; c.dead = a[16]; c.skid = a[17]; } for (const a of m.A || []) { const c = this.cars[a[0]]; if (c && !this.arms(c) && (from === undefined || c.gun === from)) { c.aimN = a[1]; c.aim = wrapA(c.aim + wrapA(a[1] - c.aim) * .6); c.mgOn = a[2]; } } }
   /* everything a late or reconnecting computer cannot work out for itself is in the events, so nobody joins in the middle of a match */
-  drop(slot, name) { if (!this.host) return; for (const c of this.cars) if (c.own === slot || c.gun === slot) this.emit({ e: 'own', v: c.i, o: c.own === slot ? 0 : c.own, g: c.gun === slot ? 0 : c.gun, b: c.own === slot ? true : c.bot, gb: c.gun === slot ? true : c.gbot, n: name }); }
+  /* the host left and this computer takes over: the referee, the monsters, and every car the host was running */
+  promote(old, name) { this.host = true; this.sid += 1e5; const f = this.cars.filter(c => c.fin).map(c => c.fin); if (this.race && f.length && !this.endAt) this.endAt = Math.max(this.t + 5, Math.min(...f) + 45); this.drop(old, name); }
+  /* somebody whose connection broke is back: hand over the car again */
+  give(slot, name) { if (!this.host) return; for (const c of this.cars) { const o = c.d.own === slot && !c.d.bot, g = c.d.gun === slot && !c.d.gbot; if ((o && c.own !== slot) || (g && c.gun !== slot)) this.emit({ e: 'own', v: c.i, o: o ? slot : c.own, g: g ? slot : c.gun, b: o ? false : c.bot, gb: g ? false : c.gbot, n: name }); } }
+  /* the score so far, to put two computers back in agreement after a break in the connection */
+  sync() { return { c: this.cars.map(c => [c.own, c.gun, c.bot ? 1 : 0, c.gbot ? 1 : 0, c.lives, c.kills, c.wrecks, c.fin, c.lap, c.best, c.out ? c.outT : 0]), i: this.w.items.map(i => [i.n, Math.max(0, Math.round((i.off || 0) * 100) / 100)]), over: this.over }; }
+  merge(y, boss) {
+    if (!y || !Array.isArray(y.c) || y.c.length !== this.cars.length || !y.c.every(a => Array.isArray(a) && a.length === 11 && a.every(isFinite))) return;
+    y.c.forEach((a, i) => { const c = this.cars[i]; if (boss && (c.own !== a[0] || c.gun !== a[1])) { c.own = a[0]; c.gun = a[1]; c.net = null; } if (boss) { c.bot = !!a[2]; c.gbot = !!a[3]; } c.lives = Math.min(c.lives, a[4]); c.kills = Math.max(c.kills, a[5]); c.wrecks = Math.max(c.wrecks, a[6]); if (a[7] && !c.fin) { c.fin = a[7]; c.finP = ++this.fins; } c.lap = Math.max(c.lap, a[8]); if (a[9] && (!c.best || a[9] < c.best)) c.best = a[9]; if (a[10] && !c.out) { c.out = true; c.outT = a[10]; } });
+    if (Array.isArray(y.i)) y.i.forEach((a, i) => { const t = this.w.items[i]; if (t && a[0] >= t.n) { t.n = a[0]; t.off = a[1]; } }); if (boss && y.over && !this.over) this.apply({ e: 'over', l: y.over });
+  }
+  drop(slot, name) { if (!this.host) return; for (const c of this.cars) if (c.own === slot || c.gun === slot) this.emit({ e: 'own', v: c.i, o: c.own === slot ? this.me : c.own, g: c.gun === slot ? this.me : c.gun, b: c.own === slot ? true : c.bot, gb: c.gun === slot ? true : c.gbot, n: name }); }
 
   /* ----- computer players ----- */
   think(c, dt) {

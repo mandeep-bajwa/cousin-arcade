@@ -88,7 +88,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--lemon);margin:0}
 <div id="acts"><button id="wl" aria-label="Drive left">◀ Drive</button><button id="wr" aria-label="Drive right">Drive ▶</button><button id="fire" class="go">Fire</button></div>
 </div></div>
 <style>
-.over{position:fixed;inset:0;overflow:auto;padding:14px;display:grid;place-items:center;background:#1d211766}
+.padF{outline:4px solid #b23a1a!important;outline-offset:2px}.over{position:fixed;inset:0;overflow:auto;padding:14px;display:grid;place-items:center;background:#1d211766}
 .card{border-top:12px solid #46502f;background-clip:padding-box;width:min(520px,100%);background:var(--cream);color:var(--ink);border-radius:6px;padding:18px;box-shadow:0 8px 0 #1d2117}
 .card h1{font-family:"Saira Stencil One","Barlow Semi Condensed",Impact,sans-serif;font-size:clamp(40px,12vw,62px);line-height:1;font-weight:400;color:#46502f;margin:4px 0 8px}
 .card h2{font-size:21px;line-height:1.2;margin:14px 0 6px}.card p{margin:0 0 10px}
@@ -154,6 +154,7 @@ details summary{cursor:pointer;font-weight:700;padding:10px 0}details>div{displa
 <div class="tip"><svg viewBox="0 0 48 48"><path d="M8 40 24 24" stroke="#b23a1a" stroke-width="4" stroke-dasharray="5 4"/><path d="M24 24 38 10m0 0H27m11 0v11" stroke="#46502f" stroke-width="4" fill="none"/><circle cx="24" cy="24" r="6" fill="#46502f"/></svg><p><b>Aim.</b> Pull back from your tank like a slingshot, then fine-tune with the sliders. You can set it up while others shoot.</p></div>
 <div class="tip"><svg viewBox="0 0 48 48"><path d="M4 16h28c9 0 8-11 1-10M4 26h36M4 36h22c8 0 7 9 1 8" stroke="#46502f" stroke-width="4" fill="none" stroke-linecap="round"/></svg><p><b>Watch the wind.</b> Shells drift the way the streaks blow. The dashed trail shows where your last shot went.</p></div>
 <div class="tip"><svg viewBox="0 0 48 48"><path d="M6 14h36v26H6z" fill="#9a7a45"/><path d="M6 24h36M24 14v26" stroke="#1f2318" stroke-width="4"/></svg><p><b>Resupply.</b> Buy gear at the depot before each round. Hits earn credits, and crates hold surprises.</p></div>
+<div class="tip"><svg viewBox="0 0 48 48"><path d="M14 14h20c8 0 12 20 8 23-4 2-8-7-11-7H17c-3 0-7 9-11 7-4-3 0-23 8-23z" fill="#46502f"/><path d="M12 22h8M16 18v8" stroke="#efe9cf" stroke-width="3"/><circle cx="32" cy="22" r="2.500" fill="#b23a1a"/></svg><p><b>Game controller.</b> Left stick or arrows: aim and power. A fires, the shoulder buttons change shells, the triggers drive. Right stick looks around, Y shows everything, B replays the last shot.</p></div>
 <div class="tip"><svg viewBox="0 0 48 48"><path d="M8 18h32" stroke="#1f2318" stroke-width="4"/><path d="M16 18h16v14H16z" fill="#b23a1a"/><path d="M2 12h14M32 12h14" stroke="#46502f" stroke-width="4"/></svg><p><b>Knocked out?</b> Fly air support and bet on who wins. You’re back next round.</p></div>
 <button id="hX" class="go wide">Got it</button></div></div>
 <div id="plan" class="over" hidden role="dialog" aria-labelledby="planT"><div class="card"><h2 id="planT" style="margin-top:0">Plan next round’s gear</h2><p>This goes in your cart when the depot opens. Prices may move before then.</p><div id="planW"></div><div id="planF"><span id="planL" role="status"></span><button id="planX" class="go">Done</button></div></div></div>
@@ -721,6 +722,34 @@ $('arms').onclick=e=>{const b=e.target.closest('button');if(b&&can()){arm=b.data
 $('fire').onclick=fire;
 addEventListener('keydown',e=>{const g=e.target.tagName;if((e.key==='+'||e.key==='='||e.key==='-')&&g!=='INPUT'&&mode!=='demo'){zoom*=e.key==='-'?.85:1.18;setScale();return}
  if(e.ctrlKey||e.metaKey||e.altKey||g==='SELECT'||g==='INPUT'&&(e.target.type!=='range'||/^Arrow/.test(e.key))||g==='BUTTON'&&/ |Enter/.test(e.key))return;const f={ArrowLeft:()=>nudge('ang',-1),ArrowRight:()=>nudge('ang',1),ArrowUp:()=>nudge('pow',1),ArrowDown:()=>nudge('pow',-1),a:()=>step(-1),d:()=>step(1),' ':fire}[e.key];if(f&&S&&can()){e.preventDefault();f()}});
+// ----- game controller -----
+// In a battle the sticks aim and the buttons fight. In every menu the stick walks from button to button.
+{const PADS=['help','garage','plan','pause','chat','end','shop','menu'],was={},rep={};let foc=null,rootWas='',seen=false,frac=[0,0],last=0;
+ const root=()=>PADS.map($).find(e=>!e.hidden)||(!$('airP').hidden?$('airP'):null),
+  items=r=>[...r.querySelectorAll('button,select,input,summary')].filter(e=>!e.disabled&&e.offsetParent!==null&&e.getBoundingClientRect().width>0),
+  mark=e=>{if(foc)foc.classList.remove('padF');foc=e;if(e){e.classList.add('padF');e.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})}},
+  walk1=(r,dx,dy)=>{const L=items(r);if(!L.length)return;if(!foc||!L.includes(foc))return mark(r.querySelector('.go:not([hidden]):not(:disabled)')&&L.find(e=>e.classList.contains('go'))||L[0]);
+   const m=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.width/2,b.height/2]},[x,y,w,h]=m(foc);let best=null,bs=1e9;
+   for(const e of L){if(e===foc)continue;const[a,b,c,d]=m(e),ux=a-x,uy=b-y,f=dx?ux*dx:uy*dy;if(f<4)continue;const side=dx?Math.max(0,Math.abs(uy)-h-d+6):Math.max(0,Math.abs(ux)-w-c+6),sc2=f+side*3+(dx&&side>0?400:0)+Math.abs(dx?uy:ux)*.2;if(sc2<bs){bs=sc2;best=e}}
+   if(best)mark(best)},
+  press=e=>{if(!e)return;if(e.tagName==='SELECT'){e.selectedIndex=(e.selectedIndex+1)%e.options.length;for(const t of['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}))}else if(e.tagName!=='INPUT')e.click()},
+  back=r=>{const b={help:'hX',garage:'gD',plan:'planX',pause:'resume',chat:'chatX',airP:'airX'}[r.id];if(b)$(b).click()};
+ const pad=now=>{requestAnimationFrame(pad);const g=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected&&g.mapping==='standard')||null,dt=Math.min(.1,(now-last)/1000);last=now;if(!g){if(foc)mark(null);return}
+  const b=i=>g.buttons[i]?.pressed||g.buttons[i]?.value>.4,ax=i=>{const v=g.axes[i]||0;return Math.abs(v)<.22?0:(v-Math.sign(v)*.22)/.78},hit=(k,on)=>{const h=on&&!was[k];was[k]=on;return h},
+   again=(k,on,wait=380,every=90)=>{if(!on){rep[k]=0;return false}if(!rep[k]){rep[k]=now+wait;return true}if(now>=rep[k]){rep[k]=now+every;return true}return false};
+  const lx=ax(0),ly=ax(1),A=hit('a',b(0)),B=hit('b',b(1)),Y=hit('y',b(3)),L=hit('l',b(4)),R=hit('r',b(5)),St=hit('s',b(9)),r=root();
+  if(!seen&&(A||B||St||lx||ly||b(12)||b(13)||b(14)||b(15))){seen=true;document.body.classList.add('pad')}
+  if(r){const id=r.id;if(id!==rootWas){rootWas=id;mark(null)}for(const[k,on,dx,dy]of[['u',b(12)||ly<-.5,0,-1],['d',b(13)||ly>.5,0,1],['L',b(14)||lx<-.5,-1,0],['R',b(15)||lx>.5,1,0]])if(again('m'+k,on,380,130))walk1(r,dx,dy);
+   if(foc&&!foc.isConnected){const i=foc.id||'';foc=null;if(i&&$(i))mark($(i))}if(A){if(foc)press(foc);else walk1(r,0,1)}if(B)back(r);const v=ax(3);if(v)r.scrollTop+=v*900*dt;if(St&&id==='pause')$('resume').click();return}
+  if(rootWas){rootWas='';mark(null);if(document.activeElement!==document.body)document.activeElement.blur()}if(mode==='demo'||!S)return;
+  if(St)return $('menuB')?.click();if(anim&&anim.back&&A)return rewound();
+  const fine=(k,on,f)=>{if(again(k,on,300,45))f()};
+  fine('al',b(14),()=>nudge('ang',-1));fine('ar',b(15),()=>nudge('ang',1));fine('pu',b(12),()=>nudge('pow',1));fine('pd',b(13),()=>nudge('pow',-1));
+  for(const[i,k,v,q]of[[0,'ang',Math.abs(lx)>Math.abs(ly)*.6?lx:0,70],[1,'pow',Math.abs(ly)>Math.abs(lx)*.6?-ly:0,60]]){if(!v){frac[i]=0;continue}frac[i]+=v*Math.abs(v)*q*dt;const n=Math.trunc(frac[i]);if(n){frac[i]-=n;nudge(k,n)}}
+  if((L||R)&&can()){const W2=[...$('arms').querySelectorAll('button:not(:disabled)')],i=W2.findIndex(e=>e.dataset.a===arm);if(W2.length){W2[(i+(R?1:-1)+W2.length)%W2.length].click();$('arms').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}}
+  if(again('wl',b(6),160,80))step(-1);if(again('wr',b(7),160,80))step(1);
+  if(A){const w=['late','fire'].map($).find(e=>e.offsetParent!==null&&!e.hidden&&!e.disabled);if(w)w.click()}if(Y)$('seeAll').click();if(B)rewatch();const rx=ax(2);if(rx){cam=Math.max(0,Math.min(W,cam+rx*900*dt));held=true}};
+ requestAnimationFrame(pad);addEventListener('gamepadconnected',()=>{if(mode!=='demo')say('Controller ready. A fires, the left stick aims.',3500)})}
 $('late').onclick=()=>{if(anim||S.phase!=='play'||mode!=='online')return;$('late').hidden=true;if(cur().kind!=='human'&&tdoc){table.driver=me;tdoc.update({driver:me}).catch(()=>{})}commit({...botShot(S),late:1})};
 let rm={k:''};
 function rmUI(){const k=S.seed+'_'+S.n;if(rm.k!==k)rm={k,tm:S.tm||0,t:S.players.map((p,i)=>S.tm?p.team:i%2)};
@@ -802,7 +831,7 @@ $('codeGo').onclick=async()=>{const id=$('code').value.trim().toUpperCase(),n=ni
 $('codeW').onclick=async()=>{const id=$('code').value.trim().toUpperCase(),n=nick();if(!n)return;if(!/^[A-Z2-9]{5}$/.test(id))return $('err').textContent='Codes are five letters or numbers.';$('codeW').disabled=true;$('err').textContent='Connecting…';try{const g=await NET.join(id,me);$('err').textContent='';if(g.seats&&g.seats[me])await join(id,true);else await spectate(id)}catch{$('err').textContent='Couldn’t reach that table. Check the code, and that someone still has the game open.'}$('codeW').disabled=false};
 const owns=g=>typeof g.st==='string'&&g.st.includes('"own":'+JSON.stringify(me));
 async function spectate(id){const n=nick();if(!n)return;try{await db.doc('games/'+id).update({spec:{[me]:{name:n,at:Date.now()}}});enter(id)}catch(e){fail(e)}}
-async function invite(b,text){const url=NET.link(table.id);if(navigator.share)try{await navigator.share({title:'Cousin Crossfire',text,url});return}catch(e){if(e&&e.name==='AbortError')return}
+async function invite(b,text){const url=/Electron\//.test(navigator.userAgent)?'https://mandeep-bajwa.github.io/rajahs-arcade/#cousin-crossfire/'+table.id:NET.link(table.id);if(navigator.share)try{await navigator.share({title:'Cousin Crossfire',text,url});return}catch(e){if(e&&e.name==='AbortError')return}
  const was=b.textContent;try{await navigator.clipboard.writeText(url);b.textContent='Link copied';setTimeout(()=>b.textContent=was,2500)}catch{b.textContent=url}}
 $('invB').textContent=navigator.share?'Share invite':'Copy invite link';
 $('invB').onclick=()=>invite($('invB'),'Join my Cousin Crossfire table. Code: '+table.id);

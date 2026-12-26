@@ -380,9 +380,9 @@ var LOCALROOM = (() => {
         p.con = con;
         con.room = r;
         con.p = p;
-        if (r.fresh && r.wait && int(m.k, 0, 1e6) && m.k > r.turn) {
+        if ((r.fresh && r.wait || r.st === "play" && r.meta && m.id === r.meta.id) && int(m.k, 0, 1e6) && m.k > r.turn) {
           r.turn = m.k;
-          r.hist = Array.isArray(m.l) ? m.l.filter((h) => Array.isArray(h) && int(h[0], 0, 1e6) && Array.isArray(h[1])).slice(-300) : [];
+          r.hist = Array.isArray(m.l) ? m.l.filter((h) => Array.isArray(h) && int(h[0], 0, 1e6) && Array.isArray(h[1])).slice(-300) : r.fresh ? [] : r.hist;
           for (const q of r.ps) if (q.con && q !== p) put(q, since(r, 0));
         }
         if (p.gone) {

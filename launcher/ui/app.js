@@ -27,11 +27,12 @@ function draw() {
 }
 function shelfFoot() {
   $('lv').textContent = 'Launcher ' + V.version;
-  $('check').textContent = V.checking ? 'Checking for updates' : V.online === false ? 'Offline. Check again' : 'Check for updates'; $('full').checked = V.settings.fullscreen;
+  $('check').textContent = V.checking ? 'Checking for updates' : V.online === false ? 'Offline. Check again' : 'Check for updates'; $('full').checked = V.settings.fullscreen; if (document.activeElement !== $('me')) $('me').value = V.settings.name || '';
   $('launcherUp').hidden = !V.launcher; if (V.launcher) $('launcherUp').textContent = V.launcher.install ? `Launcher ${V.launcher.version} is out. Download it` : `Restart for launcher ${V.launcher.version}`;
 }
 async function go() { const g = cur(); if (!g || g.busy != null || starting) return; if (!g.installed) return arcade.install(g.id); starting = g.id; draw(); try { const r = await arcade.play(g.id); if (r && r.error) say(r.error); } finally { starting = null; draw(); } }
 $('play').onclick = go; $('check').onclick = () => arcade.refresh(); $('full').onchange = e => arcade.set('fullscreen', e.target.checked); $('launcherUp').onclick = async () => { const r = await arcade.getLauncher(); if (r && r.error) say(r.error); };
+$('me').onchange = e => arcade.set('name', e.target.value); $('me').onkeydown = e => { if (e.key === 'Enter') $('me').blur(); };
 $('join').onsubmit = async e => { e.preventDefault(); const t = $('code').value; if (!t.trim()) return say('Paste an invite link, or pick a game and type its room code.'); const r = await arcade.join(t, sel); if (r && r.error) say(r.error); else $('code').value = ''; };
 /* arrow keys walk the shelf, Enter plays */
 $('shelf').onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d && e.key !== 'Enter') return; e.preventDefault(); if (!d) return go(); const L = V.games, i = L.findIndex(g => g.id === sel), g = L[(i + d + L.length) % L.length]; sel = g.id; draw(); [...$('shelf').children].find(b => b.dataset.id === sel).focus(); arcade.seen(sel); };

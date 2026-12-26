@@ -19,7 +19,7 @@ function start() {
   app.on('activate', () => showUi());
   app.whenReady().then(() => {
     if (app.isPackaged) app.setAsDefaultProtocolClient(SCHEME);
-    store = new Store(app.getPath('userData'), ARCADE.seed, (u, o) => net.fetch(u, o)); store.reset = () => session.defaultSession.closeAllConnections();
+    store = new Store(app.getPath('userData'), ARCADE.seed, (u, o) => net.fetch(u, o)); store.other = globalThis.fetch && ((u, o) => globalThis.fetch(u, o)); store.reset = () => session.defaultSession.closeAllConnections();
     shortcuts(); menu(); let t = 0; store.on('change', () => { clearTimeout(t); t = setTimeout(push, 30); }); showUi();
     // First start: put in every game that came with the launcher.
     (async () => { await store.art(); for (const g of store.cat.games) if (!store.state.installed[g.id] && !store.state.removed[g.id] && fs.existsSync(path.join(ARCADE.seed, g.package.path))) await store.install(g.id).catch(() => { }); await store.refresh(); })();
@@ -71,15 +71,18 @@ on('play', id => play(String(id)));
 on('join', (text, sel) => join(String(text), sel && String(sel)));
 on('remove', id => { if (!open.has(id)) store.remove(String(id)); });
 on('seen', id => { if (store.game(id) && !store.state.seen.includes(id)) { store.state.seen.push(id); store.save(); push(); } const i = store.state.installed[id]; if (i && i.fresh) { i.fresh = 0; store.save(); push(); } });
-on('refresh', () => store.refresh());
-on('set', (k, v) => { if (k === 'fullscreen') { store.state.settings.fullscreen = !!v; store.save(); push(); } });
+on('refresh', () => store.refresh(true));
+const cleanName = n => String(n || '').replace(/[^\p{L}\p{N} _.'!-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+// A name typed in a game counts for all of them.
+ipcMain.on('game-name', (e, v) => { if (![...open.values()].some(w => !w.isDestroyed() && w.webContents === e.sender)) return; const n = cleanName(v); if (n && n !== store.state.settings.name) { store.state.settings.name = n; store.save(); push(); } });
+on('set', (k, v) => { if (k === 'name') { store.state.settings.name = cleanName(v); store.save(); push(); } if (k === 'fullscreen') { store.state.settings.fullscreen = !!v; store.save(); push(); } });
 on('get-launcher', () => { if (!store.next) return shell.openExternal(cfg.downloads); if (open.size) return { error: 'Close your game first, then restart the launcher.' }; app.relaunch(); app.exit(0); });
 
 /* ----- invites ----- */
 // Accepts a room link from any of the games, a cousinarcade:// link, or a bare code for the game being looked at.
 function parse(text, sel) {
   text = text.trim(); let m = text.match(/cousinarcade:\/*join\/([a-z0-9-]+)\/([A-Za-z0-9]{3,12})/); if (m) return { id: m[1], code: m[2].toUpperCase() };
-  m = text.match(/https:\/\/\S+/); if (m) { const g = store.cat.games.find(g => m[0].startsWith(g.base)); if (!g) return null; const c = m[0].slice(g.base.length).match(/[#=]([A-Za-z0-9]{3,12})/); return { id: g.id, code: c ? c[1].toUpperCase() : '' }; }
+  m = text.match(/https:\/\/\S+/); if (m) { if (m[0].startsWith(cfg.invites)) { const q = m[0].slice(cfg.invites.length).match(/^(?:index\.html)?#([a-z0-9][a-z0-9-]{1,39})\/([A-Za-z0-9]{3,12})/); return q ? { id: q[1], code: q[2].toUpperCase() } : null; } const g = store.cat.games.find(g => m[0].startsWith(g.base)); if (!g) return null; const c = m[0].slice(g.base.length).match(/[#=]([A-Za-z0-9]{3,12})/); return { id: g.id, code: c ? c[1].toUpperCase() : '' }; }
   const c = text.replace(/[\s-]/g, '').toUpperCase(), g = store.game(sel); return g && /^[A-Z0-9]{3,12}$/.test(c) ? { id: g.id, code: c } : null;
 }
 async function join(text, sel) {
@@ -105,6 +108,8 @@ function gameSession(id) {
   ses.on('will-download', e => e.preventDefault());
   return ses;
 }
+// Hands the player's name to the game before it starts.
+function nameTag(g) { const k = g.nameKey && typeof g.nameKey.key === 'string' ? g.nameKey : cfg.names[g.id]; return k ? { preload: path.join(__dirname, 'game-preload.js'), additionalArguments: ['--arcade-name=' + encodeURIComponent(JSON.stringify({ key: k.key, json: !!k.json, name: (store.state.settings.name || '').slice(0, k.max || 14).trim() }))] } : {}; }
 async function play(id, code) {
   const g = store.game(id); if (!g) return { error: 'That game is not in the arcade.' };
   const was = open.get(id); if (was && !code) { if (was.isMinimized()) was.restore(); was.focus(); return {}; }
@@ -114,7 +119,7 @@ async function play(id, code) {
   const now = store.game(id), i = store.state.installed[id], again = open.get(id); if (again) { if (!code) { again.focus(); return {}; } again.arcadeSwap = true; again.destroy(); }
   const root = store.folder(id, i.sha256); let vendor = {}; try { vendor = JSON.parse(fs.readFileSync(path.join(root, 'arcade.json'), 'utf8')).vendor || {}; } catch { }
   roots.set(id, { root, vendor, base: i.base }); const area = screen.getPrimaryDisplay().workAreaSize;
-  const win = new BrowserWindow({ width: Math.min(1600, area.width - 80), height: Math.min(950, area.height - 60), minWidth: 640, minHeight: 420, title: now.name, backgroundColor: '#000', fullscreen: store.state.settings.fullscreen, fullscreenable: true, icon: MAC ? undefined : path.join(__dirname, 'icon.png'), webPreferences: { session: gameSession(id), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', disableBlinkFeatures: 'WebShare', devTools: !app.isPackaged } });
+  const win = new BrowserWindow({ width: Math.min(1600, area.width - 80), height: Math.min(950, area.height - 60), minWidth: 640, minHeight: 420, title: now.name, backgroundColor: '#000', fullscreen: store.state.settings.fullscreen, fullscreenable: true, icon: MAC ? undefined : path.join(__dirname, 'icon.png'), webPreferences: { ...nameTag(now), session: gameSession(id), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', disableBlinkFeatures: 'WebShare', devTools: !app.isPackaged } });
   open.set(id, win); const awake = powerSaveBlocker.start('prevent-display-sleep'), t0 = Date.now(), st = store.state.stats[id] ||= {}; st.last = t0; store.save(); push();
   win.on('page-title-updated', e => e.preventDefault());
   win.on('closed', () => { powerSaveBlocker.stop(awake); st.ms = (st.ms || 0) + Date.now() - t0; store.save(); if (open.get(id) === win) open.delete(id); push(); if (!open.size && ui) showUi(); });

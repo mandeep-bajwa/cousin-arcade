@@ -3121,7 +3121,8 @@ function dial(first) {
     const post = async () => { if (busy || !L.q.length) return; busy = 1; const l = L.q.splice(0, 20); try { const r = await fetch('/live/up?id=' + id, { method: 'POST', body: JSON.stringify(l), keepalive: true }); if (!r.ok) throw 0; } catch (e) { busy = 0; down(); return; } busy = 0; post(); }; L.send = m => { L.q.push(m); post(); }; }
 }
 const tellS = m => { if (link && link.open) link.send(m); };
-setInterval(() => { if (!link || !link.open) return; if (Date.now() - link.heard > 13000) { link.down(); return; } tellS({ t: 'ping' }); }, 5000);
+// When this computer itself was busy or asleep, what the others sent is still waiting to be read. Give the connection a chance before calling it lost.
+let beat9 = Date.now(); setInterval(() => { const now = Date.now(), late = now - beat9; beat9 = now; if (!link || !link.open || link.here) return; if (late > 2500) link.heard = Math.max(link.heard, now - 5000); if (now - link.heard > 20000) { link.down(); return; } if ((link.bt = (link.bt || 0) + 1) % 5 === 0 || late > 2500) tellS({ t: 'ping' }); }, 1000);
 function got(m) {
   if (m.t === 'you') { spot = { c: m.c, tok: m.tok, s: m.s, ...(myHub(m.c) ? { h: 1 } : {}) }; linkErr = ''; }
   else if (m.t === 'gl' || m.t === 'g') { if (m.t === 'gl') try { sessionStorage.setItem('cinderwake.tab', spot.tok); } catch (e) {} gotGal(m); return; }
@@ -3165,7 +3166,7 @@ function endNet(v, t) { $('hold').hidden = true; finish(v, t); }
 function dropNet() { if (!net) return; store.del('cinderwake.room'); const q = G && !G.over ? 1 : 0; net = null; tellS({ t: 'over', q, w: G && G.over === 1 ? 1 : 0 }); }
 $('bail').onclick = () => { $('hold').hidden = true; showMenu(); openLobby(); };
 setInterval(() => { if (net && document.hidden && playing) advance(.25); }, 250);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && link && link.open && Date.now() - link.heard > 4000) link.down(); });
+document.addEventListener('visibilitychange', () => { const L = link; if (document.hidden || !L || !L.open || L.here || Date.now() - L.heard < 4000) return; const t = Date.now(); tellS({ t: 'ping' }); setTimeout(() => { if (link === L && L.open && L.heard < t) L.down(); }, 4000); });
 
 // ----- the battle is kept on this device every ten seconds, so a refresh or a closed page is not the end
 function keepRoom(k) { try { if (G.over) return; store.set('cinderwake.room', JSON.stringify({ at: Date.now(), k, spot, meta: net.meta, here: net.here, g: packState() })); try { sessionStorage.setItem('cinderwake.tab', spot.tok); } catch (e) {} } catch (e) {} }
@@ -3244,7 +3245,7 @@ const nameOk = () => { store.set('cinderwake.nick', clean($('nick').value)); ret
 let glv = 1, glong = 0; $('online').onclick = () => { wantGal = false; openLobby(); }; $('newR').onclick = () => { linkErr = ''; hang(); spot = null; dial({ t: 'new', gal: wantGal ? 1 : 0, n: nameOk(), f: pick.f, sp: pick.spec }); lobby(); };
 $('joinF').onsubmit = e => { e.preventDefault(); const c = $('codeI').value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (c.length !== 4) { linkErr = 'Room codes are four letters.'; lobby(); $('codeI').focus(); return; } linkErr = ''; hang(); spot = null; dial({ t: 'join', c, n: nameOk(), f: pick.f, sp: pick.spec }); lobby(); };
 $('goR').onclick = () => { audio(); linkErr = ''; if (rview && rview.gal) { tellS({ t: 'gstart', lv: glv + 3 * glong }); if (!store.get('cinderwake.galhow')) setTimeout(() => { if (galOn && !gsheet) { gsheet = 'how'; gpanel(); } }, 500); } else tellS({ t: 'go' }); }; $('lback').onclick = closeLobby; $('leaveR').onclick = () => { tellS({ t: 'bye' }); setTimeout(() => { if (!spot) hang(); }, 400); spot = null; rview = null; linkErr = ''; lobby(); };
-$('hideR').onclick = closeLobby; $('shareR').onclick = async () => { const url = location.origin + location.pathname.replace(/index\.html$/, '') + '?room=' + rview.c, b = $('shareR'); if (touch && navigator.share) { try { await navigator.share({ title: 'Cinderwake', text: (rview.gal ? 'Join my galaxy in Cinderwake. Room code ' : 'Join my Cinderwake battle. Room code ') + rview.c, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(url); b.t = Date.now(); lobby(); setTimeout(lobby, 2600); } catch (e) { linkErr = 'Copy this link: ' + url; lobby(); } };
+$('hideR').onclick = closeLobby; $('shareR').onclick = async () => { const url = /Electron\//.test(navigator.userAgent) ? 'https://mandeep-bajwa.github.io/rajahs-arcade/#cinderwake/' + rview.c : location.origin + location.pathname.replace(/index\.html$/, '') + '?room=' + rview.c, b = $('shareR'); if (touch && navigator.share) { try { await navigator.share({ title: 'Cinderwake', text: (rview.gal ? 'Join my galaxy in Cinderwake. Room code ' : 'Join my Cinderwake battle. Room code ') + rview.c, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(url); b.t = Date.now(); lobby(); setTimeout(lobby, 2600); } catch (e) { linkErr = 'Copy this link: ' + url; lobby(); } };
 $('nick').value = clean(store.get('cinderwake.nick') || ''); $('nick').onchange = nameOk;
 addEventListener('pagehide', () => { if (spot && !net && !GAL) tellS({ t: 'bye' }); });
 setTimeout(() => { const r = keptRoom(), b = $('backR'); if (!r) return; let same = 0; try { same = sessionStorage.getItem('cinderwake.tab') === r.spot.tok; } catch (e) {} b.hidden = false; b.onclick = () => { b.hidden = true; const r2 = keptRoom(); if (r2) rejoin(r2); }; if (same && Date.now() - r.at < 120000 && !wantCode) b.click(); }, 120);
@@ -3272,7 +3273,7 @@ function pdial(L, first, on, up) {
   L.send = () => {}; L.shut = () => { if (dead) return; dead = 1; clear(); if (lcon) { window.LOCALROOM.gone(lcon); if (hub && !hub.cons.size) hubStop(); } };
   const refuse = s => { if (link !== L) return; link = null; linkErr = s; L.shut(); lobby(); };
   // this browser runs the room
-  const local = () => { clear(); lcon = { send: s => setTimeout(() => { if (!dead) { if (first && s.startsWith('{"t":"you"')) { const k = JSON.parse(s).c; L.p2p = k; hubOpen(k, null, () => refuse('That room code was just taken. Make another room.'), () => { hubNote = NOHUB; lobby(); }); } on(s); } }), close() {} }; L.send = m => setTimeout(() => { if (!dead || m.t === 'bye') window.LOCALROOM.hear(lcon, JSON.stringify(m)); }); up(); };
+  const local = () => { clear(); L.here = 1; lcon = { send: s => setTimeout(() => { if (!dead) { if (first && s.startsWith('{"t":"you"')) { const k = JSON.parse(s).c; L.p2p = k; hubOpen(k, null, () => refuse('That room code was just taken. Make another room.'), () => { hubNote = NOHUB; lobby(); }); } on(s); } }), close() {} }; L.send = m => setTimeout(() => { if (!dead || m.t === 'bye') window.LOCALROOM.hear(lcon, JSON.stringify(m)); }); up(); };
   if (first && first.t === 'new') { hubStop(); setTimeout(() => { if (link === L) local(); }); return; }
   if (myHub(c)) { setTimeout(() => { if (link === L) local(); }); return; } hubStop();
   // take the room over, unless somebody already has

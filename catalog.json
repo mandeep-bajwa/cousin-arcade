@@ -1,16 +1,18 @@
 {
   "schema": 1,
-  "rev": 35,
+  "rev": 41,
   "launcher": {
-    "version": "1.5.3",
+    "version": "1.6.0",
     "shell": 1,
     "notes": [
-      "Rajah lost his tail"
+      "Type your name once and every game uses it",
+      "Invite links open the right game in one click, and get it first if it is missing",
+      "Says Offline only when it really is"
     ],
     "package": {
-      "path": "packages/launcher-1.5.3.zip",
-      "sha256": "7f8ae48a517446329b88df5658ffa6801f4612f5d5eb5b9b28fb9965a8710950",
-      "size": 216326
+      "path": "packages/launcher-1.6.0.zip",
+      "sha256": "3ab34f7d4aacd9e90a83397182ad2a80656bb8c63374604598bf52635c1e70e3",
+      "size": 217960
     }
   },
   "games": [
@@ -32,15 +34,23 @@
         "path": "art/cousin-crossfire.jpg",
         "sha256": "74b8a6dc86270d0d7572fadaf814cb349ea890fcb87e61e5145ca74e309ee2e8"
       },
-      "version": "1.3",
+      "version": "1.4",
       "package": {
-        "path": "packages/cousin-crossfire-1.3.zip",
-        "sha256": "fbef967bb667dfea7ed653f8ced416d975b56a740e8836c3f1b9a1a4bf46606a",
-        "size": 88671
+        "path": "packages/cousin-crossfire-1.4.zip",
+        "sha256": "d5efb14ebf8080847d043a248405c505730d0a139dfcfaf4587f649f5aacbaab",
+        "size": 90916
       },
       "added": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.4",
+          "date": "2026-12-26",
+          "items": [
+            "Play with a game controller, menus and depot included. The buttons are listed under How to play",
+            "Invite links open the game in the arcade"
+          ]
+        },
         {
           "version": "1.3",
           "date": "2026-12-25",
@@ -91,15 +101,23 @@
         "path": "art/cinderwake.jpg",
         "sha256": "5432b16f198b41e5e6411049cbdedd91961f5108bca8301ede6a21b53b4c0d9a"
       },
-      "version": "1.4",
+      "version": "1.5",
       "package": {
-        "path": "packages/cinderwake-1.4.zip",
-        "sha256": "265c9e9f9947cf16a74d530e570e96e101d011d35316c9e6461aedba536be7d8",
-        "size": 946489
+        "path": "packages/cinderwake-1.5.zip",
+        "sha256": "c1a7f45c9e1df757c689da79518a351fe141d30fa00d687b5268c0f7f57f9659",
+        "size": 946781
       },
       "added": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.5",
+          "date": "2026-12-26",
+          "items": [
+            "Online battles carry on after a computer stalls or wakes up, instead of dropping the connection",
+            "Invite links open the game in the arcade"
+          ]
+        },
         {
           "version": "1.4",
           "date": "2026-12-25",
@@ -160,15 +178,22 @@
         "path": "art/rubber-regime.jpg",
         "sha256": "d21b2bf104371e96ab3a4d2819c2097ac225bcd8795bbc151e786ff12d566ddd"
       },
-      "version": "1.5",
+      "version": "1.6",
       "package": {
-        "path": "packages/rubber-regime-1.5.zip",
-        "sha256": "be456600bfdee20dd87d972ad483a575d2c21e59ce39f3267102caa5c0b8c0ad",
-        "size": 321171
+        "path": "packages/rubber-regime-1.6.zip",
+        "sha256": "808b4488466fd87bd54ebdfca52b21cee6b26281a25ed982ce6741cc9bc332d9",
+        "size": 321240
       },
       "added": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.6",
+          "date": "2026-12-26",
+          "items": [
+            "Invite links open the game in the arcade"
+          ]
+        },
         {
           "version": "1.5",
           "date": "2026-12-25",
@@ -242,15 +267,22 @@
         "path": "art/thawbreakers.jpg",
         "sha256": "369fee9eb6f2be1f8dafffafa72f23bf4690a1a244dee48b2410946a63cc0f19"
       },
-      "version": "1.2",
+      "version": "1.3",
       "package": {
-        "path": "packages/thawbreakers-1.2.zip",
-        "sha256": "ea3a77b727a20a1e8bef137c136e900ee02c2d57bfa61861d24961e79f121692",
-        "size": 83070
+        "path": "packages/thawbreakers-1.3.zip",
+        "sha256": "6b03f627492cd4d61db4dc242f0d8d4de60d9d8faa7c968d9eaa23fb66824bbe",
+        "size": 83123
       },
       "added": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.3",
+          "date": "2026-12-26",
+          "items": [
+            "Invite links open the game in the arcade"
+          ]
+        },
         {
           "version": "1.2",
           "date": "2026-12-25",
@@ -294,15 +326,26 @@
         "path": "art/sukhu-speedway.jpg",
         "sha256": "5cf03c85003ee7f29bca75d07e5b1685ba9a6d48c86f7f0dfeda4cda81b841e3"
       },
-      "version": "1.1",
+      "version": "1.2",
       "package": {
-        "path": "packages/sukhu-speedway-1.1.zip",
-        "sha256": "4f4cc0640822ff0200f2e7b9a7f868dfd182f8cee8d124a6da682f4693ac904b",
-        "size": 1012020
+        "path": "packages/sukhu-speedway-1.2.zip",
+        "sha256": "26c555c6f8a38177a67a9e763074793725c34a11301a8b6d8bb747d7092cdf30",
+        "size": 1015948
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.2",
+          "date": "2026-12-26",
+          "items": [
+            "Cups: 3, 5 or all 7 tracks, with points for every place",
+            "If the host leaves, somebody else takes over and the race goes on",
+            "Everyone votes for the next race. It starts by itself when half of you are ready",
+            "Joining a room is more patient and tries again by itself",
+            "The handbrake is now X, so Windows no longer offers Sticky Keys. You can change it in Settings"
+          ]
+        },
         {
           "version": "1.1",
           "date": "2026-12-26",

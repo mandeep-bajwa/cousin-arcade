@@ -26,6 +26,7 @@ h1{font:400 38px/1 Modak,sans-serif;margin:0;padding:16px 24px 0;color:var(--sun
 form{padding:11px 24px 9px;background:var(--deep)}form label{font-weight:700}
 form div{display:flex;margin-top:6px}form input{flex:1;height:42px;padding:0 12px;background:#fff;color:#2c1206;border:0;border-radius:6px 0 0 6px;user-select:text}
 form input::placeholder{color:#7a6a5c;font-size:13.5px}form button{height:42px;padding:0 18px;font-weight:800;background:var(--sun);color:#2c1206;border-radius:0 6px 6px 0}
+#who{display:flex;align-items:center;gap:12px;padding:12px 24px 0;background:var(--deep)}#who label{font-weight:700;white-space:nowrap}#who input{flex:1;height:36px;padding:0 10px;background:var(--room);color:var(--pale);border:0;border-radius:6px;font-weight:700;user-select:text}#who input::placeholder{color:var(--dim);font-weight:500;font-size:13.5px}
 footer{display:flex;flex-direction:column;gap:4px;padding:3px 24px 12px;background:var(--deep);font-size:13.5px;color:var(--dim)}
 footer button{background:none;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#4f8f8a}footer label{cursor:pointer}footer input{accent-color:var(--sun);vertical-align:-2px;margin:0 6px 0 0}
 main{position:relative;height:100vh;overflow:hidden;background:#000;display:grid;grid-template-rows:minmax(0,1fr) auto}

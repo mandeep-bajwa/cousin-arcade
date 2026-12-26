@@ -44,3 +44,9 @@ Commit and push the result to release it. A game is a folder with an `index.html
 `node tools/build.mjs` makes the installers. They only need rebuilding when `shell` in `launcher/boot.js` goes up, for example for a new Electron. Everything else reaches people through the launcher.
 
 Launchers up to 1.3 also read the old `arcade` branch of the rubber-regime repository. Leave it in place; the higher catalog number wins, so this repository is the one they follow.
+
+## Invites and names
+
+The page in `docs/` is published from the `gh-pages` branch at https://mandeep-bajwa.github.io/rajahs-arcade/. A link such as `https://mandeep-bajwa.github.io/rajahs-arcade/#sukhu-speedway/ABCDE` opens the launcher in that room, fetches the game if it is missing, and offers the launcher to anyone who does not have it. After changing the page, copy `docs/` to that branch and push it.
+
+The player's name is kept by the launcher and written into each game before it starts. `launcher/config.js` lists where each game keeps it; a new game can say so in its details with `"nameKey": { "key": "my-name", "json": false, "max": 14 }`.

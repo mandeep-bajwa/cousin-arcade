@@ -14,7 +14,7 @@ function goodCatalog(c) { if (!c || c.schema !== 1 || !Number.isInteger(c.rev) |
 
 class Store extends EventEmitter {
   constructor(dir, seed, fetcher) {
-    super(); Object.assign(this, { dir, seed, fetcher, busy: new Map(), jobs: new Map(), errors: {}, online: null, checked: 0 });
+    super(); Object.assign(this, { dir, seed, fetcher, busy: new Map(), jobs: new Map(), errors: {}, online: null, checked: 0, fails: 0 });
     for (const d of ['games', 'art']) fs.mkdirSync(path.join(dir, d), { recursive: true });
     this.state = readJson(path.join(dir, 'state.json')) || {}; this.state.installed ||= {}; this.state.removed ||= {}; this.state.stats ||= {}; this.state.seen ||= null; this.state.settings = { fullscreen: false, ...this.state.settings };
     const a = goodCatalog(readJson(path.join(dir, 'catalog.json'))), b = goodCatalog(readJson(path.join(seed, 'catalog.json')));
@@ -29,28 +29,29 @@ class Store extends EventEmitter {
   // Clear out old versions left behind by updates, and half finished downloads.
   sweep() { const top = path.join(this.dir, 'games'); for (const id of fs.readdirSync(top)) for (const v of fs.readdirSync(path.join(top, id))) { const i = this.state.installed[id]; if (!i || i.sha256.slice(0, 16) !== v) try { fs.rmSync(path.join(top, id, v), { recursive: true, force: true }); } catch { } } }
 
-  async get(rel, onPart, limit = 1.5e9, from) {
-    let last; for (const base of from ? [from] : [...new Set([this.state.source, ...cfg.sources])].filter(b => cfg.sources.includes(b))) try {
+  async get(rel, onPart, limit = 1.5e9, from, by) {
+    let last; for (const way of by ? [by] : [this.fetcher, this.other].filter(Boolean)) for (const base of from ? [from] : [...new Set([this.state.source, ...cfg.sources])].filter(b => cfg.sources.includes(b))) try {
       const ctl = new AbortController(); let t = setTimeout(() => ctl.abort(), 15000);
       try {
-        const r = await this.fetcher(base + rel, { cache: 'no-store', signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status);
+        const r = await way(base + rel, { cache: 'no-store', signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status);
         const parts = []; let n = 0; for await (const c of r.body) { clearTimeout(t); t = setTimeout(() => ctl.abort(), 20000); parts.push(Buffer.from(c)); n += c.length; if (n > limit) throw new Error('Too large'); onPart && onPart(n); }
         return Buffer.concat(parts);
       } finally { clearTimeout(t); }
     } catch (e) { last = e; }
     throw last;
   }
-  async refresh() {
-    if (this.checking) return this.checking;
+  // asked: somebody pressed the button, so say at once when it does not work. Otherwise it takes several failed rounds to be called offline.
+  async refresh(asked) {
+    if (asked) this.asked = true; if (this.checking) return this.checking;
     return this.checking = (async () => {
       this.emit('change');
       try {
         // A connection that has gone stale (sleep, a VPN switching) fails at once and works on the next try, so do not call that offline.
-        let got, good; for (const pause of [0, 1200, 4000]) { if (pause) { await new Promise(r => setTimeout(r, pause)); if (this.reset) await this.reset().catch(() => { }); }
-        got = await Promise.allSettled(cfg.sources.map(async b => { const c = goodCatalog(JSON.parse((await this.get('catalog.json?t=' + Date.now(), null, 5e6, b)).toString('utf8'))); if (!c) throw new Error('Bad catalog'); return [c, b]; })); good = got.filter(x => x.status === 'fulfilled').map(x => x.value).sort((a, b) => b[0].rev - a[0].rev)[0]; if (good) break; } if (!good) throw got[0].reason;
-        const c = good[0]; this.online = true; if (c.rev >= this.cat.rev) { this.state.source = good[1]; this.save(); this.cat = c; writeJson(path.join(this.dir, 'catalog.json'), c); }
-      } catch (e) { this.online = false; this.why = String(e && e.message || e); clearTimeout(this.again); this.again = setTimeout(() => this.refresh(), 45e3); if (this.again.unref) this.again.unref(); }
-      this.checked = Date.now(); this.checking = null; this.emit('change');
+        let got, good; for (const [pause, by] of [[0, this.fetcher], [1200, this.fetcher], [2500, this.other || this.fetcher], [5000, this.fetcher]]) { if (pause) { await new Promise(r => setTimeout(r, pause)); if (this.reset) await this.reset().catch(() => { }); }
+        got = await Promise.allSettled(cfg.sources.map(async b => { const c = goodCatalog(JSON.parse((await this.get('catalog.json?t=' + Date.now(), null, 5e6, b, by)).toString('utf8'))); if (!c) throw new Error('Bad catalog'); return [c, b]; })); good = got.filter(x => x.status === 'fulfilled').map(x => x.value).sort((a, b) => b[0].rev - a[0].rev)[0]; if (good) break; } if (!good) throw got[0].reason;
+        const c = good[0]; this.online = true; this.fails = 0; if (c.rev >= this.cat.rev) { this.state.source = good[1]; this.save(); this.cat = c; writeJson(path.join(this.dir, 'catalog.json'), c); }
+      } catch (e) { this.fails++; if (this.asked || this.fails > 2) this.online = false; this.why = String(e && e.message || e); clearTimeout(this.again); this.again = setTimeout(() => this.refresh(), this.fails > 2 ? 45e3 : 12e3); if (this.again.unref) this.again.unref(); }
+      this.checked = Date.now(); this.checking = null; this.asked = false; this.emit('change');
       await this.launcher().catch(() => { }); await this.art(); for (const g of this.cat.games) if (this.state.installed[g.id] && this.stale(g)) this.install(g.id).catch(() => { });
     })();
   }
