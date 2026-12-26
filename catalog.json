@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 45,
+  "rev": 46,
   "launcher": {
     "version": "1.6.0",
     "shell": 1,
@@ -101,15 +101,22 @@
         "path": "art/cinderwake.jpg",
         "sha256": "5432b16f198b41e5e6411049cbdedd91961f5108bca8301ede6a21b53b4c0d9a"
       },
-      "version": "1.5.1",
+      "version": "1.5.2",
       "package": {
-        "path": "packages/cinderwake-1.5.1.zip",
-        "sha256": "061c9461c740d19b91f307d73d6780e21bfd7fd88b9805351ce96f18e6f4b5a5",
-        "size": 946880
+        "path": "packages/cinderwake-1.5.2.zip",
+        "sha256": "5ccae51dd8c126805a68577866b01c8feff01190d4d6e14fa91b0c4bafb95917",
+        "size": 946932
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.5.2",
+          "date": "2026-12-26",
+          "items": [
+            "A computer that fell behind catches up much faster"
+          ]
+        },
         {
           "version": "1.5.1",
           "date": "2026-12-26",

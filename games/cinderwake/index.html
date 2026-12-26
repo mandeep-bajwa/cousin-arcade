@@ -1881,7 +1881,7 @@ function frame(now) {
   if (stage && stage.flat) { stage.tick(dt); music(dt); return; }
   if ((playing || stage) && !diving) { const kx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), ky = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0), v = 620 * dt / cam.z / (kx && ky ? Math.SQRT2 : 1); cam.x += kx * v; cam.y += ky * v; clampCam(); }
   if (stage) stage.tick(dt); else if (go && !(G.demo && calm && G.t > 4)) { advance(dt); } if (G.demo && !stage && (dw += dt) > 7) { dw = 0; waves(); }
-  pace4(dt); go2 = go; drain(); if (!G) return; if (diving && !G.demo) draw3(Math.min(1, acc / DT), go ? dt : 0); else draw(Math.min(1, acc / DT), go ? dt : 0); if (stage) stage.over(dt); if (typeof frontFrame === 'function') frontFrame(); music(dt); met9.c += (performance.now() - met9.a - met9.c) * .05;
+  pace4(dt); go2 = go; drain(); if (!G) return; /* well behind the others: catch up first, draw only now and then */ if (net && playing && net.last - net.turn > 15 && (net.skip = ((net.skip || 0) + 1) % 5)) return; if (diving && !G.demo) draw3(Math.min(1, acc / DT), go ? dt : 0); else draw(Math.min(1, acc / DT), go ? dt : 0); if (stage) stage.over(dt); if (typeof frontFrame === 'function') frontFrame(); music(dt); met9.c += (performance.now() - met9.a - met9.c) * .05;
   if (playing) { ht += dt; st += dt; if (ht > .15) { ht = 0; hud(); mini(); lessonTick(); if (diving) hudText(); } if (st > (diving ? 45 : 15)) { st = 0; save(); } }
 }
 // ---------- After-battle report ----------

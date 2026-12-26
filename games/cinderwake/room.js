@@ -37,7 +37,7 @@ var LOCALROOM = (() => {
 
   // netlify/server/rooms.mjs
   var TURN = 200;
-  var GRACE = 15e3;
+  var GRACE = 40e3;
   var KEEP = 8e3;
   var LET = "ABCDEFGHJKMNPQRSTUVWXYZ";
   var MAXP = 6;
