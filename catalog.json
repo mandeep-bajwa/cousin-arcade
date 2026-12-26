@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 46,
+  "rev": 49,
   "launcher": {
     "version": "1.6.0",
     "shell": 1,
@@ -101,15 +101,22 @@
         "path": "art/cinderwake.jpg",
         "sha256": "5432b16f198b41e5e6411049cbdedd91961f5108bca8301ede6a21b53b4c0d9a"
       },
-      "version": "1.5.2",
+      "version": "1.5.3",
       "package": {
-        "path": "packages/cinderwake-1.5.2.zip",
-        "sha256": "5ccae51dd8c126805a68577866b01c8feff01190d4d6e14fa91b0c4bafb95917",
-        "size": 946932
+        "path": "packages/cinderwake-1.5.3.zip",
+        "sha256": "002e1c307fa3ac6b9074ba4c3bf2cf5ca14c291deec54cebded42fc3bb14679a",
+        "size": 948021
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.5.3",
+          "date": "2026-12-26",
+          "items": [
+            "Smooth first and third person on fast screens: turrets, soldiers, shots, recoil and shadows no longer twitch"
+          ]
+        },
         {
           "version": "1.5.2",
           "date": "2026-12-26",
@@ -192,15 +199,22 @@
         "path": "art/rubber-regime.jpg",
         "sha256": "d21b2bf104371e96ab3a4d2819c2097ac225bcd8795bbc151e786ff12d566ddd"
       },
-      "version": "1.6",
+      "version": "1.6.1",
       "package": {
-        "path": "packages/rubber-regime-1.6.zip",
-        "sha256": "808b4488466fd87bd54ebdfca52b21cee6b26281a25ed982ce6741cc9bc332d9",
-        "size": 321240
+        "path": "packages/rubber-regime-1.6.1.zip",
+        "sha256": "ca86eef0da56f2eee348bd82f272aebf0ef830eaaec946784793c74e9fa41a68",
+        "size": 321850
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.6.1",
+          "date": "2026-12-26",
+          "items": [
+            "Smooth camera inside a unit and on the highway: no more bobbing beside buildings, buzzing at speed or crawling shadows"
+          ]
+        },
         {
           "version": "1.6",
           "date": "2026-12-26",
@@ -340,15 +354,22 @@
         "path": "art/sukhu-speedway.jpg",
         "sha256": "5cf03c85003ee7f29bca75d07e5b1685ba9a6d48c86f7f0dfeda4cda81b841e3"
       },
-      "version": "1.2.3",
+      "version": "1.2.4",
       "package": {
-        "path": "packages/sukhu-speedway-1.2.3.zip",
-        "sha256": "9e049b5712859a68bd9f31d1dd9cc6deeb0bc538a5a2de63a6a04832a9887f70",
-        "size": 1016222
+        "path": "packages/sukhu-speedway-1.2.4.zip",
+        "sha256": "e6d4c9cd3f10f6c4f1bf77a4ac9dd797e7185f6eeda2b4d582e20f4391f796cc",
+        "size": 1016310
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.2.4",
+          "date": "2026-12-26",
+          "items": [
+            "Steadier shadows"
+          ]
+        },
         {
           "version": "1.2.3",
           "date": "2026-12-26",

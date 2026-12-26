@@ -75,9 +75,10 @@ const warUI = w => {
 /* loop */
 let lastT = 0, acc = 0, frames = 0, seen = null, fresh = false;
 const beat = (t, draw) => { const dt = Math.min(Net.on ? .25 : .066, Math.max(0, (t - lastT) / 1000) || .016); lastT = t; run(dt, draw); return dt; };
-const tick = () => {
-  requestAnimationFrame(tick); const dt = beat(performance.now());
-  if (++frames > 60) { Pace.tick(dt); Meter.add(dt, performance.now() - lastT); }
+/* The screen shows pictures at an even pace. Measured times wobble a little around it, and a moving camera shows that, so they are pulled to the pace. */
+let pace = 0, even = 0; const tick = t0 => {
+  requestAnimationFrame(tick); let t = t0 || performance.now(); const raw = t - even; if (raw > 0 && raw < 60) { pace = pace ? pace + clamp(raw - pace, -1.5, 1.5) * .05 : raw; const n = Math.max(1, Math.round(raw / pace)); if (Math.abs(raw - n * pace) < Math.min(2.5, pace * .35)) t = even + n * pace + (raw - n * pace) * .1; } even = t; const dt = beat(t);
+  if (++frames > 60) { Pace.tick(dt); Meter.add(dt, performance.now() - (t0 || lastT)); }
 };
 /* a picture of this step: where everything is, and where the camera would be */
 let hudOld = true;

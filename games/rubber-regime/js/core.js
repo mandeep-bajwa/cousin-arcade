@@ -120,13 +120,14 @@ G.clear = (sky, near, far, air) => {
   G.hemi.intensity = .5; G.sun.intensity = .64; G.sun.color.set(0xfff0d8);
 };
 G.light = (x, y, z, span) => {
-  const s = G.sun, c = s.shadow.camera, st = span * 2 / s.shadow.mapSize.x * 8, L = LOOK.sun; x = Math.round(x / st) * st; z = Math.round(z / st) * st;
+  /* moves in whole shadow pixels, measured the way the light looks, or every edge crawls */
+  const s = G.sun, c = s.shadow.camera, st = span * 2 / s.shadow.mapSize.x, L = LOOK.sun, r = Math.hypot(L.z, L.x), rx = L.z / r, rz = -L.x / r, ux = L.y * rz, uy = L.z * rx - L.x * rz, uz = -L.y * rx, u = Math.round((x * rx + z * rz) / st) * st, v = Math.round((x * ux + y * uy + z * uz) / st) * st, d = x * L.x + y * L.y + z * L.z; x = rx * u + ux * v + L.x * d; y = uy * v + L.y * d; z = rz * u + uz * v + L.z * d;
   s.position.set(x + L.x * span * 2, y + L.y * span * 2, z + L.z * span * 2); s.target.position.set(x, y, z); s.target.updateMatrixWorld();
   if (G.span !== span) { G.span = span; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = span * 4; c.updateProjectionMatrix(); }
 };
 const _v = new THREE.Vector3();
 G.project = (x, y, z) => { _v.set(x, y, z).project(G.pc); return _v.z > 1 ? null : { x: (_v.x + 1) / 2 * G.W, y: (1 - _v.y) / 2 * G.Hh }; };
-G.look = (px, py, pz, tx, ty, tz) => { const k = G.shake * SET.shake * .7; G.cam.position.set(px + rnd(-k, k), py + rnd(-k, k), pz + rnd(-k, k)); G.cam.lookAt(tx, ty, tz); };
+G.look = (px, py, pz, tx, ty, tz) => { const k = Math.min(.5, G.shake) * SET.shake * .32, t = G.time; /* a short wobble, not noise */ G.cam.position.set(px + Math.sin(t * 47) * k, py + Math.sin(t * 59 + 1) * k, pz + Math.sin(t * 43 + 2) * k); G.cam.lookAt(tx, ty, tz); };
 
 /* ---------- effects ---------- */
 const FX = {
