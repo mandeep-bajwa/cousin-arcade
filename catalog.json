@@ -1,16 +1,17 @@
 {
   "schema": 1,
-  "rev": 32,
+  "rev": 33,
   "launcher": {
-    "version": "1.5.1",
+    "version": "1.5.2",
     "shell": 1,
     "notes": [
-      "Rajah wears just his sweater"
+      "Just Rajah, no sweater",
+      "Looks for updates at the repository's new address too"
     ],
     "package": {
-      "path": "packages/launcher-1.5.1.zip",
-      "sha256": "b56a766abde1192fe9468535853c196e0b6c195c7b98a3c30a7889b2f56164ab",
-      "size": 235682
+      "path": "packages/launcher-1.5.2.zip",
+      "sha256": "2da67e64a0692f52fce2f0cd028d7dfd6d1d4143c5b0262e16fee671ad275a99",
+      "size": 216460
     }
   },
   "games": [

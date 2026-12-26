@@ -1,12 +1,12 @@
 # Rajah's Arcade
 
-One launcher for all the games, for Windows and Mac. It keeps every game up to date, and new games show up in it by themselves. Rajah is a brown dachshund. The games are the stripes of his sweater, so he gets longer with every new one.
+One launcher for all the games, for Windows and Mac. It keeps every game up to date, and new games show up in it by themselves. Rajah is a brown dachshund. The games lie along his back, so he gets longer with every new one.
 
-It was called Cousin Arcade up to version 1.4. The repository, the program's folder and the `cousinarcade://` invite links keep the old name so that everything already installed goes on working. `node tools/rajah.mjs icon out.svg` and `node tools/rajah.mjs dog out.html` draw him.
+It was called Cousin Arcade up to version 1.4. The program's folder, the games' own addresses and the `cousinarcade://` invite links keep the old name so that everything already installed goes on working. Do not make a new repository called `cousin-arcade`: launchers up to 1.5.1 still look there and rely on GitHub sending them on to this one. `node tools/rajah.mjs icon out.svg` and `node tools/rajah.mjs dog out.html` draw him.
 
 ## Get it
 
-Download the latest installer from the [releases page](https://github.com/mandeep-bajwa/cousin-arcade/releases):
+Download the latest installer from the [releases page](https://github.com/mandeep-bajwa/rajahs-arcade/releases):
 
 * **Windows:** `Rajahs-Arcade-Windows-Setup.exe`. Windows may say it does not know the app. Choose **More info**, then **Run anyway**.
 * **Mac:** `Rajahs-Arcade-Mac-Apple-Silicon.zip` for M1 and newer, `Rajahs-Arcade-Mac-Intel.zip` for older Macs. Unzip, move the app to Applications and open it. The first time, macOS blocks it. Go to **System Settings, Privacy & Security**, scroll down and choose **Open Anyway**.
