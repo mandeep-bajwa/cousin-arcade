@@ -34,13 +34,20 @@ jobs:
       - name: Install
         shell: pwsh
         run: |
-          Start-Process -Wait dist/Cousin-Arcade-Windows-Setup.exe -ArgumentList /S
-          Get-Item "$env:LOCALAPPDATA/Programs/Cousin Arcade/Cousin Arcade.exe", "$env:USERPROFILE/Desktop/Cousin Arcade.lnk", "$env:APPDATA/Microsoft/Windows/Start Menu/Programs/Cousin Arcade.lnk"
+          Start-Process -Wait dist/Rajahs-Arcade-Windows-Setup.exe -ArgumentList /S
+          Get-Item "$env:LOCALAPPDATA/Programs/Cousin Arcade/Cousin Arcade.exe", "$env:USERPROFILE/Desktop/Rajah's Arcade.lnk", "$env:APPDATA/Microsoft/Windows/Start Menu/Programs/Rajah's Arcade.lnk"
           (Get-ItemProperty 'HKCU:/Software/Classes/cousinarcade/shell/open/command').'(default)'
+          # as if it had been installed back when it was called Cousin Arcade
+          Move-Item "$env:USERPROFILE/Desktop/Rajah's Arcade.lnk" "$env:USERPROFILE/Desktop/Cousin Arcade.lnk"
       - name: Play every game with two launchers
         shell: bash
         env: { OUT: 'shots', SIMPLE: '1' }
         run: node tests/smoke.mjs "$LOCALAPPDATA/Programs/Cousin Arcade/Cousin Arcade.exe"
+      - name: The old shortcut has the new name
+        shell: pwsh
+        run: |
+          Get-Item "$env:USERPROFILE/Desktop/Rajah's Arcade.lnk"
+          if (Test-Path "$env:USERPROFILE/Desktop/Cousin Arcade.lnk") { throw 'The old shortcut is still there' }
       - name: Uninstall
         if: always()
         shell: pwsh
@@ -63,13 +70,13 @@ jobs:
         with: { name: installers, path: dist }
       - name: Unpack and check the signature
         run: |
-          mkdir app && ditto -xk dist/Cousin-Arcade-Mac-${{ matrix.zip }}.zip app
-          codesign --verify --deep --strict --verbose=2 "app/Cousin Arcade.app"
-          file "app/Cousin Arcade.app/Contents/MacOS/Cousin Arcade"
-          spctl -a -vv "app/Cousin Arcade.app" || true
+          mkdir app && ditto -xk dist/Rajahs-Arcade-Mac-${{ matrix.zip }}.zip app
+          codesign --verify --deep --strict --verbose=2 "app/Rajahs Arcade.app"
+          file "app/Rajahs Arcade.app/Contents/MacOS/Cousin Arcade"
+          spctl -a -vv "app/Rajahs Arcade.app" || true
       - name: Play every game with two launchers
         env: { OUT: 'shots', SIMPLE: '1' }
-        run: node tests/smoke.mjs "$PWD/app/Cousin Arcade.app/Contents/MacOS/Cousin Arcade"
+        run: node tests/smoke.mjs "$PWD/app/Rajahs Arcade.app/Contents/MacOS/Cousin Arcade"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-mac-${{ matrix.zip }}', path: shots }
@@ -85,7 +92,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: installers, path: dist }
       - shell: pwsh
-        run: Start-Process -Wait dist/Cousin-Arcade-Windows-Setup.exe -ArgumentList /S
+        run: Start-Process -Wait dist/Rajahs-Arcade-Windows-Setup.exe -ArgumentList /S
       - shell: bash
         env: { SIMPLE: '1' }
         run: node tests/modes.mjs "$LOCALAPPDATA/Programs/Cousin Arcade/Cousin Arcade.exe" ${{ matrix.game }}
@@ -100,5 +107,5 @@ jobs:
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           V=arcade-v$(node -p "require('./launcher/package.json').version")
-          gh release view "$V" >/dev/null 2>&1 && gh release upload "$V" dist/* --clobber || gh release create "$V" dist/* --target "$GITHUB_SHA" --title "Cousin Arcade ${V#arcade-v}" --notes-file .github/release.md
+          gh release view "$V" >/dev/null 2>&1 && gh release upload "$V" dist/* --clobber || gh release create "$V" dist/* --target "$GITHUB_SHA" --title "Rajah's Arcade ${V#arcade-v}" --notes-file .github/release.md
           gh release view "$V" --json assets --jq '.assets[]|[.name,.size,.digest]|tostring'

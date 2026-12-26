@@ -5,17 +5,17 @@ const say = t => { $('toast').textContent = t; $('toast').hidden = false; clearT
 const cur = () => V.games.find(g => g.id === sel) || V.games[0];
 
 function shelf() {
-  const n = $('shelf'), foc = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id, top = n.scrollTop; n.textContent = '';
+  const n = $('shelf'), foc = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id, n0 = $('dog'), top = n0.scrollTop; n.textContent = '';
   for (const g of V.games) {
-    const b = mk('button', 'sp' + (g.installed ? '' : ' out')); b.dataset.id = g.id; b.style.setProperty('--g', ok(g.color) || '#ffc93c'); b.style.setProperty('--gi', ok(g.ink) || '#221650');
-    b.append(mk('b', '', g.name)); const s = g.busy != null ? Math.round(g.busy * 100) + '%' : g.running ? 'Playing' : g.isNew ? 'New' : g.updated ? 'Updated' : !g.installed ? 'Get' : ''; if (s) b.append(mk('small', '', s));
+    const b = mk('button', 'sp' + (g.installed ? '' : ' out')); b.dataset.id = g.id; b.style.setProperty('--g', ok(g.color) || '#ffa41c'); b.style.setProperty('--gi', ok(g.ink) || '#2c1206');
+    b.append(mk('b', '', g.name)); const s = g.busy != null ? Math.round(g.busy * 100) + '%' : g.running ? 'Playing' : g.isNew ? 'New' : g.updated ? 'Updated' : !g.installed ? 'Get' : ''; if (s) { b.append(mk('small', '', s)); b.classList.add('tag'); }
     b.setAttribute('aria-current', g.id === sel); b.onclick = () => { sel = g.id; draw(); arcade.seen(g.id); }; b.ondblclick = () => go(); n.append(b); if (g.id === foc) b.focus();
-  } n.scrollTop = top;
+  } n0.scrollTop = top; n0.classList.toggle('busy', V.checking || V.games.some(g => g.busy != null)); n0.classList.toggle('asleep', V.online === false && !V.checking);
 }
 function draw() {
   if (!V.games.length) { $('name').textContent = 'No games yet'; $('tag').textContent = 'Connect to the internet and press Check for updates.'; $('play').hidden = true; return shelfFoot(); }
   if (!V.games.some(g => g.id === sel)) { sel = [...V.games].sort((a, b) => b.last - a.last)[0].id; }
-  const g = cur(); shelf(); $('stage').style.setProperty('--c', ok(g.color) || '#ffc93c'); $('stage').style.setProperty('--ink', ok(g.ink) || '#221650');
+  const g = cur(); shelf(); $('stage').style.setProperty('--c', ok(g.color) || '#ffa41c'); $('stage').style.setProperty('--ink', ok(g.ink) || '#2c1206');
   $('art').style.backgroundImage = g.art ? `url("${g.art}")` : ''; $('name').textContent = g.name; $('tag').textContent = g.tagline || '';
   const p = $('play'), busy = g.busy != null; p.hidden = false; p.disabled = busy || starting === g.id;
   p.textContent = busy ? (g.installed ? 'Updating' : 'Getting it') : starting === g.id ? 'Starting' : g.running ? 'Back to game' : g.installed ? 'Play' : 'Get'; if (busy) { const i = mk('i'); i.style.width = g.busy * 100 + '%'; p.append(i); }
@@ -37,3 +37,7 @@ $('join').onsubmit = async e => { e.preventDefault(); const t = $('code').value;
 $('shelf').onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d && e.key !== 'Enter') return; e.preventDefault(); if (!d) return go(); const L = V.games, i = L.findIndex(g => g.id === sel), g = L[(i + d + L.length) % L.length]; sel = g.id; draw(); [...$('shelf').children].find(b => b.dataset.id === sel).focus(); arcade.seen(sel); };
 const compare = (a, b) => { if (!a) return; for (const g of b.games) { const o = a.games.find(x => x.id === g.id); if (o && o.installed && g.installed && o.installed !== g.installed) say(`${g.name} updated to ${g.version}`); } };
 arcade.onSay(say); arcade.onView(v => { compare(V, v); V = v; draw(); }); arcade.view().then(v => { V = v; draw(); });
+
+/* Rajah watches the pointer, and likes being petted */
+const look = document.querySelector('.r-look'); addEventListener('mousemove', e => { const r = $('dogF').getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - 70, d = Math.hypot(x, y) || 1, k = Math.min(3.4, d / 40); look.style.translate = `${x / d * k}px ${y / d * k * .8}px`; });
+let bt = 0; $('dogF').onclick = () => { $('dog').classList.add('boop'); clearTimeout(bt); bt = setTimeout(() => $('dog').classList.remove('boop'), 1100); };

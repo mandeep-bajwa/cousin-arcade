@@ -20,12 +20,23 @@ function start() {
   app.whenReady().then(() => {
     if (app.isPackaged) app.setAsDefaultProtocolClient(SCHEME);
     store = new Store(app.getPath('userData'), ARCADE.seed, (u, o) => net.fetch(u, o)); store.reset = () => session.defaultSession.closeAllConnections();
-    menu(); let t = 0; store.on('change', () => { clearTimeout(t); t = setTimeout(push, 30); }); showUi();
+    shortcuts(); menu(); let t = 0; store.on('change', () => { clearTimeout(t); t = setTimeout(push, 30); }); showUi();
     // First start: put in every game that came with the launcher.
     (async () => { await store.art(); for (const g of store.cat.games) if (!store.state.installed[g.id] && !store.state.removed[g.id] && fs.existsSync(path.join(ARCADE.seed, g.package.path))) await store.install(g.id).catch(() => { }); await store.refresh(); })();
     setInterval(() => store.refresh(), 20 * 60e3);
     const l = pending || process.argv.find(a => a.startsWith(SCHEME + ':')); if (l) link(l);
   });
+}
+
+// The launcher used to be called Cousin Arcade. Give the shortcuts that its installer made the new name and picture.
+// The program itself keeps its old folder and file name, so updates, saves and invite links go on working.
+function shortcuts() {
+  if (process.platform !== 'win32' || !app.isPackaged) return; const icon = path.join(app.getPath('userData'), 'rajah.ico');
+  try { fs.writeFileSync(icon, fs.readFileSync(path.join(__dirname, 'icon.ico'))); } catch { return; }
+  for (const d of [app.getPath('desktop'), path.join(app.getPath('appData'), 'Microsoft/Windows/Start Menu/Programs')]) try {
+    const old = path.join(d, 'Cousin Arcade.lnk'); if (!fs.existsSync(old) || path.basename(shell.readShortcutLink(old).target).toLowerCase() !== path.basename(process.execPath).toLowerCase()) continue;
+    if (shell.writeShortcutLink(path.join(d, "Rajah's Arcade.lnk"), 'create', { target: process.execPath, cwd: path.dirname(process.execPath), icon, iconIndex: 0, appUserModelId: 'com.mandeepbajwa.cousinarcade', description: 'All the games in one place' })) fs.unlinkSync(old);
+  } catch { }
 }
 
 function menu() {
@@ -36,7 +47,7 @@ function menu() {
 /* ----- the launcher window ----- */
 function showUi() {
   if (!app.isReady()) return; if (ui) { if (ui.isMinimized()) ui.restore(); ui.show(); return ui.focus(); }
-  const S = store.state, area = screen.getPrimaryDisplay().workAreaSize, size = S.size || {}; ui = new BrowserWindow({ width: Math.max(900, Math.min(size.w || 1180, area.width)), height: Math.max(600, Math.min(size.h || 760, area.height)), minWidth: 900, minHeight: 600, title: 'Cousin Arcade', backgroundColor: '#221650', show: false, icon: MAC ? undefined : path.join(__dirname, 'icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, spellcheck: false } });
+  const S = store.state, area = screen.getPrimaryDisplay().workAreaSize, size = S.size || {}; ui = new BrowserWindow({ width: Math.max(900, Math.min(size.w || 1180, area.width)), height: Math.max(600, Math.min(size.h || 760, area.height)), minWidth: 900, minHeight: 600, title: "Rajah's Arcade", backgroundColor: '#0d4a50', show: false, icon: MAC ? undefined : path.join(__dirname, 'icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, spellcheck: false } });
   ui.once('ready-to-show', () => ui.show());  ui.on('closed', () => ui = null); ui.on('close', () => { if (!ui.isMaximized()) { const [w, h] = ui.getSize(); S.size = { w, h }; store.save(); } });
   // The first time a new launcher opens, say so.
   ui.webContents.once('did-finish-load', () => { if (S.ran ? ARCADE.newer(ARCADE.version, S.ran) : ARCADE.version !== ARCADE.builtIn) setTimeout(() => ui && ui.webContents.send('say', `Launcher updated to ${ARCADE.version}`), 700); if (S.ran !== ARCADE.version) { S.ran = ARCADE.version; store.save(); } });

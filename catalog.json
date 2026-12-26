@@ -1,16 +1,17 @@
 {
   "schema": 1,
-  "rev": 30,
+  "rev": 31,
   "launcher": {
-    "version": "1.4.1",
+    "version": "1.5.0",
     "shell": 1,
     "notes": [
-      "No longer says Offline when a connection has only gone stale. It tries again by itself"
+      "Now called Rajah's Arcade, after the dog in charge",
+      "Every game is a stripe of his sweater. Pet him if you like"
     ],
     "package": {
-      "path": "packages/launcher-1.4.1.zip",
-      "sha256": "14f6bd463305eef28801f5c5ceb1fc47a1206ce67cc5120a58b212dfd2867b5e",
-      "size": 97488
+      "path": "packages/launcher-1.5.0.zip",
+      "sha256": "4222bd05730a0d6ada25ad96d77d8063fdd61564ec7bb1b2b3c5df8204f07d1f",
+      "size": 255938
     }
   },
   "games": [
