@@ -55,7 +55,7 @@ class War {
     for (let c = 0; c < GW * GH; c++) { const x = cx(c), z = cz(c); if (!land(x, z, .9)) this.block[c] = 2; } for (let c = 0; c < GW * GH; c++) if (!this.block[c]) { const i = c % GW, j = c / GW | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = (j + b) * GW + i + a; if (i + a < 0 || i + a >= GW || j + b < 0 || j + b >= GH || this.block[n] === 2) { this.near[c] = 1; this.edges.push([cx(c), cz(c), a, b]); break; } } }
     this.terrain(); const S0 = this.tm ? 1 : -1; this.cx = 40 * S0; this.cz = -24 * S0; if (this.client) { this.hq = [{ x: -46, z: 27 }, { x: 46, z: -27 }]; return; } this.hq = [this.addB('hq', 0, -46, 27, true), this.addB('hq', 1, 46, -27, true)];
     this.addB('boi', 0, -55, 21, true); this.addB('boi', 1, 55, -21, true);
-    for (let i = 0; i < 3; i++) { this.addU('lug', 0, -41 + i * 1.5, 33); this.addU('lug', 1, 41 - i * 1.5, -33); } for (let i = 0; i < 3; i++) { this.addU('bru', 0, -39, 24 + i * 1.6); this.addU('bru', 1, 39, -24 - i * 1.6); }
+    for (let i = 0; i < 3; i++) { this.addU('lug', 0, -41 + i * 1.5, 33); this.addU('lug', 1, 41 - i * 1.5, -33); } /* somebody to jump into for everyone on the bigger side */ for (let i = 0; i < Math.max(3, this.most || 0); i++) { const x = 39 + (i / 4 | 0) * 1.8, z = 24 + i % 4 * 1.6; this.addU('bru', 0, -x, z); this.addU('bru', 1, x, -z); }
     this.ai = { t: 4, wave: this.D.wave, n: 0, list: this.diff ? ['dep', 'gym', 'boi', 'tow', 'gar', 'dep', 'boi', 'tow', 'gym', 'sil', 'boi', 'tow', 'tow'] : ['gym', 'boi', 'dep', 'tow', 'boi', 'gar'], train: 0 };
   }
   hears(x, z) { const c = this.ctrl; return Math.hypot(x - (c ? c.x : this.cx), z - (c ? c.z : this.cz)) < (c ? 80 : this.zoom * 1.3); }

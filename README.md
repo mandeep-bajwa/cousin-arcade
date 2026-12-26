@@ -35,7 +35,7 @@ node tools/ship-launcher.mjs 1.2.0 --note "What changed"
 Commit and push the result to release it. A game is a folder with an `index.html`. Details for a new game look like this:
 
 ```
-{ "name": "My Game", "tagline": "One line.", "about": "A few sentences.", "players": "1 to 6 players online",
+{ "name": "My Game", "tagline": "One line.", "about": "A few sentences.", "players": "1 to 8 players online",
   "color": "#8fc3cf", "ink": "#12303a", "room": { "link": "?room={code}", "code": "^[A-Z]{5}$", "hint": "Codes have five letters." } }
 ```
 

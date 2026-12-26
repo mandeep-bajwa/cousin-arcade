@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 51,
+  "rev": 56,
   "launcher": {
     "version": "1.6.0",
     "shell": 1,
@@ -21,7 +21,7 @@
       "name": "Cousin Crossfire",
       "tagline": "Mind the wind, fire for effect, no crying.",
       "about": "Turn based tank artillery for the family. Pull back like a slingshot, buy gear between rounds, and settle things on ice, sand and moon rock.\n\nTo play online, press Online, make a table and send the link or code. If the host leaves, another player takes over.",
-      "players": "1 to 6 players, online or on this computer",
+      "players": "1 to 8 players, online or on this computer",
       "color": "#8fc3cf",
       "ink": "#12303a",
       "base": "https://mandeep-bajwa.github.io/cousin-crossfire/",
@@ -34,15 +34,22 @@
         "path": "art/cousin-crossfire.jpg",
         "sha256": "74b8a6dc86270d0d7572fadaf814cb349ea890fcb87e61e5145ca74e309ee2e8"
       },
-      "version": "1.4",
+      "version": "1.5",
       "package": {
-        "path": "packages/cousin-crossfire-1.4.zip",
-        "sha256": "d5efb14ebf8080847d043a248405c505730d0a139dfcfaf4587f649f5aacbaab",
-        "size": 90916
+        "path": "packages/cousin-crossfire-1.5.zip",
+        "sha256": "e5d0c3591e415299d20c57ab7c5563a6f96c3a1efca98e9eac9e336863a419d5",
+        "size": 90956
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.5",
+          "date": "2026-12-26",
+          "items": [
+            "Up to eight tanks in a match, online or on one computer"
+          ]
+        },
         {
           "version": "1.4",
           "date": "2026-12-26",
@@ -101,15 +108,23 @@
         "path": "art/cinderwake.jpg",
         "sha256": "5432b16f198b41e5e6411049cbdedd91961f5108bca8301ede6a21b53b4c0d9a"
       },
-      "version": "1.5.4",
+      "version": "1.6",
       "package": {
-        "path": "packages/cinderwake-1.5.4.zip",
-        "sha256": "728568ad2130236893e3cd654fa43404c1edf8b5c740459bf80610205e18adec",
-        "size": 948428
+        "path": "packages/cinderwake-1.6.zip",
+        "sha256": "b33c73ef2a4ebbdc58d693a534a72cc059f742b9bc105ff360f19caa074b0e95",
+        "size": 948765
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.6",
+          "date": "2026-12-26",
+          "items": [
+            "Up to eight armies in one battle, people and computers in any mix, on new giant maps",
+            "Four new army colours. With eight of you against the computer, two people share an army"
+          ]
+        },
         {
           "version": "1.5.4",
           "date": "2026-12-26",
@@ -177,13 +192,6 @@
           "items": [
             "Joining a room is more patient on slow connections, and tries again by itself before giving up"
           ]
-        },
-        {
-          "version": "1.0",
-          "date": "2026-12-25",
-          "items": [
-            "First version in the launcher"
-          ]
         }
       ]
     },
@@ -192,7 +200,7 @@
       "name": "Rubber Regime",
       "tagline": "Floppy soldiers, real bases, and a highway where punching is allowed.",
       "about": "War: build a base, then climb into any soldier and throw the enemy off the island. Rumble: last one on the platform wins. Highway: a motorcycle race with fists, kicks and clubs.\n\nTo play online, type your name, press Host a room and send the link or code. The host has to stay in the game.",
-      "players": "1 to 7 players online, 2 on one keyboard",
+      "players": "1 to 8 players online, 2 on one keyboard",
       "color": "#ff5a43",
       "ink": "#2a1836",
       "base": "https://mandeep-bajwa.github.io/rubber-regime/",
@@ -206,15 +214,23 @@
         "path": "art/rubber-regime.jpg",
         "sha256": "d21b2bf104371e96ab3a4d2819c2097ac225bcd8795bbc151e786ff12d566ddd"
       },
-      "version": "1.6.2",
+      "version": "1.7",
       "package": {
-        "path": "packages/rubber-regime-1.6.2.zip",
-        "sha256": "c2d706897e59b0d2f83f0dc5c6a0279a00aeeb93a7170960ae44b098f25617bf",
-        "size": 322157
+        "path": "packages/rubber-regime-1.7.zip",
+        "sha256": "05b4d3e5e04ab7d0191a5a01f857c8b61ecf49b4a3241c96e90a5d5a485a2628",
+        "size": 322285
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.7",
+          "date": "2026-12-26",
+          "items": [
+            "Up to eight people online in the war, the rumble and on the highway",
+            "A new fighter, Cocoa, and enough soldiers at the start for everyone to jump into one"
+          ]
+        },
         {
           "version": "1.6.2",
           "date": "2026-12-26",
@@ -296,7 +312,7 @@
       "name": "Thawbreakers",
       "tagline": "Melt the floor. Grab the embers. Climb out before the cold gets you.",
       "about": "Fifty co-op levels in five places, then endless ones. Ember Rush is a scramble for loot, and in Frostbite one of you hunts the rest.\n\nTo play online, press Host a room and send the link or code. The host has to stay in the game.",
-      "players": "1 to 6 players, online or on this computer",
+      "players": "1 to 8 players, online or on this computer",
       "color": "#ffb03a",
       "ink": "#141a44",
       "base": "https://mandeep-bajwa.github.io/thawbreakers/",
@@ -309,15 +325,23 @@
         "path": "art/thawbreakers.jpg",
         "sha256": "369fee9eb6f2be1f8dafffafa72f23bf4690a1a244dee48b2410946a63cc0f19"
       },
-      "version": "1.3",
+      "version": "1.4",
       "package": {
-        "path": "packages/thawbreakers-1.3.zip",
-        "sha256": "6b03f627492cd4d61db4dc242f0d8d4de60d9d8faa7c968d9eaa23fb66824bbe",
-        "size": 83123
+        "path": "packages/thawbreakers-1.4.zip",
+        "sha256": "bfd286140a215d838684f972efe9afbccd06075f1d34e51cb046a141486b9a92",
+        "size": 83143
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.4",
+          "date": "2026-12-26",
+          "items": [
+            "Up to eight players in every mode, online or on one computer",
+            "More frost to dodge when there are more of you"
+          ]
+        },
         {
           "version": "1.3",
           "date": "2026-12-26",
@@ -355,7 +379,7 @@
       "name": "Sukhu Speedway",
       "tagline": "Race it, wreck it, blame the monkeys.",
       "about": "A kart race with weapons, dreamed up by Sukhu. Seven tracks and seven arenas, from a beach with short tempered crabs to a sky road over a neon city. Eleven drivers to dress up, Rajah included, and seven vehicles, from a motorcycle to a tank.\n\nRace for any number of laps, fight it out in versus, or go two against two with one driving and one on the guns. To play online, host a room and send the code. Chat with emojis and GIFs.",
-      "players": "1 to 4 players online, plus computer drivers",
+      "players": "1 to 8 players online, plus computer drivers",
       "color": "#1fa36a",
       "ink": "#06281f",
       "room": {
@@ -368,15 +392,23 @@
         "path": "art/sukhu-speedway.jpg",
         "sha256": "5cf03c85003ee7f29bca75d07e5b1685ba9a6d48c86f7f0dfeda4cda81b841e3"
       },
-      "version": "1.2.4",
+      "version": "1.3",
       "package": {
-        "path": "packages/sukhu-speedway-1.2.4.zip",
-        "sha256": "e6d4c9cd3f10f6c4f1bf77a4ac9dd797e7185f6eeda2b4d582e20f4391f796cc",
-        "size": 1016310
+        "path": "packages/sukhu-speedway-1.3.zip",
+        "sha256": "be97ab95ff2427b7721ed251ad521801c5c71d413f44c7827d751206459841e9",
+        "size": 1016507
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.3",
+          "date": "2026-12-26",
+          "items": [
+            "Up to eight people in one race, each in their own car",
+            "With eight, two to a car makes four teams of driver and gunner"
+          ]
+        },
         {
           "version": "1.2.4",
           "date": "2026-12-26",

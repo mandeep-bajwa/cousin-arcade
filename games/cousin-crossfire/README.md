@@ -1,6 +1,6 @@
 # Cousin Crossfire
 
-An online tank artillery game for up to six players, made for the cousins.
+An online tank artillery game for up to eight players, made for the cousins.
 
 Play: https://mandeep-bajwa.github.io/cousin-crossfire/
 

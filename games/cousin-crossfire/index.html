@@ -304,7 +304,7 @@ const LOOKS=[['Paint',['Brick','Harbor blue','Olive','Desert','Plum','Frost whit
  ['Camo',['Plain','Blotches','Claw stripes','Digital','Splinter','Racing stripes','Checkers']],['Turret',['Wedge','Rounded','Boxy','Low rider']],
  ['Barrel',['Steel','Black','Brass','Striped']],['Emblem',['None','Chevron','Star','Bolt','Heart','Crown','Paw','Skull','Smiley']],['Topper',['Bare antenna','Pennant','Rubber duck','Balloon','Disco ball','Traffic cone','Chili pepper']]];
 const PAINT=['#bf4a35','#4f86ad','#75893b','#d1a13c','#8c6aa3','#d3d3c6','#3b4668','#d9609a','#3f9c92','#dd7a30','#a3c23c','#74797c'];
-const readSkin=(t,col=0)=>{const a=String(t||'').split('-').map(Number);return LOOKS.map(([,o],i)=>Number.isInteger(a[i])&&a[i]>=0&&a[i]<o.length&&t?a[i]:[col%6,1,0,0,1,0][i])};
+const readSkin=(t,col=0)=>{const a=String(t||'').split('-').map(Number);return LOOKS.map(([,o],i)=>Number.isInteger(a[i])&&a[i]>=0&&a[i]<o.length&&t?a[i]:[col%12,1,0,0,1,0][i])};
 const someSkin=col=>LOOKS.map(([,o],i)=>i?Math.random()*o.length|0:col??(Math.random()*o.length|0)).join('-');
 const skinOf=p=>readSkin(p.skin,p.col),paint=p=>PAINT[skinOf(p)[0]];
 const TEAM=[{n:'Ember',c:'#ff8a4a',s:'▲'},{n:'Tide',c:'#6fd0e6',s:'●'},{n:'Moss',c:'#c4dc62',s:'■'}];
@@ -344,8 +344,8 @@ function newRound(S){
  S.map=MAPS[S.pick]?S.pick:all[((S.seed%6+6)%6+S.round*5)%6];
  const f=heights(S.map,r);for(let i=0;i<=500;i++)T.push(Math.round(Math.max(200,Math.min(535,f(i/500)))));
  const slot=S.players.map((_,i)=>i);for(let i=k-1;i>0;i--){const j=r()*(i+1)|0;[slot[i],slot[j]]=[slot[j],slot[i]]}
- S.players.forEach((p,i)=>{p.x=Math.round(80+(slot[i]+.5)*(840/k)+(r()-.5)*40);p.hp=100;p.shield=0;p.rep=0;p.ang=p.x<500?55:125;p.pow=60;
-  const c=Math.round(p.x/2);const b=T[c];for(let j=c-34;j<=c+34;j++)if(j>=0&&j<=500){const u=Math.max(0,(Math.abs(j-c)-9)/25),e=u*u*(3-2*u);T[j]=Math.round(b+(T[j]-b)*e)}});
+ S.players.forEach((p,i)=>{p.x=Math.round(80+(slot[i]+.5)*(840/k)+(r()-.5)*(k>6?22:40));p.hp=100;p.shield=0;p.rep=0;p.ang=p.x<500?55:125;p.pow=60;
+  const c=Math.round(p.x/2);const b=T[c];const R=k>6?27:34;for(let j=c-R;j<=c+R;j++)if(j>=0&&j<=500){const u=Math.max(0,(Math.abs(j-c)-9)/(R-9)),e=u*u*(3-2*u);T[j]=Math.round(b+(T[j]-b)*e)}});
  for(const p of S.players){p.nem=p.ko??-1;p.ko=-1;p.bet=null;p.wag=0;p.wod=0;p.fresh=1;p.pile=0;p.airT=p.airN=0;p.inv=p.inv||{};p.inv.chute=1}
  S.box=[];S.tn=0;S.liq=null;S.nudge=0;S.paid=[];S.sid=[];
  {const q=rng(S.seed+S.round*101+3),old=S.mk||{};S.mk={};for(const k of WARES){const v=ARMS[k].c;S.mk[k]=[(old[k]||[1])[0],v>=150?(q()*2|0):v>=80?(q()*3|0):2+(q()*3|0)]}}
@@ -658,7 +658,7 @@ function armsUI(p,m){$('arms').innerHTML=Object.keys(ARMS).filter(k=>!ARMS[k].hi
 function ui(){
  const live=mode!=='demo';$('bar').hidden=!live;$('wind').hidden=!live||!S;$('ctl').hidden=!live||!S||S.phase!=='play'||!S.players.some(mine0);$('watchB').hidden=!live||!S||seated();$('pracB').hidden=!live||!S||!S.prac;
  if(!live||!S)return;
- {const k=S.players.length;$('bar').innerHTML=`<div id="rigs" style="--n:${k};--m:${k>4?3:k===4?2:k}">`+S.players.map((p,i)=>{const on=i===S.turn&&S.phase==='play',t=S.tm&&TEAM[p.team];return`<div class="p ${on?'on':''} ${p.hp<=0?'out':''}"><span><em${t&&!on?` style="color:${t.c}"`:''}>${t?t.s+' ':''}${esc(p.name)}</em>${isAway(p)?'<span class="cov">bot</span>':''}${p.wins?`<span title="Rounds won">${+p.wins}★</span>`:''}</span><i><b style="width:${+p.hp}%;background:${paint(p)}"></b></i></div>`}).join('')+'</div><button id="menuB">Menu</button>'}
+ {const k=S.players.length;$('bar').innerHTML=`<div id="rigs" style="--n:${k};--m:${k>6?4:k>4?3:k===4?2:k}">`+S.players.map((p,i)=>{const on=i===S.turn&&S.phase==='play',t=S.tm&&TEAM[p.team];return`<div class="p ${on?'on':''} ${p.hp<=0?'out':''}"><span><em${t&&!on?` style="color:${t.c}"`:''}>${t?t.s+' ':''}${esc(p.name)}</em>${isAway(p)?'<span class="cov">bot</span>':''}${p.wins?`<span title="Rounds won">${+p.wins}★</span>`:''}</span><i><b style="width:${+p.hp}%;background:${paint(p)}"></b></i></div>`}).join('')+'</div><button id="menuB">Menu</button>'}
  $('menuB').onclick=()=>{$('pauseN').textContent=S.prac?'The practice range isn’t scored or saved.':mode==='online'?seated()?'The game keeps going for everyone else, and a bot covers your turns. It’s also saved, so any of you can pick it up another day.':'You’re watching this one.':'Your game is saved on this device.';$('pInv').hidden=!(NET&&mode==='online');$('pause').hidden=false;looks()};
  const w=S.wind;{const a=Math.abs(w),lit=Math.min(5,Math.ceil(a/22)),was=windWas,dir=v=>v?(v<0?'left ':'right ')+Math.abs(v):'calm';
   $('windS').innerHTML='Wind '+(a?`<span class="ch ${w<0?'l':''} ${a>66?'hi':''}">${[0,1,2,3,4].map(i=>`<i class="${i<lit?'on':''}"></i>`).join('')}</span><b>${a}</b>`:'<b>calm</b>');
@@ -778,7 +778,7 @@ function headUI(k,names){$('hs'+k).innerHTML=names.map(n=>`<button type="button"
 for(const k of'AB'){$('opt'+k).querySelector('details').insertAdjacentHTML('beforeend',`<section class="hs"><b>Head start</b><p>Tap a newer player to give them extra armor each round and a longer aiming guide. Tap again for more.</p><div id="hs${k}"></div></section>`);
  $('hs'+k).onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n,i=[...$('hs'+k).children].indexOf(b);heads[n.trim().toLowerCase()]=(headOf(n)+1)%3;store.set('heads',heads);headUI(k,[...$('hs'+k).children].map(x=>x.dataset.n));$('hs'+k).children[i].focus()}}
 // local seats
-const c0=crew(),saved=store.get('seats')||[['Player 1','human'],['Player 2','human'],[c0[0],'hard'],[c0[1],'easy'],['','none'],['','none']];
+const c0=crew(),saved=store.get('seats')||[['Player 1','human'],['Player 2','human'],[c0[0],'hard'],[c0[1],'easy']];while(saved.length<8)saved.push(['','none']);
 $('seats').innerHTML=saved.map(([n,k],i)=>`<div class="seat"><button class="dot" data-g="${i}" aria-label="Customize tank ${i+1}"><canvas width="88" height="88"></canvas></button><input id="sn${i}" maxlength="12" aria-label="Seat ${i+1} name" value="${esc(n)}" placeholder="Empty seat"><select id="sk${i}" aria-label="Seat ${i+1} type">${[['human','Person'],['easy','Easy bot'],['hard','Sharp bot'],['none','Remove']].map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></div>`).join('');
 const skins=saved.map((x,i)=>readSkin(x[2],i).join('-'));
 const seats=()=>saved.map((_,i)=>[$('sn'+i).value.trim(),$('sk'+i).value,skins[i]]);
@@ -819,14 +819,14 @@ $('cont').hidden=!store.get('game');$('cont').onclick=()=>{const g=store.get('ga
 function tab(o){$('local').hidden=o;$('online').hidden=!o;$('tabL').setAttribute('aria-pressed',!o);$('tabO').setAttribute('aria-pressed',o);if(o)goOnline()}
 $('tabL').onclick=()=>tab(false);$('tabO').onclick=()=>tab(true);
 $('nick').value=store.get('nick')||'';$('nick').oninput=()=>store.set('nick',$('nick').value);
-$('bots').innerHTML=[0,1,2,3,4,5].map(n=>`<option>${n}</option>`).join('');
+$('bots').innerHTML=[0,1,2,3,4,5,6,7].map(n=>`<option>${n}</option>`).join('');
 
 const NET=window.CINDER_NET;
 /* ---------- online tables ---------- */
 const nope='You can watch here but not join yet. Ask the owner to share this page with you as a Contributor (or as an Editor if you’re outside their organization).';
 const fail=e=>{$('err').textContent=e&&e.code==='invalid_argument'?nope:'The table can’t be reached right now. Try again in a moment.'};
 $('codeGo').onclick=async()=>{const id=$('code').value.trim().toUpperCase(),n=nick();if(!n)return;if(!/^[A-Z2-9]{5}$/.test(id))return $('err').textContent='Codes are five letters or numbers.';
- $('codeGo').disabled=true;$('err').textContent='Connecting…';try{const g=await NET.join(id,me);$('err').textContent='';const inn=g.seats&&g.seats[me];if(!inn&&!owns(g)&&(g.status!=='lobby'||people(g).length>5)){NET.close();throw{code:g.status==='lobby'?'full':'started'}}await join(id,inn)}
+ $('codeGo').disabled=true;$('err').textContent='Connecting…';try{const g=await NET.join(id,me);$('err').textContent='';const inn=g.seats&&g.seats[me];if(!inn&&!owns(g)&&(g.status!=='lobby'||people(g).length>7)){NET.close();throw{code:g.status==='lobby'?'full':'started'}}await join(id,inn)}
  catch(e){$('err').textContent=e.code==='full'?'That table is full. Tap Watch to follow along.':e.code==='started'?'That game has already started. Tap Watch to follow along.':'Couldn’t reach that table. Check the code, and that someone still has the game open.'}$('codeGo').disabled=false};
 $('codeW').onclick=async()=>{const id=$('code').value.trim().toUpperCase(),n=nick();if(!n)return;if(!/^[A-Z2-9]{5}$/.test(id))return $('err').textContent='Codes are five letters or numbers.';$('codeW').disabled=true;$('err').textContent='Connecting…';try{const g=await NET.join(id,me);$('err').textContent='';if(g.seats&&g.seats[me])await join(id,true);else await spectate(id)}catch{$('err').textContent='Couldn’t reach that table. Check the code, and that someone still has the game open.'}$('codeW').disabled=false};
 const owns=g=>typeof g.st==='string'&&g.st.includes('"own":'+JSON.stringify(me));
@@ -861,7 +861,7 @@ async function goOnline(){if(NET){db=NET.db;NET.say=say;$('codeBox').hidden=fals
 function watch(){if(NET||tunsub||tdoc)return;const t=setTimeout(()=>$('tables').textContent='Tables are slow to load. Check your connection.',10000);
  tunsub=db.collection('games').onSnapshot(q=>{clearTimeout(t);const now=Date.now(),L=q.docs.map(d=>({id:d.id,...d.data()})).filter(g=>g.seats&&g.seats[me]||owns(g)?now-g.created<864e5:g.status==='lobby'?now-g.created<864e5:now-g.created<216e5).sort((a,b)=>b.created-a.created).slice(0,12);
   $('tables').replaceChildren(...(L.length?L.map(g=>{const r=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button'),n=people(g).length,inn=!!(g.seats&&g.seats[me]),mineToo=inn||owns(g),look=!mineToo&&(g.status!=='lobby'||n>5);r.className='row';s.textContent=g.hostName+'’s table, '+(g.status==='lobby'?n+' of 6 seated':'playing now');b.textContent=mineToo?'Return':look?'Watch':'Join';b.onclick=()=>look?spectate(g.id):join(g.id,inn);r.append(s,b);return r}):[document.createTextNode('No open tables. Open one and your friends will see it here.')]))},e=>{clearTimeout(t);tunsub=null;fail(e)})}
-const people=g=>Object.entries(g.seats||{}).filter(([,s])=>s&&s.name).sort((a,b)=>a[1].at-b[1].at||(a[0]<b[0]?-1:1)).slice(0,6);
+const people=g=>Object.entries(g.seats||{}).filter(([,s])=>s&&s.name).sort((a,b)=>a[1].at-b[1].at||(a[0]<b[0]?-1:1)).slice(0,8);
 const nick=()=>{const n=$('nick').value.trim();if(!n){$('err').textContent='Type your name first.';$('nick').focus()}else $('err').textContent='';return n};
 $('host').onclick=()=>{resume=null;hostTable()};
 async function hostTable(){const back=resume;resume=null;if(back)await goOnline();for(let i=0;back&&!db&&i<40;i++)await new Promise(r=>setTimeout(r,250));if(!db)return;const n=nick();if(!n)return;$('host').disabled=true;const old=!back&&NET&&NET.saved(),id=NET?old||NET.code():'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -878,13 +878,13 @@ function enter(id){if(tunsub)tunsub(),tunsub=null;tdoc=db.doc('games/'+id);$('fi
 const picked=g=>{try{return g.resume?JSON.parse(g.resume):null}catch{return null}};
 function lobby(g){const L=people(g),h=g.host===me,B=picked(g),W=Object.values(g.spec||{}).filter(x=>x&&x.name);$('lobT').textContent=g.hostName+'’s table';
  $('lobS').innerHTML=L.map(([id,s],i)=>`<div class="row" style="justify-content:start"><span class="dot" style="background:${PAINT[readSkin(s.skin,i)[0]]}"></span>${esc(s.name)}${id===me?' (you)':''}</div>`).join('')+(h?NET?'':'<p>Friends open this same page, choose Online, then Join.</p>':'<p>Waiting for the host to start.</p>')+(B?'<p><b>Picking up round '+(B.round+1)+' of '+ +B.rounds+'.</b> '+B.players.filter(p=>p.kind==='human').map(p=>esc(p.name)+(claim(B,L).includes(p)?' is here':' isn’t here yet')).join(', ')+'. A bot covers anyone who’s missing, and they can drop back in later.</p>':'')+(W.length?'<p>Watching: '+W.map(x=>esc(x.name)).join(', ')+'</p>':'');headUI('B',L.map(([,x])=>x.name));$('optB').hidden=$('bots').parentNode.hidden=!!B;
- $('invite').hidden=!NET;if(NET)$('invC').textContent=g.id;$('hostBox').hidden=!h;[...$('bots').options].forEach((o,i)=>o.disabled=i+L.length>6);if(+$('bots').value+L.length>6)$('bots').value=6-L.length;ready()}
+ $('invite').hidden=!NET;if(NET)$('invC').textContent=g.id;$('hostBox').hidden=!h;[...$('bots').options].forEach((o,i)=>o.disabled=i+L.length>8);if(+$('bots').value+L.length>8)$('bots').value=8-L.length;ready()}
 // which saved players are at the table: the same device first, then the same name
 function claim(B,L,set){const free=L.slice(),got=[];for(const how of[(p,[u])=>p.own===u,(p,[,x])=>p.name.trim().toLowerCase()===String(x.name).trim().toLowerCase()])for(const p of B.players){if(p.kind!=='human'||got.includes(p))continue;const i=free.findIndex(l=>how(p,l));if(i<0)continue;if(set){p.own=free[i][0];if(free[i][1].skin)p.skin=readSkin(free[i][1].skin,p.col).join('-')}free.splice(i,1);got.push(p)}if(set)return free;return got}
 function ready(){const B=table&&picked(table);$('begin').disabled=!table||(B?!claim(B,people(table)).length:people(table).length+ +$('bots').value<2)}
 $('bots').onchange=ready;
 $('begin').onclick=async()=>{const B=picked(table);if(B){const L=people(table),rest=claim(B,L,true),spec={};for(const[u,x]of rest)spec[u]={name:x.name,at:Date.now()};$('begin').disabled=true;try{await tdoc.update({status:'playing',driver:me,resume:null,spec,st:JSON.stringify(B)})}catch(e){fail(e)}ready();return}
- const pl=people(table).map(([id,s])=>({name:String(s.name).slice(0,12),kind:'human',own:id,hc:headOf(s.name),skin:typeof s.skin==='string'?s.skin.slice(0,20):''}));const names=crew(pl.map(p=>p.name));for(let i=0;i<+$('bots').value&&pl.length<6;i++)pl.push({name:names[i],kind:'hard'});
+ const pl=people(table).map(([id,s])=>({name:String(s.name).slice(0,12),kind:'human',own:id,hc:headOf(s.name),skin:typeof s.skin==='string'?s.skin.slice(0,20):''}));const names=crew(pl.map(p=>p.name));for(let i=0;i<+$('bots').value&&pl.length<8;i++)pl.push({name:names[i],kind:'hard'});
  $('begin').disabled=true;try{await tdoc.update({status:'playing',driver:me,st:JSON.stringify(newMatch(pl,opts('B').rounds,0,opts('B')))})}catch(e){fail(e)}ready()};
 $('leave').onclick=async()=>{const d=tdoc,h=table&&table.host===me;try{h?await d.delete():await d.update(table.spec&&table.spec[me]?{spec:{[me]:null}}:{seats:{[me]:null}})}catch(e){fail(e)}if(tdoc===d)toMenu()};
 

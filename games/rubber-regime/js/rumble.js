@@ -7,7 +7,7 @@ const ARENAS = [
 const CREW = [
   { n: 'Tomato', col: PAL.tom, vest: PAL.cream, hat: 1, hatCol: PAL.yel }, { n: 'Violet', col: PAL.vio, vest: PAL.yel, hat: 3, hatCol: PAL.ink },
   { n: 'Minty', col: PAL.mint, vest: PAL.ink, hat: 5, hatCol: PAL.tom }, { n: 'Mustard', col: PAL.yel, vest: PAL.vio, hat: 6, hatCol: PAL.steel },
-  { n: 'Pinky', col: PAL.pink, vest: PAL.teal, hat: 4, hatCol: PAL.ink }, { n: 'Slate', col: PAL.steel, vest: PAL.tom, hat: 1, hatCol: PAL.vio }, { n: 'Teal', col: 0x1fa3b0, vest: PAL.cream, hat: 3, hatCol: PAL.tom }
+  { n: 'Pinky', col: PAL.pink, vest: PAL.teal, hat: 4, hatCol: PAL.ink }, { n: 'Slate', col: PAL.steel, vest: PAL.tom, hat: 1, hatCol: PAL.vio }, { n: 'Teal', col: 0x1fa3b0, vest: PAL.cream, hat: 3, hatCol: PAL.tom }, { n: 'Cocoa', col: 0x8a5a3c, vest: PAL.mint, hat: 6, hatCol: PAL.yel }
 ];
 const PADK = [{ up: 'KeyW', dn: 'KeyS', lf: 'KeyA', rt: 'KeyD', pu: 'KeyF', gr: 'KeyG', bu: 'KeyR', ju: 'Space' }, { up: 'ArrowUp', dn: 'ArrowDown', lf: 'ArrowLeft', rt: 'ArrowRight', pu: 'KeyK', gr: 'KeyL', bu: 'KeyI', ju: 'KeyJ' }];
 class Rumble {

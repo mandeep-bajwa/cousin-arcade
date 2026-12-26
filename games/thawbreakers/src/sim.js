@@ -177,13 +177,13 @@ function mkWorld(level, o) {
   if (vs) for (let i = 0; i < W * H; i++) if (w.g[i] === EXIT) w.g[i] = AIR;
   // give everyone a spot of their own beside the start
   const starts = L.spawns.slice(), clear = c => w.safe[c] && w.g[c] === AIR && !w.emb[c] && !starts.includes(c) && !w.items.some(a => a.i === c) && navSolid(w, c % W, ((c / W) | 0) + 1, 0) && (w.g[c + W] === ICE || w.g[c + W] === ROCK);
-  for (let k = 0; starts.length < o.players.length && k < 40; k++) { const s = L.spawns[k % L.spawns.length], ring = 1 + ((k / L.spawns.length / 2) | 0), d = ((k / L.spawns.length) | 0) % 2 ? -ring : ring, x = s % W + d; if (x >= 0 && x < W && clear(s + d)) starts.push(s + d); }
+  for (let k = 0; starts.length < o.players.length && k < 90; k++) { const s = L.spawns[k % L.spawns.length], ring = 1 + ((k / L.spawns.length / 2) | 0), d = ((k / L.spawns.length) | 0) % 2 ? -ring : ring, x = s % W + d; if (x >= 0 && x < W && clear(s + d)) starts.push(s + d); }
   o.players.forEach((q, n) => {
     const p = { id: q.id, slot: q.slot, bot: !!q.bot, score: 0, got: 0, traps: 0, falls: 0, frost: 0, item: '', st: 1, sh: 150, wait: 0 };
     p.home = starts[n % starts.length]; resetBody(p, p.home); w.P.push(p);
   });
   if (o.mode === 'frost') {
-    const n = w.P.length >= 5 ? 2 : 1, pool = w.P.slice();
+    const n = w.P.length >= 8 ? 3 : w.P.length >= 5 ? 2 : 1, pool = w.P.slice();
     for (let k = 0; k < n && pool.length > 1; k++) pool.splice((rnd(w) * pool.length) | 0, 1)[0].frost = 1;
   } else {
     let fs = L.foes.slice(), n = fs.length + d.foes;

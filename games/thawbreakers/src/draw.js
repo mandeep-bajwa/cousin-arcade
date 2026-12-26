@@ -1,4 +1,4 @@
-const COL = ['#ffb13b', '#ff6a5c', '#46e3a2', '#b993ff', '#ff8ccf', '#d9ee56'];
+const COL = ['#ffb13b', '#ff6a5c', '#46e3a2', '#b993ff', '#ff8ccf', '#d9ee56', '#6fa8ff', '#f4f1ff'];
 const THEME = [
   { name: 'Frost Caves', a: '#0b1733', b: '#16305a', ice: ['#8fd4f2', '#4d9fcf', '#2b6ea3'], cap: '#f2fbff', rock: '#3a4668', wood: '#c98b4e', dark: '#7c4d28', rope: '#d9b26a', flag: ['#e2574c', '#f2f2f2', '#46b98a'], dust: '#ebf7ff' },
   { name: 'Mushroom Hollow', a: '#0c1c17', b: '#22452f', ice: ['#b9cf86', '#7c9a55', '#4a6640'], cap: '#c8ea7c', rock: '#47503f', wood: '#c79a6b', dark: '#6b4a33', rope: '#7fae5b', flag: ['#e58bff', '#ffd36b', '#7be0c0'], dust: '#d6ff9a' },
@@ -72,7 +72,7 @@ const Draw = (() => {
   }
   // a lantern-headed scavenger
   function hero(p, x, y, t, climbing, hang) {
-    const s = S, col = p.frost ? '#9fe6ff' : COL[p.slot % 6]; c.save(); c.translate(x + s / 2, y + s);
+    const s = S, col = p.frost ? '#9fe6ff' : COL[p.slot % 8]; c.save(); c.translate(x + s / 2, y + s);
     if (p.st === 0) { c.restore(); return; }
     if (p.sh > 0 && p.sh % 12 < 5) c.globalAlpha = 0.45;
     const run = p.mv === 1, ph = t * 0.36, sw = run ? Math.sin(ph) : 0; c.scale(p.dir < 0 ? -1.16 : 1.16, 1.16);
@@ -227,7 +227,7 @@ const Draw = (() => {
     // name tags
     c.font = `700 ${Math.max(10 * dpr, s * 0.34)}px ui-rounded, system-ui, sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round';
     const tags = [], fs = Math.max(10 * dpr, s * 0.34);
-    for (const p of V.P) if (p.st === 1 && p.name && V.P.length > 1) { const tw = c.measureText(p.name).width, x = Math.min(cv.width - s, Math.max(s, (p.rx / T + 0.5) * s)), y0 = Math.max(s * 0.4, (p.ry / T - 0.1) * s); let y = y0; for (let k = 0; k < 6; k++) { const hit = tags.find(q => Math.abs(q[0] - x) < (q[2] + tw) / 2 + fs * 0.2 && Math.abs(q[1] - y) < fs); if (!hit) break; y = hit[1] - fs * 1.05; } tags.push([x, y, tw]); c.lineWidth = 3 * dpr; c.strokeStyle = 'rgba(4,10,28,.85)'; c.strokeText(p.name, x, y); c.fillStyle = p.frost ? '#cdf3ff' : COL[p.slot % 6]; c.fillText(p.name, x, y); if (p.slot === me) { c.beginPath(); c.moveTo(x - s * 0.13, y - s * 0.58); c.lineTo(x + s * 0.13, y - s * 0.58); c.lineTo(x, y - s * 0.38); c.fill(); } }
+    for (const p of V.P) if (p.st === 1 && p.name && V.P.length > 1) { const tw = c.measureText(p.name).width, x = Math.min(cv.width - s, Math.max(s, (p.rx / T + 0.5) * s)), y0 = Math.max(s * 0.4, (p.ry / T - 0.1) * s); let y = y0; for (let k = 0; k < 6; k++) { const hit = tags.find(q => Math.abs(q[0] - x) < (q[2] + tw) / 2 + fs * 0.2 && Math.abs(q[1] - y) < fs); if (!hit) break; y = hit[1] - fs * 1.05; } tags.push([x, y, tw]); c.lineWidth = 3 * dpr; c.strokeStyle = 'rgba(4,10,28,.85)'; c.strokeText(p.name, x, y); c.fillStyle = p.frost ? '#cdf3ff' : COL[p.slot % 8]; c.fillText(p.name, x, y); if (p.slot === me) { c.beginPath(); c.moveTo(x - s * 0.13, y - s * 0.58); c.lineTo(x + s * 0.13, y - s * 0.58); c.lineTo(x, y - s * 0.38); c.fill(); } }
   }
   return { init, size, frame, add, icon, portrait, bump: v => { shake = Math.max(shake, v); }, reset: () => { parts = []; key = ''; }, get cw() { return cw; } };
 })();

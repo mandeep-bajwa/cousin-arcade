@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Thawbreakers</title>
 <meta name="claude:search" content="Thawbreakers is a dig-and-dash platform game. Lantern-headed scavengers melt holes in ice floors, collect embers, trap frost creatures and climb out. Play solo, with bots or with a second player on the same device, across 12 levels, endless levels and versus arenas. Dark icy caves with warm lantern light.">
-<meta name="description" content="Melt the floor, grab the embers, trap the frost, climb out. Free online co-op and versus for up to six players.">
-<meta property="og:title" content="Thawbreakers"><meta property="og:description" content="Melt the floor, grab the embers, trap the frost, climb out. Up to six players online.">
+<meta name="description" content="Melt the floor, grab the embers, trap the frost, climb out. Free online co-op and versus for up to eight players.">
+<meta property="og:title" content="Thawbreakers"><meta property="og:description" content="Melt the floor, grab the embers, trap the frost, climb out. Up to eight players online.">
 <meta name="theme-color" content="#0b1733"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1733'/%3E%3Cpath d='M7 11 16 4l9 7z' fill='%23f2fbff'/%3E%3Crect x='9' y='12' width='14' height='13' rx='3' fill='%23ffb13b'/%3E%3Crect x='14' y='16' width='2' height='5'/%3E%3Crect x='19' y='16' width='2' height='5'/%3E%3C/svg%3E">
 <style>
@@ -291,13 +291,13 @@ function mkWorld(level, o) {
   if (vs) for (let i = 0; i < W * H; i++) if (w.g[i] === EXIT) w.g[i] = AIR;
   // give everyone a spot of their own beside the start
   const starts = L.spawns.slice(), clear = c => w.safe[c] && w.g[c] === AIR && !w.emb[c] && !starts.includes(c) && !w.items.some(a => a.i === c) && navSolid(w, c % W, ((c / W) | 0) + 1, 0) && (w.g[c + W] === ICE || w.g[c + W] === ROCK);
-  for (let k = 0; starts.length < o.players.length && k < 40; k++) { const s = L.spawns[k % L.spawns.length], ring = 1 + ((k / L.spawns.length / 2) | 0), d = ((k / L.spawns.length) | 0) % 2 ? -ring : ring, x = s % W + d; if (x >= 0 && x < W && clear(s + d)) starts.push(s + d); }
+  for (let k = 0; starts.length < o.players.length && k < 90; k++) { const s = L.spawns[k % L.spawns.length], ring = 1 + ((k / L.spawns.length / 2) | 0), d = ((k / L.spawns.length) | 0) % 2 ? -ring : ring, x = s % W + d; if (x >= 0 && x < W && clear(s + d)) starts.push(s + d); }
   o.players.forEach((q, n) => {
     const p = { id: q.id, slot: q.slot, bot: !!q.bot, score: 0, got: 0, traps: 0, falls: 0, frost: 0, item: '', st: 1, sh: 150, wait: 0 };
     p.home = starts[n % starts.length]; resetBody(p, p.home); w.P.push(p);
   });
   if (o.mode === 'frost') {
-    const n = w.P.length >= 5 ? 2 : 1, pool = w.P.slice();
+    const n = w.P.length >= 8 ? 3 : w.P.length >= 5 ? 2 : 1, pool = w.P.slice();
     for (let k = 0; k < n && pool.length > 1; k++) pool.splice((rnd(w) * pool.length) | 0, 1)[0].frost = 1;
   } else {
     let fs = L.foes.slice(), n = fs.length + d.foes;
@@ -1869,7 +1869,7 @@ const Snd = (() => {
   };
 })();
 
-const COL = ['#ffb13b', '#ff6a5c', '#46e3a2', '#b993ff', '#ff8ccf', '#d9ee56'];
+const COL = ['#ffb13b', '#ff6a5c', '#46e3a2', '#b993ff', '#ff8ccf', '#d9ee56', '#6fa8ff', '#f4f1ff'];
 const THEME = [
   { name: 'Frost Caves', a: '#0b1733', b: '#16305a', ice: ['#8fd4f2', '#4d9fcf', '#2b6ea3'], cap: '#f2fbff', rock: '#3a4668', wood: '#c98b4e', dark: '#7c4d28', rope: '#d9b26a', flag: ['#e2574c', '#f2f2f2', '#46b98a'], dust: '#ebf7ff' },
   { name: 'Mushroom Hollow', a: '#0c1c17', b: '#22452f', ice: ['#b9cf86', '#7c9a55', '#4a6640'], cap: '#c8ea7c', rock: '#47503f', wood: '#c79a6b', dark: '#6b4a33', rope: '#7fae5b', flag: ['#e58bff', '#ffd36b', '#7be0c0'], dust: '#d6ff9a' },
@@ -1943,7 +1943,7 @@ const Draw = (() => {
   }
   // a lantern-headed scavenger
   function hero(p, x, y, t, climbing, hang) {
-    const s = S, col = p.frost ? '#9fe6ff' : COL[p.slot % 6]; c.save(); c.translate(x + s / 2, y + s);
+    const s = S, col = p.frost ? '#9fe6ff' : COL[p.slot % 8]; c.save(); c.translate(x + s / 2, y + s);
     if (p.st === 0) { c.restore(); return; }
     if (p.sh > 0 && p.sh % 12 < 5) c.globalAlpha = 0.45;
     const run = p.mv === 1, ph = t * 0.36, sw = run ? Math.sin(ph) : 0; c.scale(p.dir < 0 ? -1.16 : 1.16, 1.16);
@@ -2098,7 +2098,7 @@ const Draw = (() => {
     // name tags
     c.font = `700 ${Math.max(10 * dpr, s * 0.34)}px ui-rounded, system-ui, sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round';
     const tags = [], fs = Math.max(10 * dpr, s * 0.34);
-    for (const p of V.P) if (p.st === 1 && p.name && V.P.length > 1) { const tw = c.measureText(p.name).width, x = Math.min(cv.width - s, Math.max(s, (p.rx / T + 0.5) * s)), y0 = Math.max(s * 0.4, (p.ry / T - 0.1) * s); let y = y0; for (let k = 0; k < 6; k++) { const hit = tags.find(q => Math.abs(q[0] - x) < (q[2] + tw) / 2 + fs * 0.2 && Math.abs(q[1] - y) < fs); if (!hit) break; y = hit[1] - fs * 1.05; } tags.push([x, y, tw]); c.lineWidth = 3 * dpr; c.strokeStyle = 'rgba(4,10,28,.85)'; c.strokeText(p.name, x, y); c.fillStyle = p.frost ? '#cdf3ff' : COL[p.slot % 6]; c.fillText(p.name, x, y); if (p.slot === me) { c.beginPath(); c.moveTo(x - s * 0.13, y - s * 0.58); c.lineTo(x + s * 0.13, y - s * 0.58); c.lineTo(x, y - s * 0.38); c.fill(); } }
+    for (const p of V.P) if (p.st === 1 && p.name && V.P.length > 1) { const tw = c.measureText(p.name).width, x = Math.min(cv.width - s, Math.max(s, (p.rx / T + 0.5) * s)), y0 = Math.max(s * 0.4, (p.ry / T - 0.1) * s); let y = y0; for (let k = 0; k < 6; k++) { const hit = tags.find(q => Math.abs(q[0] - x) < (q[2] + tw) / 2 + fs * 0.2 && Math.abs(q[1] - y) < fs); if (!hit) break; y = hit[1] - fs * 1.05; } tags.push([x, y, tw]); c.lineWidth = 3 * dpr; c.strokeStyle = 'rgba(4,10,28,.85)'; c.strokeText(p.name, x, y); c.fillStyle = p.frost ? '#cdf3ff' : COL[p.slot % 8]; c.fillText(p.name, x, y); if (p.slot === me) { c.beginPath(); c.moveTo(x - s * 0.13, y - s * 0.58); c.lineTo(x + s * 0.13, y - s * 0.58); c.lineTo(x, y - s * 0.38); c.fill(); } }
   }
   return { init, size, frame, add, icon, portrait, bump: v => { shake = Math.max(shake, v); }, reset: () => { parts = []; key = ''; }, get cw() { return cw; } };
 })();
@@ -2141,7 +2141,7 @@ const Saves = {
   }
 };
 
-const VER = 3, PRE = 'thawbreakers-v1-', $ = id => document.getElementById(id);
+const VER = 4, PRE = 'thawbreakers-v1-', $ = id => document.getElementById(id);
 const LS = { get: (k, d) => { try { const v = localStorage.getItem('thaw.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem('thaw.' + k, JSON.stringify(v)); } catch (e) {} } };
 const MODES = { coop: ['Expedition', 'Work together, share hearts'], rush: ['Ember Rush', 'Most embers in 2:30 wins'], frost: ['Frostbite', 'Dodge whoever is frozen'] };
 const DIFFS = { chill: ['Chill', 'Slow and fewer'], normal: ['Normal', 'A fair chase'], fierce: ['Fierce', 'Fast and more'] };
@@ -2216,8 +2216,8 @@ if (!LS.get('mig3', 0)) { // the campaign grew from 12 levels to 50, and two of 
   const b = LS.get('best', {}); if (b[10]) b[35] = b[10]; if (b[11]) b[49] = b[11]; delete b[10]; delete b[11]; LS.set('best', b); LS.set('next', Math.min(10, LS.get('next', 0))); LS.set('mig3', 1);
 }
 const newLobby = () => ({ mode: 'coop', diff: LS.get('diff', 'normal'), level: Math.min(LS.get('next', 0), CAMPAIGN.length), depth: LS.get('depth', 1), teams: false, players: [], playing: false, run: 'run' + Date.now().toString(36), load: null });
-const freeSlot = () => { for (let i = 0; i < 6; i++) if (!lob.players.some(p => p.slot === i)) return i; return -1; };
-const BOTS = ['Wick', 'Soot', 'Tinder', 'Cinder', 'Kindle', 'Flint'];
+const freeSlot = () => { for (let i = 0; i < 8; i++) if (!lob.players.some(p => p.slot === i)) return i; return -1; };
+const BOTS = ['Wick', 'Soot', 'Tinder', 'Cinder', 'Kindle', 'Flint', 'Ember', 'Ash'];
 function startLocal(r) {
   Snd.init(); const nm = clean($('name').value) || 'Player'; LS.set('name', nm);
   bview = -1; role = r; lob = newLobby(); lob.players.push({ id: 'me', slot: 0, name: nm, on: true }); mySlot = 0; w = null; demo = null; uiLobby(); show('lobby');

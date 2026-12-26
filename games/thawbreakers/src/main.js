@@ -1,4 +1,4 @@
-const VER = 3, PRE = 'thawbreakers-v1-', $ = id => document.getElementById(id);
+const VER = 4, PRE = 'thawbreakers-v1-', $ = id => document.getElementById(id);
 const LS = { get: (k, d) => { try { const v = localStorage.getItem('thaw.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem('thaw.' + k, JSON.stringify(v)); } catch (e) {} } };
 const MODES = { coop: ['Expedition', 'Work together, share hearts'], rush: ['Ember Rush', 'Most embers in 2:30 wins'], frost: ['Frostbite', 'Dodge whoever is frozen'] };
 const DIFFS = { chill: ['Chill', 'Slow and fewer'], normal: ['Normal', 'A fair chase'], fierce: ['Fierce', 'Fast and more'] };
@@ -73,8 +73,8 @@ if (!LS.get('mig3', 0)) { // the campaign grew from 12 levels to 50, and two of 
   const b = LS.get('best', {}); if (b[10]) b[35] = b[10]; if (b[11]) b[49] = b[11]; delete b[10]; delete b[11]; LS.set('best', b); LS.set('next', Math.min(10, LS.get('next', 0))); LS.set('mig3', 1);
 }
 const newLobby = () => ({ mode: 'coop', diff: LS.get('diff', 'normal'), level: Math.min(LS.get('next', 0), CAMPAIGN.length), depth: LS.get('depth', 1), teams: false, players: [], playing: false, run: 'run' + Date.now().toString(36), load: null });
-const freeSlot = () => { for (let i = 0; i < 6; i++) if (!lob.players.some(p => p.slot === i)) return i; return -1; };
-const BOTS = ['Wick', 'Soot', 'Tinder', 'Cinder', 'Kindle', 'Flint'];
+const freeSlot = () => { for (let i = 0; i < 8; i++) if (!lob.players.some(p => p.slot === i)) return i; return -1; };
+const BOTS = ['Wick', 'Soot', 'Tinder', 'Cinder', 'Kindle', 'Flint', 'Ember', 'Ash'];
 function startLocal(r) {
   Snd.init(); const nm = clean($('name').value) || 'Player'; LS.set('name', nm);
   bview = -1; role = r; lob = newLobby(); lob.players.push({ id: 'me', slot: 0, name: nm, on: true }); mySlot = 0; w = null; demo = null; uiLobby(); show('lobby');

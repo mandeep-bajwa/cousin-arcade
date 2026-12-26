@@ -40,7 +40,7 @@ var LOCALROOM = (() => {
   var GRACE = 40e3;
   var KEEP = 8e3;
   var LET = "ABCDEFGHJKMNPQRSTUVWXYZ";
-  var MAXP = 6;
+  var MAXP = 8;
   var MAXR = 60;
   var rooms = /* @__PURE__ */ new Map();
   var timer = null;
@@ -72,7 +72,7 @@ var LOCALROOM = (() => {
   };
   var people = (r) => r.ps.filter((p) => !p.gone);
   var stats = () => ({ rooms: rooms.size, people: [...rooms.values()].reduce((n, r) => n + r.ps.filter((p) => p.con).length, 0) });
-  var CFG = { ty: [0, 3], bots: [0, 5], lv: [0, 3], map: [0, 9], big: [0, 5], md: [0, 5], cr: [0, 1], sp: [0, 1], gh: [0, 1] };
+  var CFG = { ty: [0, 3], bots: [0, 7], lv: [0, 3], map: [0, 9], big: [0, 5], md: [0, 5], cr: [0, 1], sp: [0, 1], gh: [0, 1] };
   var GMAX = 8;
   var cap = (r) => r.gal ? GMAX : MAXP;
   var gcmd = (r, c) => {
@@ -138,7 +138,7 @@ var LOCALROOM = (() => {
       r.total = 0;
       return;
     }
-    const c = r.cfg, n = people(r).length, own = c.ty === 3 ? 1 : n;
+    const c = r.cfg, n = people(r).length, own = c.ty === 3 ? 1 : c.ty === 2 ? Math.min(n, MAXP - 1) : n;
     c.bots = Math.max(c.ty > 1 ? 1 : n < 2 ? 1 : 0, Math.min(c.bots, MAXP - own));
     if (c.md === 4 && c.ty < 2) c.md = 0;
     r.total = own + c.bots;
@@ -172,7 +172,8 @@ var LOCALROOM = (() => {
       return l;
     };
     if (c.ty === 3) A.push({ f: (ps.find((p) => p.s === r.host) || ps[0]).f, sp: (ps.find((p) => p.s === r.host) || ps[0]).sp, tm: 0, ss: ps.map((p) => p.s) });
-    else for (const p of ps) A.push({ f: p.f, sp: p.sp, tm: c.ty === 1 ? p.tm : c.ty === 2 ? 0 : A.length, ss: [p.s] });
+    else for (const p of ps) if (c.ty === 2 && A.length > MAXP - 2) A[0].ss.push(p.s); // eight against the computer: the last two share an army
+    else A.push({ f: p.f, sp: p.sp, tm: c.ty === 1 ? p.tm : c.ty === 2 ? 0 : A.length, ss: [p.s] });
     for (let i = 0; i < c.bots; i++) {
       const n0 = A.filter((a) => a.tm === 0).length, n1 = A.filter((a) => a.tm === 1).length;
       A.push({ ai: 1, f: randomInt(2), sp: 0, tm: c.ty === 0 ? A.length : c.ty === 1 ? n0 < n1 ? 0 : 1 : 1, ss: [] });
@@ -344,14 +345,14 @@ var LOCALROOM = (() => {
         if (!r) return say("No room with that code. Check the four letters.");
         if (r.st === "play" && !r.gal) return say("That battle has already started. Ask them to tell you when it ends.");
         if (r.gal) r.ps = r.ps.filter((q) => !q.gone || r.st === "play" && !q.done);
-        if (r.ps.length >= cap(r)) return say("That room is full. " + (r.gal ? "Eight" : "Six") + " players is the limit.");
+        if (r.ps.length >= cap(r)) return say("That room is full. " + "Eight players is the limit.");
         sit(r);
         return;
       }
       if (m.t === "back") {
         if (!r && m.meta && Array.isArray(m.meta.A) && Array.isArray(m.meta.ps) && m.meta.ps.length <= MAXP && m.meta.cfg && /^[A-Z]{4}$/.test(c) && int(m.k, 0, 1e6) && rooms.size < MAXR && Object.keys(CFG).every((q) => int(m.meta.cfg[q], ...CFG[q]))) {
-          r = { code: c, ps: [], host: int(m.host, 0, 5) ? m.host : 0, st: "play", cfg: { ...m.meta.cfg }, cur: [], hist: [], turn: 0, hs: /* @__PURE__ */ new Map(), at: now, wait: now + (globalThis.P2PWAIT || 3e3), meta: m.meta, fresh: 1 };
-          for (const q of m.meta.ps.slice(0, MAXP)) if (int(q.s, 0, 5)) r.ps.push({ s: q.s, tok: null, n: name(q.n), f: 0, sp: 0, tm: 0, con: null, off: now });
+          r = { code: c, ps: [], host: int(m.host, 0, 7) ? m.host : 0, st: "play", cfg: { ...m.meta.cfg }, cur: [], hist: [], turn: 0, hs: /* @__PURE__ */ new Map(), at: now, wait: now + (globalThis.P2PWAIT || 3e3), meta: m.meta, fresh: 1 };
+          for (const q of m.meta.ps.slice(0, MAXP)) if (int(q.s, 0, 7)) r.ps.push({ s: q.s, tok: null, n: name(q.n), f: 0, sp: 0, tm: 0, con: null, off: now });
           rooms.set(c, r);
           tidy(r);
           tick();

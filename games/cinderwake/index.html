@@ -149,7 +149,7 @@ button svg,.st svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-w
 <section id="hold" role="status" hidden><p id="holdT"></p><div class="row"><button id="claim" class="go" hidden>Take the win</button><button id="bail">Leave battle</button></div></section>
 <script>P2PWAIT=7000</script><script src="room.js"></script><script src="peer.js"></script><script>window.LOCALROOM=LOCALROOM</script><script>
 // ---------- Rules ----------
-const NMAX = 112; let N = 64; const DT = 1 / 30, TAU = Math.PI * 2;
+const NMAX = 144; let N = 64; const DT = 1 / 30, TAU = Math.PI * 2;
 // damage multiplier by weapon type against armour class
 const VS = {
   bullet: { inf: .85, light: .6, tank: .1, air: .7, bld: .3 },
@@ -383,7 +383,7 @@ function terrain(t, ore, map, seed, starts, wells, must, reach) {
   }
   return hi;
 }
-// ---------- Big battlefields for three to six armies ----------
+// ---------- Big battlefields for three to eight armies ----------
 // Every feature is described once, relative to a base and the centre, then turned round the centre for each army, so nobody gets a better corner.
 const BIGMAPS = [
   { n: 'Six gates', skin: 2, about: 'A walled ring guards the richest glass', rock: 3 },
@@ -393,7 +393,7 @@ const BIGMAPS = [
   { n: 'Glass sea', skin: 0, about: 'Wide open, with walls of glass', rock: 2 },
   { n: 'Black delta', skin: 1, about: 'Tar channels split the outer ground', rock: 2 }
 ];
-const sizeFor = n => n < 3 ? 64 : n < 5 ? 88 : 112;
+const sizeFor = n => n < 3 ? 64 : n < 5 ? 88 : n < 7 ? 112 : 144;
 // where army k of n starts on a map of the current size
 const bigStart = (k, n) => { const a = Math.PI * .75 + k * TAU / n, r = N / 2 - 11; return [Math.round(N / 2 + dcos(a) * r), Math.round(N / 2 + dsin(a) * r)]; };
 function genBig(map, seed, n) {
@@ -456,7 +456,7 @@ function newGame(o) {
   if (mis) { missionStart(mis); arrivals(o); } recount(); sight();
   return G;
 }
-// online battles: any mix of people and computers, two to six armies
+// online battles: any mix of people and computers, two to eight armies
 // o.seats: one per army {f, ai, team, sk, spec}; o.me: this page's army; map: small map, big: large map (three armies or more)
 function newBattle(o) {
   if (o.front) return newFront(o);
@@ -981,7 +981,7 @@ function crateTick() {
 // ---------- Main step ----------
 function step() {
   const dt = DT; G.t += dt; G.tick++; pathBudget = 10; if (G.seats) for (const p of G.p) if (p.out) p.gh = Math.min(100, p.gh + 2 * dt);
-  for (let o = 0; o < G.np; o++) { const p = G.p[o]; produce(o, dt); for (const k in p.pw) if (p.pw[k] > 0) p.pw[k] = Math.max(0, p.pw[k] - dt); if (p.has.sup && !lowPow(p)) { const was = p.sup; p.sup = Math.min(SUPCD, p.sup + dt); if (was < SUPCD && p.sup >= SUPCD) emit('supready', { o }); } else if (!p.has.sup) p.sup = 0; if (p.ai && !G.front && G.tick % 30 === o * (G.np === 2 ? 15 : G.np > 4 ? 5 : 7)) aiTick(o); }
+  for (let o = 0; o < G.np; o++) { const p = G.p[o]; produce(o, dt); for (const k in p.pw) if (p.pw[k] > 0) p.pw[k] = Math.max(0, p.pw[k] - dt); if (p.has.sup && !lowPow(p)) { const was = p.sup; p.sup = Math.min(SUPCD, p.sup + dt); if (was < SUPCD && p.sup >= SUPCD) emit('supready', { o }); } else if (!p.has.sup) p.sup = 0; if (p.ai && !G.front && G.tick % 30 === o * (G.np === 2 ? 15 : G.np > 6 ? 3 : G.np > 4 ? 5 : 7)) aiTick(o); }
   if (!G.demo && !G.front && G.tick % 20 === 9) for (let o = 0; o < G.np; o++) { const a = G.aides[o]; if (a && !G.p[o].ai && (a.always || (G.nc && leadOf(o)))) aiTick(o, a); }
   for (let i = 0, n = G.e.length; i < n; i++) { const e = G.e[i]; if (e.hp <= 0) continue; if (e.b) building(e, dt); else { think(e, dt); if (e.hp > 0) move(e, dt); } }
   separate();
@@ -1277,7 +1277,7 @@ const GUN = {
 const sprites = {};
 function rot(p, a) { const c = Math.cos(a), s = Math.sin(a); return p.map(([x, y]) => [x * c - y * s, x * s + y * c]); }
 // skins 0 and 1 are the two armies; 2 and 3 are the same armies in enemy colours for co-op
-const ALT = [0, 0, '#f2902a', '#3fce7a', '#e03a4c', '#4a90f0', '#34ad5c', '#f2902a', '#9650e0', '#b46bff', '#eceff5', '#dfe6f4'], tint = (c, sk) => sk > 1 && (c === A.t || c === K.t) ? ALT[sk] : c;
+const ALT = [0, 0, '#f2902a', '#3fce7a', '#e03a4c', '#4a90f0', '#34ad5c', '#f2902a', '#9650e0', '#b46bff', '#eceff5', '#dfe6f4', '#1fb9bd', '#3df0e6', '#ee6aac', '#ff72b8'], tint = (c, sk) => sk > 1 && (c === A.t || c === K.t) ? ALT[sk] : c;
 function drawParts(g, parts, a, det, sk = 0) {
   const R = parts.map(q => { const p = rot(q.p, a); let d = 0; for (const v of p) d += (v[0] + v[1]) / p.length; return { ...q, p, d }; }); R.sort((x, y) => x.z0 - y.z0 || x.d - y.d);
   for (const q of R) solid(g, q.p, q.z0, q.z1, q.s, tint(q.c, sk), det);
@@ -1372,7 +1372,7 @@ const toS = (x, y, z = 0) => [(sx(x, y) - cam.x) * cam.z + W / 2, (sy(x, y) - z 
 const toW = (X, Y) => { const a = (X - W / 2) / cam.z + cam.x, b = (Y - H / 2) / cam.z + cam.y; return [(a / TW + b / TH) / 2, (b / TH - a / TW) / 2]; };
 const look = (x, y) => { cam.x = sx(x, y); cam.y = sy(x, y); clampCam(); };
 function clampCam() { cam.z = Math.max(.4, Math.min(touch ? 2.2 : 3, cam.z)); let [x, y] = [(cam.x / TW + cam.y / TH) / 2, (cam.y / TH - cam.x / TW) / 2]; x = Math.max(1, Math.min(N - 1, x)); y = Math.max(1, Math.min(N - 1, y)); cam.x = sx(x, y); cam.y = sy(x, y); }
-const TINT = ['#5b97ff', '#ff5d6b', '#ffa03c', '#5fe08a', '#ff5d6b', '#5b97ff', '#5fe08a', '#ffa03c', '#c08aff', '#c08aff', '#f2f4fa', '#f2f4fa'], ally = o => o < G.neu && o !== G.me && !foe(G.me, o), friend = o => o === G.me || ally(o);
+const TINT = ['#5b97ff', '#ff5d6b', '#ffa03c', '#5fe08a', '#ff5d6b', '#5b97ff', '#5fe08a', '#ffa03c', '#c08aff', '#c08aff', '#f2f4fa', '#f2f4fa', '#3fd8d4', '#3fd8d4', '#ff8cc6', '#ff8cc6'], ally = o => o < G.neu && o !== G.me && !foe(G.me, o), friend = o => o === G.me || ally(o);
 const mine = () => G.p[G.me], names = f => FX[f].n;
 const live = () => sel.map(i => M.get(i)).filter(Boolean);
 function size() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const q = mm.getBoundingClientRect(); mm.width = q.width * dpr; mm.height = q.height * dpr; }
@@ -1572,7 +1572,7 @@ let cloudC = null; const cloud = () => { if (cloudC) return cloudC; cloudC = mkc
 // the Skein's woven ground, redrawn once a second
 let weaveC = null, weaveT = -9; function drawWeave(only) {
   if (!G.p.some((p, i) => i < G.np && p.f === 1)) return; if (!weaveC || weaveC.width !== N * 8) weaveC = mkc(N * 8, N * 8);
-  if (Math.abs(clock - weaveT) > 1) { weaveT = clock; const g = weaveC.getContext('2d'); g.clearRect(0, 0, N * 8, N * 8); for (const e of G.e) { if (!e.b || e.k === 'well' || G.p[e.o].f !== 1 || !known(e)) continue; const r = reachOf(e) * 8, X = e.x * 8, Y = e.y * 8, R = rngOf(e.id * 91), col = ['112,20,42', '30,84,52', '24,44,88', '104,58,16', '66,28,98', '92,94,108'][G.p[e.o].sk >> 1], q = g.createRadialGradient(X, Y, r * .2, X, Y, r); q.addColorStop(0, `rgba(${col},.34)`); q.addColorStop(.75, `rgba(${col},.2)`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(X - r, Y - r, r * 2, r * 2); g.strokeStyle = `rgba(${col},.36)`; for (let i = 0; i < 26; i++) { let a = i / 26 * TAU + R() * .2, x = X, y = Y; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); const L = r * (.72 + R() * .26); for (let k = 0; k < 6; k++) { a += (R() - .5) * .5; x += Math.cos(a) * L / 6; y += Math.sin(a) * L / 6; g.lineTo(x, y); } g.stroke(); } g.lineWidth = .8; for (let k = 1; k < 5; k++) { g.beginPath(); for (let i = 0; i <= 26; i++) { const a = i / 26 * TAU, z = r * k / 5 * (.93 + R() * .14); g[i ? 'lineTo' : 'moveTo'](X + Math.cos(a) * z, Y + Math.sin(a) * z); } g.stroke(); } } }
+  if (Math.abs(clock - weaveT) > 1) { weaveT = clock; const g = weaveC.getContext('2d'); g.clearRect(0, 0, N * 8, N * 8); for (const e of G.e) { if (!e.b || e.k === 'well' || G.p[e.o].f !== 1 || !known(e)) continue; const r = reachOf(e) * 8, X = e.x * 8, Y = e.y * 8, R = rngOf(e.id * 91), col = ['112,20,42', '30,84,52', '24,44,88', '104,58,16', '66,28,98', '92,94,108', '16,72,76', '96,32,68'][G.p[e.o].sk >> 1], q = g.createRadialGradient(X, Y, r * .2, X, Y, r); q.addColorStop(0, `rgba(${col},.34)`); q.addColorStop(.75, `rgba(${col},.2)`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(X - r, Y - r, r * 2, r * 2); g.strokeStyle = `rgba(${col},.36)`; for (let i = 0; i < 26; i++) { let a = i / 26 * TAU + R() * .2, x = X, y = Y; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); const L = r * (.72 + R() * .26); for (let k = 0; k < 6; k++) { a += (R() - .5) * .5; x += Math.cos(a) * L / 6; y += Math.sin(a) * L / 6; g.lineTo(x, y); } g.stroke(); } g.lineWidth = .8; for (let k = 1; k < 5; k++) { g.beginPath(); for (let i = 0; i <= 26; i++) { const a = i / 26 * TAU, z = r * k / 5 * (.93 + R() * .14); g[i ? 'lineTo' : 'moveTo'](X + Math.cos(a) * z, Y + Math.sin(a) * z); } g.stroke(); } } }
   if (only) return; cx.save(); cx.transform(TW / 8, TH / 8, -TW / 8, TH / 8, 0, 0); cx.drawImage(weaveC, 0, 0); cx.restore();
 }
 let miniDirty = 0, crateC = null; function crateSprite() { if (crateC) return crateC; const c = mkc(80, 80), g = c.getContext('2d'); g.scale(2, 2); g.translate(20, 28); solid(g, Bx(0, 0, .42, .42, 0, 0, '').p, 0, 13, .96, '#e0b04a', 1); solid(g, Bx(0, 0, .44, .1, 0, 0, '').p, 12, 14, 1, '#f6ecd2'); return crateC = { c: edged(c), w: 40, h: 40, ax: 20, ay: 28 }; }
@@ -1602,7 +1602,7 @@ function drawB(e, dt) {
   else { at(s, X, Y); if (d.w1) { const k = (e.kick || 0) * -4, c = Math.cos(e.ta), q = Math.sin(e.ta); at(unitSprite(G.p[e.o].sk, e.k, 'g', e.ta), mxx + (c - q) * k, my + (c + q) * k * .5); } }
   if (shown && e.up >= 1) {
     if ((e.k === 'power' || e.k === 'ref') && Math.random() < dt * 3) f ? puff(e.x, e.y, 46, { vz: 16, r: 3, r2: 9, life: 1.2, c: '255,130,140', add: 1, a: .35 }) : puff(e.tx + .6, e.ty + .6, 44, { vz: 18, vx: .15, r: 5, r2: 14, life: 1.7, c: '235,225,220', a: .28 });
-    if (e.o < G.neu) { cx.globalCompositeOperation = 'lighter'; for (const [x, y, z, n] of LAMP[f][e.k] || []) { const v = f ? .45 + .3 * Math.sin(clock * 2.2 + e.id + n * 2) : (clock * .9 + n * .5 + e.id * .37) % 1 < .3 ? .95 : 0; if (v) glow(sx(e.tx + x, e.ty + y), sy(e.tx + x, e.ty + y) - z, f ? 17 : 10, f ? ['255,80,100', '90,240,150', '90,160,255', '255,160,70', '200,120,255', '225,232,250'][G.p[e.o].sk >> 1] : n ? '255,220,130' : '255,90,70', v); } cx.globalCompositeOperation = 'source-over'; }
+    if (e.o < G.neu) { cx.globalCompositeOperation = 'lighter'; for (const [x, y, z, n] of LAMP[f][e.k] || []) { const v = f ? .45 + .3 * Math.sin(clock * 2.2 + e.id + n * 2) : (clock * .9 + n * .5 + e.id * .37) % 1 < .3 ? .95 : 0; if (v) glow(sx(e.tx + x, e.ty + y), sy(e.tx + x, e.ty + y) - z, f ? 17 : 10, f ? ['255,80,100', '90,240,150', '90,160,255', '255,160,70', '200,120,255', '225,232,250', '70,235,230', '255,130,195'][G.p[e.o].sk >> 1] : n ? '255,220,130' : '255,90,70', v); } cx.globalCompositeOperation = 'source-over'; }
     if (!f && (e.k === 'hq' || e.k === 'tech')) { const [lx, ly, lz] = LAMP[0][e.k][0], X2 = sx(e.tx + lx, e.ty + ly), Y2 = sy(e.tx + lx, e.ty + ly) - lz + 7, a = clock * 1.4 + e.id, w2 = Math.cos(a) * 13; cx.fillStyle = Math.sin(a) > 0 ? '#e9e3d4' : '#9ca3ab'; cx.strokeStyle = '#3a3240'; cx.lineWidth = .9; cx.beginPath(); cx.ellipse(X2, Y2, Math.max(1.4, Math.abs(w2)), 6.5, 0, 0, TAU); cx.fill(); cx.stroke(); }
     if (e.k === 'sup' && G.p[e.o].sup >= SUPCD) { cx.globalCompositeOperation = 'lighter'; glow(mxx, my - 58, 26 + Math.sin(clock * 5) * 5, f ? '255,90,110' : '255,220,120', .8); cx.globalCompositeOperation = 'source-over'; }
     const h = e.hp / e.mhp; if (h < .5 && Math.random() < dt * (h < .25 ? 14 : 6)) { const a = ((e.id * 7) % 5) / 5, x = e.tx + d.w * (.3 + a * .4), y = e.ty + d.h * .6; puff(x, y, 22, { vz: 26, r: 6, r2: 18, life: 1.3, c: '45,32,40', a: .5 }); puff(x, y, 18, { vz: 20, r: 6, r2: 1, life: .5, c: '255,150,70', add: 1 }); }
@@ -1886,7 +1886,7 @@ function frame(now) {
 }
 // ---------- After-battle report ----------
 // series colours checked for contrast and colour blindness on the panel colour
-const REP = ['#4f8ff7', '#e8506a', '#b59400', '#16a085', '#e8506a', '#4f8ff7', '#16a085', '#b59400', '#a66bf0', '#a66bf0', '#c9ccd6', '#c9ccd6'], REPT = [['a', 'Army size', 'Credits of fighting units on the field'], ['m', 'Income', 'Credits earned so far'], ['k', 'Losses', 'Credits of units and buildings lost so far']];
+const REP = ['#4f8ff7', '#e8506a', '#b59400', '#16a085', '#e8506a', '#4f8ff7', '#16a085', '#b59400', '#a66bf0', '#a66bf0', '#c9ccd6', '#c9ccd6', '#12a5a8', '#12a5a8', '#e0609f', '#e0609f'], REPT = [['a', 'Army size', 'Credits of fighting units on the field'], ['m', 'Income', 'Credits earned so far'], ['k', 'Losses', 'Credits of units and buildings lost so far']];
 let repK = 'a', repH = [];
 const whoIs = i => i === G.me ? 'You' : G.names ? G.names[i] : ally(i) ? 'Ally' : G.p.slice(0, G.np).filter((p, j) => j !== G.me && !ally(j)).length > 1 ? 'Enemy ' + (G.p.slice(0, i).filter((p, j) => j !== G.me && !ally(j)).length + 1) : 'Enemy';
 const short = v => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace('.0', '') + 'k' : String(Math.round(v));
@@ -2049,7 +2049,7 @@ class Kit4 {
 }
 const smooth4 = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 const W4 = '#bdb6b0', W5 = '#a39d98', D4 = '#4a464e', K4 = '#2b282e', Y4 = '#e0a32a', CO4 = '#9c938e', GW4 = '#ffd79a', CY4 = '#8ff3ff', TAN = '#8d7a5c', BONE = '#c9ad94';
-const SKIN = [{ B: '#1f56c4', B2: '#2f74ee' }, { S: '#4e1420', S2: '#7a2230', S3: '#1f1216', G: '#ff3d38', G2: '#ff8a4a' }, { B: '#b65f10', B2: '#ef8a24' }, { S: '#123c25', S2: '#1f6a40', S3: '#101f18', G: '#6dff93', G2: '#d6ff9a' }, { B: '#a81a2e', B2: '#e03a4c' }, { S: '#16284e', S2: '#27457a', S3: '#121826', G: '#4aa2ff', G2: '#9ad0ff' }, { B: '#1c7a3c', B2: '#34ad5c' }, { S: '#5a2f0c', S2: '#8a4c16', S3: '#241710', G: '#ff9a2e', G2: '#ffd06a' }, { B: '#6424a0', B2: '#9650e0' }, { S: '#361650', S2: '#57267c', S3: '#1a1124', G: '#c46bff', G2: '#ff9af0' }, { B: '#b9bfce', B2: '#f2f4fa' }, { S: '#595c6a', S2: '#8b90a0', S3: '#26262e', G: '#e4ecff', G2: '#ffffff' }];
+const SKIN = [{ B: '#1f56c4', B2: '#2f74ee' }, { S: '#4e1420', S2: '#7a2230', S3: '#1f1216', G: '#ff3d38', G2: '#ff8a4a' }, { B: '#b65f10', B2: '#ef8a24' }, { S: '#123c25', S2: '#1f6a40', S3: '#101f18', G: '#6dff93', G2: '#d6ff9a' }, { B: '#a81a2e', B2: '#e03a4c' }, { S: '#16284e', S2: '#27457a', S3: '#121826', G: '#4aa2ff', G2: '#9ad0ff' }, { B: '#1c7a3c', B2: '#34ad5c' }, { S: '#5a2f0c', S2: '#8a4c16', S3: '#241710', G: '#ff9a2e', G2: '#ffd06a' }, { B: '#6424a0', B2: '#9650e0' }, { S: '#361650', S2: '#57267c', S3: '#1a1124', G: '#c46bff', G2: '#ff9af0' }, { B: '#b9bfce', B2: '#f2f4fa' }, { S: '#595c6a', S2: '#8b90a0', S3: '#26262e', G: '#e4ecff', G2: '#ffffff' }, { B: '#0e7f86', B2: '#1fb9bd' }, { S: '#0f4044', S2: '#1c6a6e', S3: '#0c1f22', G: '#3df0e6', G2: '#b4fff6' }, { B: '#b8357a', B2: '#ee6aac' }, { S: '#561a3c', S2: '#86305f', S3: '#25101c', G: '#ff72b8', G2: '#ffc2e0' }];
 const lamp4 = (k, x, y, z, c = GW4, s = .3) => k.add('glow', plain4(s, s, s), c, x, y, z), win4 = (k, x, y, z, w, h, side, c = GW4) => k.add('glow', side ? plain4(.1, h, w) : plain4(w, h, .1), c, x, y, z);
 const pad4 = (k, w, d) => { k.add('conc', cbox4(w, .5, d, .15), CO4, 0, .1, 0); for (const s of [-1, 1]) { k.add('paint', plain4(w - 1, .06, .3), Y4, 0, .37, s * (d / 2 - .5)); k.add('paint', plain4(.3, .06, d - 1), Y4, s * (w / 2 - .5), .37, 0); } };
 const vent4 = (k, x, y, z, s = 1) => { k.add('steel', cbox4(1.5 * s, .7 * s, 1.5 * s, .1), D4, x, y + .35 * s, z); k.add('steel', cyl4(.55 * s, .55 * s, .2 * s, 10), K4, x, y + .78 * s, z); };
@@ -2403,7 +2403,7 @@ function weather4() { sky4 = { tod: 0, wx: 0, ph: 0 }; if (G && G.sky) { sky4 = 
 // storms come and go: 0 calm, 1 full strength
 const storm4 = () => sky4.wx ? smooth4(-.2, .85, Math.sin(clock * .045 + sky4.ph)) * (sky4.wx === 1 ? 1 : .7) : 0;
 const DAY4 = [{ sun: null, i: 1, hemi: 1, env: 1, e: .8, dir: [-.42, .78, .47] }, { sun: '#ff9c62', i: .92, hemi: .8, env: .72, e: .82, dir: [-.72, .46, .36] }, { sun: '#8ea6f2', i: .62, hemi: .75, env: .34, e: .98, dir: [-.36, .74, .52] }];
-const SKGL = [[.35, .6, 1.5], [1.5, .3, .34], [1.4, .7, .25], [.35, 1.5, .6], [1.5, .3, .34], [.35, .6, 1.5], [.35, 1.5, .6], [1.4, .7, .25], [.9, .45, 1.5], [.9, .45, 1.5], [1.1, 1.15, 1.3], [1.1, 1.15, 1.3]];
+const SKGL = [[.35, .6, 1.5], [1.5, .3, .34], [1.4, .7, .25], [.35, 1.5, .6], [1.5, .3, .34], [.35, .6, 1.5], [.35, 1.5, .6], [1.4, .7, .25], [.9, .45, 1.5], [.9, .45, 1.5], [1.1, 1.15, 1.3], [1.1, 1.15, 1.3], [.3, 1.35, 1.35], [.3, 1.35, 1.35], [1.5, .5, 1], [1.5, .5, 1]];
 function lampU4(e, x, y) { const k = sky4.tod === 2 ? .85 : .4, f = G.p[e.o].f; if (isInf(e.k)) return; if (f || flies(e)) { glow4(x, y, 0, 1.7, 1.7, SKGL[G.p[e.o].sk], k * .5); return; } const r = 1.5 + UNITS[e.k].r; glow4(x + Math.cos(e.a) * r, y + Math.sin(e.a) * r, e.a, 2.9, 1.5, [1.5, 1.15, .7], k); }
 function lampB4(e) { const d = BLD[e.k], k = (sky4.tod === 2 ? .7 : .32) * (G.p[e.o] && lowPow(G.p[e.o]) ? .3 : 1); glow4(e.x, e.y, 0, d.w * 1.9, d.h * 1.9, e.k === 'well' ? [.4, 1.2, 1.4] : G.p[e.o].f ? SKGL[G.p[e.o].sk] : [1.3, .95, .55], k); }
 // ----- parts that turn
@@ -3124,7 +3124,7 @@ function colEnd(S, C) {
   for (const u of C.us.filter(u => !u.e)) if (u.go) walkOn(S, C, u); else if (u.au) auto5(S, C, u); csee(C); if (C.turn % 7 === 6 && C.evo.length && C.ci.some(c => !c.e)) C.evt = C.evo.pop();
 }
 // ---------- Online rooms (web version): a small server numbers the turns, every page runs the same battle ----------
-const TURN = 6, ARMYSK = [[0, 5], [4, 1], [2, 7], [6, 3], [8, 9], [10, 11]], TYPES = [['Everyone for themselves', 'Last army standing'], ['Teams', 'Pick a side each'], ['Together', 'All of you against computers'], ['One shared army', 'Everyone runs the same base']];
+const TURN = 6, ARMYSK = [[0, 5], [4, 1], [2, 7], [6, 3], [8, 9], [10, 11], [12, 13], [14, 15]], TYPES = [['Everyone for themselves', 'Last army standing'], ['Teams', 'Pick a side each'], ['Together', 'All of you against computers'], ['One shared army', 'Everyone runs the same base']];
 let net = null, lobbyOpen = false, link = null, spot = null, rview = null, linkErr = '', slowNet = false, wantCode = '';
 // ----- the connection: live if the network allows it, otherwise a stream down and posts up
 function dial(first) {
@@ -3247,15 +3247,15 @@ function openLobby() { audio(); if (GAL && gmeta && spot && rview && rview.gal) 
 function closeLobby() { lobbyOpen = false; $('lobby').hidden = true; }
 const setR = (k, v) => tellS({ t: 'cfg', [k]: v });
 function lobby() {
-  if (galOn) { gdirty(); return; } if (!lobbyOpen) return; const r = rview, v = !!r; $('lobH').textContent = (r ? r.gal : wantGal) ? 'Galaxy Conquest' : 'Play online'; $('lobP').textContent = wantGal ? 'Up to eight of you against the computer. Fight for a galaxy, planet by planet, and choose how each battle is played. Works solo too.' : 'Up to six players. One person makes a room, everyone else types its code. No accounts needed.' ; if (p2pOn()) $('lobP').textContent += v ? (myHub(r.c) ? ' This browser is running the room, so keep this page open.' : '') : ' The room runs in the browser of whoever makes it, so that person should be on a computer and keep the page open.'; $('lobIn').hidden = v; $('lobRoom').hidden = !v; const off = v && !(link && link.open); $('nstat').textContent = linkErr || (off ? 'Reconnecting' : link && !link.open ? 'Connecting' : v && myHub(r.c) && hubNote ? hubNote : ''); $('nstat').hidden = !$('nstat').textContent; $('newR').disabled = $('joinR').disabled = !!link && !spot;
+  if (galOn) { gdirty(); return; } if (!lobbyOpen) return; const r = spot && rview, v = !!r; $('lobH').textContent = (r ? r.gal : wantGal) ? 'Galaxy Conquest' : 'Play online'; $('lobP').textContent = wantGal ? 'Up to eight of you against the computer. Fight for a galaxy, planet by planet, and choose how each battle is played. Works solo too.' : 'Up to eight players. One person makes a room, everyone else types its code. No accounts needed.' ; if (p2pOn()) $('lobP').textContent += v ? (myHub(r.c) ? ' This browser is running the room, so keep this page open.' : '') : ' The room runs in the browser of whoever makes it, so that person should be on a computer and keep the page open.'; $('lobIn').hidden = v; $('lobRoom').hidden = !v; const off = v && !(link && link.open); $('nstat').textContent = linkErr || (off ? 'Reconnecting' : link && !link.open ? 'Connecting' : v && myHub(r.c) && hubNote ? hubNote : ''); $('nstat').hidden = !$('nstat').textContent; $('newR').disabled = $('joinR').disabled = !!link && !spot;
   if (!v) return; const boss = r.host === spot.s, c = r.cfg, busy = r.st === 'play', my = r.ps.find(p => p.s === spot.s); if (!my) return; $('codeB').textContent = r.c;
   const ul = $('seats'); ul.textContent = ''; if (r.gal) { for (const p of r.ps) { const l = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = p.n + (p.s === spot.s ? ' (you)' : ''); b.style.color = SEATC[p.s % 8]; s.textContent = [FX[p.f].name, p.s === r.host ? 'room leader' : '', p.on ? '' : 'reconnecting'].filter(Boolean).join(', '); l.append(b, s); ul.append(l); } $('busyR').hidden = true; $('mySet').hidden = false; $('hostSet').hidden = true; $('hostSum').hidden = boss; $('hostSum').textContent = 'Waiting for ' + (r.ps.find(p => p.s === r.host) || my).n + ' to start.'; $('teamH').hidden = $('teamR').hidden = $('specH').hidden = $('specR').hidden = true; $('armyH').hidden = $('armyR').hidden = false; $('armyH').textContent = 'Your army in full assaults'; choose4('armyR', FX.map(f => [f.name]), my.f, i => tellS({ t: 'me', f: i }), Object.assign(i => pic(i, 'heavy', 108, 74), { k: top3 ? 1 : 0 })); $('gLvW').hidden = !boss; choose4('gLv', [['Calm', 'For a first go'], ['Normal'], ['Fierce']], glv, i => { glv = i; lobby(); }); choose4('gLen', [['Short', '13 worlds, an evening or two'], ['Long', '24 worlds, a real campaign']], glong, i => { glong = i; lobby(); }); $('goR').hidden = !boss; $('goR').disabled = off; $('goR').textContent = r.ps.length > 1 ? 'Start with ' + r.ps.length + ' players' : 'Start solo'; const share = $('shareR'); share.textContent = share.t && Date.now() - share.t < 2500 ? 'Invite copied' : 'Send invite link'; return; } $('gLvW').hidden = true; $('armyH').textContent = 'Your army'; const row = (n, sub, act) => { const l = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = n; s.textContent = sub; l.append(b, s); if (act) l.append(act); ul.append(l); };
   for (const p of r.ps) { let x = null; if (boss && p.s !== spot.s && !busy) { x = document.createElement('button'); x.textContent = 'Remove'; x.setAttribute('aria-label', 'Remove ' + p.n); x.onclick = () => tellS({ t: 'kick', s: p.s }); } row(p.n + (p.s === spot.s ? ' (you)' : ''), [c.ty === 3 ? '' : FX[p.f].name, c.ty === 1 ? 'Team ' + 'AB'[p.tm] : '', p.s === r.host ? 'room leader' : '', !p.on ? 'reconnecting' : p.busy ? 'still in battle' : ''].filter(Boolean).join(', '), x); }
-  if (c.bots) row(c.bots + (c.bots > 1 ? ' computer armies' : ' computer army'), LEVELS[c.lv].n + (c.ty === 1 ? ', they even up the teams' : ''));
+  if (c.ty === 2 && r.ps.length > 7) row('Two of you share an army', 'to leave room for the computer'); if (c.bots) row(c.bots + (c.bots > 1 ? ' computer armies' : ' computer army'), LEVELS[c.lv].n + (c.ty === 1 ? ', they even up the teams' : ''));
   $('mySet').hidden = busy; $('hostSet').hidden = busy || !boss; $('hostSum').hidden = busy || boss; $('armyH').hidden = $('armyR').hidden = c.ty === 3 && !boss; choose4('armyR', FX.map(f => [f.name]), my.f, i => tellS({ t: 'me', f: i }), Object.assign(i => pic(i, 'heavy', 108, 74), { k: top3 ? 1 : 0 })); choose4('specR', SPECS.map(s => [s.n, s.about]), my.sp, i => tellS({ t: 'me', sp: i })); $('specH').hidden = $('specR').hidden = c.ty === 3 && !boss; $('teamH').hidden = $('teamR').hidden = c.ty !== 1; choose4('teamR', [['Team A'], ['Team B']], my.tm, i => tellS({ t: 'me', tm: i }));
-  const big = r.total > 2, mapN = big ? BIGMAPS[c.big].n : MAPS[c.map].n, size = r.total + ' armies, ' + (r.total < 3 ? 'standard' : r.total < 5 ? 'large' : 'huge') + ' map';
+  const big = r.total > 2, mapN = big ? BIGMAPS[c.big].n : MAPS[c.map].n, size = r.total + ' armies, ' + (r.total < 3 ? 'standard' : r.total < 5 ? 'large' : r.total < 7 ? 'huge' : 'giant') + ' map';
   $('hostSum').textContent = `${TYPES[c.ty][0]}, ${MODES[c.md].n} on ${mapN}. ${size}. Waiting for ${(r.ps.find(p => p.s === r.host) || my).n} to start.`;
-  if (boss && !busy) { const own = c.ty === 3 ? 1 : r.ps.length, lo = c.ty > 1 || r.ps.length < 2 ? 1 : 0, hi = 6 - own, L = []; for (let i = lo; i <= hi; i++) L.push([String(i)]); choose4('typeR', TYPES, c.ty, i => setR('ty', i)); $('botR').hidden = $('botH').hidden = !L.length; choose4('botR', L, c.bots - lo, i => setR('bots', i + lo)); $('lvH').hidden = $('lvR').hidden = !c.bots; choose4('lvR', LEVELS.map(l => [l.n]), c.lv, i => setR('lv', i)); $('mapH').textContent = 'Map: ' + size;
+  if (boss && !busy) { const own = c.ty === 3 ? 1 : c.ty === 2 ? Math.min(7, r.ps.length) : r.ps.length, lo = c.ty > 1 || r.ps.length < 2 ? 1 : 0, hi = 8 - own, L = []; for (let i = lo; i <= hi; i++) L.push([String(i)]); choose4('typeR', TYPES, c.ty, i => setR('ty', i)); $('botR').hidden = $('botH').hidden = !L.length; choose4('botR', L, c.bots - lo, i => setR('bots', i + lo)); $('lvH').hidden = $('lvR').hidden = !c.bots; choose4('lvR', LEVELS.map(l => [l.n]), c.lv, i => setR('lv', i)); $('mapH').textContent = 'Map: ' + size;
     choose4('mapR', (big ? BIGMAPS : MAPS).map(m => [m.n, m.about]), big ? c.big : c.map, i => setR(big ? 'big' : 'map', i), Object.assign(i => big ? thumbB(i, r.total) : thumb(i), { k: big ? r.total : 2 })); choose4('modeR', MODES.filter((m, i) => i !== 4 || c.ty > 1).map(m => [m.n, m.k === 'hunt' ? 'Lose your command vehicle and your army goes with it' : m.about]), c.ty > 1 ? c.md : c.md > 4 ? c.md - 1 : c.md, i => setR('md', c.ty > 1 ? i : i > 3 ? i + 1 : i)); choose4('crR', [['Crates off'], ['Crates on']], c.cr, i => setR('cr', i)); choose4('supR', [['No superweapons'], ['Superweapons on']], c.sp, i => setR('sp', i)); choose4('ghR', [['Ghosts off', 'Knocked out means out'], ['Ghosts on', 'The knocked out haunt the battle with meteors, walls and gifts']], c.gh, i => setR('gh', i)); }
   $('goR').hidden = !boss || busy; $('goR').disabled = off; $('goR').textContent = r.ps.length > 1 ? 'Start with ' + r.ps.length + ' players' : 'Start battle'; $('busyR').hidden = !busy; const share = $('shareR'); share.textContent = share.t && Date.now() - share.t < 2500 ? 'Invite copied' : 'Send invite link';
 }

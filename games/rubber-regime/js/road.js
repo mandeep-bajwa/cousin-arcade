@@ -9,7 +9,7 @@ const RW = 7.5;
 class Road {
   constructor(o) {
     Object.assign(this, { route: 0, len: 5200, raid: false, client: false, slot: 0, crew: null, seed: Math.random() * 1e9 | 0 }, o); this.net = !!this.crew; const real = Math.random; let sd = (this.seed % 2147483646) + 1; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; try { this.setup(); } finally { Math.random = real; }
-    if (!this.client) Net.banner(this.raid ? 'Highway raid' : this.R.n, this.raid ? 'Finish high. Bring home the scrap.' : 'Seven riders, no rules', 2.6);
+    if (!this.client) Net.banner(this.raid ? 'Highway raid' : this.R.n, this.raid ? 'Finish high. Bring home the scrap.' : `${this.net ? this.crew.length > 7 ? 'Eight' : 'Seven' : 'Seven'} riders, no rules`, 2.6);
   }
   hears() { return true; }
   setup() {

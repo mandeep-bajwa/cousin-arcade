@@ -1,6 +1,6 @@
 # Thawbreakers
 
-An original dig-and-dash platform game for one to six players, in the browser.
+An original dig-and-dash platform game for one to eight players, in the browser.
 
 Melt holes in ice floors, grab every ember, trap the frost creatures before the ice refreezes, and climb out.
 

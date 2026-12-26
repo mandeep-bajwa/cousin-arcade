@@ -2,7 +2,7 @@
 const SITE = 'https://mandeep-bajwa.github.io/rubber-regime/';
 const KINDS = ['war', 'rumble', 'road'];
 const Net = {
-  MAX: 7, on: false, host: false, slot: 0, tm: 0, players: [], code: '', live: null, kind: 0, acc: 0, uiA: 0, pend: null, rtt: .1,
+  MAX: 8, on: false, host: false, slot: 0, tm: 0, players: [], code: '', live: null, kind: 0, acc: 0, uiA: 0, pend: null, rtt: .1,
   can: () => /(^|\.)github\.io$|^127\.|^localhost$/.test(location.hostname),
   cid() { try { let c = sessionStorage.getItem('rr-id'); if (!c) sessionStorage.setItem('rr-id', c = Math.random().toString(36).slice(2)); return c; } catch (e) { return this._c ||= Math.random().toString(36).slice(2); } },
   clean: n => String(n || '').replace(/[^\p{L}\p{N} _.'-]/gu, '').trim().slice(0, 12) || 'Cousin',
@@ -77,7 +77,7 @@ const Net = {
   begin(p, k, o) { p.in = true; this.raw(p, JSON.stringify({ m: 'start', k, o: { ...o, tm: p.tm } })); },
   start(k, extra) {
     if (!this.host) return; let o; const crew = n => { const L = this.players.map(p => ({ n: p.name, slot: p.slot })); const B = k === 'road' ? FOES.map(f => f[0]) : CREW.map(c => c.n); for (let i = 0; L.length < n; i++) if (!L.some(c => c.n === B[i % B.length])) L.push({ n: B[i % B.length], slot: null }); return L; };
-    if (k === 'war') { if (!this.players.some(p => p.tm === 0)) this.players.forEach(p => p.tm = 0); this.tm = this.players[0].tm; o = { diff: opt.diff, vs: this.players.some(p => p.tm === 1) }; } if (k === 'rumble') o = { arena: opt.arena, crew: crew(Math.max(4, this.players.length)) }; if (k === 'road') o = { route: opt.route, crew: crew(7), seed: Math.random() * 2e9 | 0, ...extra };
+    if (k === 'war') { if (!this.players.some(p => p.tm === 0)) this.players.forEach(p => p.tm = 0); this.tm = this.players[0].tm; o = { diff: opt.diff, vs: this.players.some(p => p.tm === 1), most: Math.max(...[0, 1].map(t => this.players.filter(p => p.tm === t).length)) }; } if (k === 'rumble') o = { arena: opt.arena, crew: crew(Math.max(4, this.players.length)) }; if (k === 'road') o = { route: opt.route, crew: crew(Math.max(7, this.players.length)), seed: Math.random() * 2e9 | 0, ...extra };
     this.live = k; this.push(); for (const p of this.players) if (p.conn) this.begin(p, k, o); REC.list.length = 0; Menu.play(k, { ...o, slot: 0, tm: this.tm });
   },
   resume(w) { this.live = 'war'; this.push(); for (const p of this.players) if (p.conn) this.begin(p, 'war', w.joined(p)); REC.list.length = 0; },

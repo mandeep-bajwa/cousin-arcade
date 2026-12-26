@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rubber Regime</title>
-<meta name="claude:search" content="A 3D browser game mixing base building real time strategy with floppy ragdoll brawling. Build a base, haul scrap, train troops, take direct control of any soldier or tank and throw enemies off a floating island. Also has a platform brawl for one or two players and a motorcycle combat race. Online rooms for up to seven players on its website. Bright red and violet cartoon look. RTS, party brawler, bike racer.">
+<meta name="claude:search" content="A 3D browser game mixing base building real time strategy with floppy ragdoll brawling. Build a base, haul scrap, train troops, take direct control of any soldier or tank and throw enemies off a floating island. Also has a platform brawl for one or two players and a motorcycle combat race. Online rooms for up to eight players on its website. Bright red and violet cartoon look. RTS, party brawler, bike racer.">
 <style>
 @font-face{font-family:"Dela Gothic One";src:url(fonts/dela.woff2)}@font-face{font-family:Rubik;src:url(fonts/rubik.woff2);font-weight:300 900}
 :root{--ink:#2a1836;--ink2:#3d2750;--line:#59456a;--cream:#fff1d6;--tom:#f0432c;--yel:#ffc52e;--dim:#cbb8d6;color-scheme:dark}
@@ -40,7 +40,7 @@ canvas{display:block}#gl,#over{position:fixed;inset:0;width:100%;height:100%;tou
   <h1>Rubber Regime</h1>
   <p class="lead">Build a base, then climb into any soldier and throw the enemy off the island.</p>
   <p id="touchnote">Best with a keyboard and mouse. On a touch screen only the war is playable.</p>
-  <section class="mode"><h2>Online with cousins</h2><p>Up to seven players. One hosts, the rest join with a code.</p>
+  <section class="mode"><h2>Online with cousins</h2><p>Up to eight players. One hosts, the rest join with a code.</p>
     <div id="onF" class="seg"><input id="onN" maxlength="12" placeholder="Your name" aria-label="Your name" autocomplete="nickname"><button class="go" id="onH">Host a room</button><input id="onC" placeholder="Code" aria-label="Room code or invite link" autocomplete="off" autocapitalize="characters"><button class="go" id="onJ">Join</button></div>
     <p id="onL" hidden>Online rooms work on the website: <a href="https://mandeep-bajwa.github.io/rubber-regime/">mandeep-bajwa.github.io/rubber-regime</a></p><p id="onE" role="status"></p></section>
   <section class="mode"><h2>War</h2><p id="wrT"></p><button class="go" id="goWar">Play</button><div class="seg" id="sDiff" role="group" aria-label="Difficulty"></div></section>
