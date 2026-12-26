@@ -93,6 +93,10 @@
   ],
   "rubber": [
    "snd-rubber/*"
+  ],
+  "cinder": [
+   "snd-cinder/*",
+   "mesh/*"
   ]
  },
  "games": {
@@ -109,6 +113,11 @@
    "nature",
    "skies",
    "rubber"
+  ],
+  "cinderwake": [
+   "surfaces-one",
+   "surfaces-two",
+   "cinder"
   ]
  }
 }

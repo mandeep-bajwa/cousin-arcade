@@ -1,0 +1,10 @@
+/* Plays recorded sound from the art download. Every game carries a copy of this file. Without the download nothing here does anything and the game makes its own sound. */
+const Rec = dir => ({
+  on: false, B: {}, V: {}, cur: {}, 
+  async load(a) { if (this.a) return; this.a = a; try { const L = await (await fetch('art/' + dir + '/list.json')).json(); this.L = L; await Promise.all(Object.keys(L).filter(k => !k.startsWith('l_')).map(async k => { this.V[k] = L[k][1]; this.B[k] = (await Promise.all([...Array(L[k][0]).keys()].map(i => this.buf(k + i)))).filter(Boolean); })); this.on = true; } catch (e) { } },
+  async buf(n) { try { return await this.a.decodeAudioData(await (await fetch('art/' + dir + '/' + n + '.ogg')).arrayBuffer()); } catch (e) { return null; } },
+  /* false when there is no recording, so that the caller can make the sound itself */
+  hit(k, to, v = 1, rate = 1) { const L = this.on && this.B[k]; if (!L || !L.length) return false; const s = this.a.createBufferSource(), g = this.a.createGain(); s.buffer = L[Math.random() * L.length | 0]; s.playbackRate.value = rate * (.94 + Math.random() * .12); g.gain.value = v * this.V[k]; s.connect(g); g.connect(to); s.start(); return true; },
+  /* one endless recording of each sort (a song, a place) at a time; id null fades it out */
+  async loop(sort, id, to, v = 1) { if (!this.on || this.cur[sort] === id) return; this.cur[sort] = id; const o = this['_' + sort], t = this.a.currentTime; if (o) { o.g.gain.setTargetAtTime(0, t, .5); setTimeout(() => { o.e.pause(); URL.revokeObjectURL(o.e.src); }, 2500); this['_' + sort] = null; } if (!id) return; try { const b = await (await fetch('art/' + dir + '/' + id + '.ogg')).blob(); if (this.cur[sort] !== id) return; const e = new Audio(URL.createObjectURL(b)), g = this.a.createGain(); e.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(v, this.a.currentTime, .8); this.a.createMediaElementSource(e).connect(g); g.connect(to); this['_' + sort] = { e, g }; await e.play(); } catch (e) { } }
+});

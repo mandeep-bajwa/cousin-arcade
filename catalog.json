@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 61,
+  "rev": 63,
   "launcher": {
     "version": "1.7.0",
     "shell": 1,
@@ -108,15 +108,22 @@
         "path": "art/cinderwake.jpg",
         "sha256": "5432b16f198b41e5e6411049cbdedd91961f5108bca8301ede6a21b53b4c0d9a"
       },
-      "version": "1.6",
+      "version": "1.7",
       "package": {
-        "path": "packages/cinderwake-1.6.zip",
-        "sha256": "b33c73ef2a4ebbdc58d693a534a72cc059f742b9bc105ff360f19caa074b0e95",
-        "size": 948765
+        "path": "packages/cinderwake-1.7.zip",
+        "sha256": "788eb423800e75ac23a328a27c3643d3d6bded85983afe8addaacc440ba7419a",
+        "size": 951841
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.7",
+          "date": "2026-12-26",
+          "items": [
+            "Real scanned ground and rock on every world, real boulders, recorded weapons, explosions and music"
+          ]
+        },
         {
           "version": "1.6",
           "date": "2026-12-26",
@@ -185,16 +192,13 @@
           "items": [
             "A slow connection is no longer dropped the moment it finally gets through"
           ]
-        },
-        {
-          "version": "1.1",
-          "date": "2026-12-25",
-          "items": [
-            "Joining a room is more patient on slow connections, and tries again by itself before giving up"
-          ]
         }
       ],
-      "packs": []
+      "packs": [
+        "surfaces-one",
+        "surfaces-two",
+        "cinder"
+      ]
     },
     {
       "id": "rubber-regime",
@@ -523,6 +527,11 @@
       "path": "packages/art-rubber-55438295.zip",
       "sha256": "5543829573a6bf043863d31641cfa4a4b3dfe44949e1bdb08593e5fd29ddefb4",
       "size": 4087256
+    },
+    "cinder": {
+      "path": "packages/art-cinder-ce31b2d0.zip",
+      "sha256": "ce31b2d027f03a2697fbdde5ce4837479b3be533984e870b747d207bf2573e5f",
+      "size": 9896093
     }
   }
 }
