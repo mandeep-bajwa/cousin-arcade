@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 44,
+  "rev": 45,
   "launcher": {
     "version": "1.6.0",
     "shell": 1,
@@ -333,15 +333,22 @@
         "path": "art/sukhu-speedway.jpg",
         "sha256": "5cf03c85003ee7f29bca75d07e5b1685ba9a6d48c86f7f0dfeda4cda81b841e3"
       },
-      "version": "1.2.2",
+      "version": "1.2.3",
       "package": {
-        "path": "packages/sukhu-speedway-1.2.2.zip",
-        "sha256": "8e8679186c17afc3ae0891b69fc77b6f1330c241ddb476c32916b9ec6b62c5fe",
-        "size": 1016146
+        "path": "packages/sukhu-speedway-1.2.3.zip",
+        "sha256": "9e049b5712859a68bd9f31d1dd9cc6deeb0bc538a5a2de63a6a04832a9887f70",
+        "size": 1016222
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.2.3",
+          "date": "2026-12-26",
+          "items": [
+            "Nobody can start a race before the host does"
+          ]
+        },
         {
           "version": "1.2.2",
           "date": "2026-12-26",
