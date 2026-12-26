@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 41,
+  "rev": 42,
   "launcher": {
     "version": "1.6.0",
     "shell": 1,
@@ -326,15 +326,22 @@
         "path": "art/sukhu-speedway.jpg",
         "sha256": "5cf03c85003ee7f29bca75d07e5b1685ba9a6d48c86f7f0dfeda4cda81b841e3"
       },
-      "version": "1.2",
+      "version": "1.2.1",
       "package": {
-        "path": "packages/sukhu-speedway-1.2.zip",
-        "sha256": "26c555c6f8a38177a67a9e763074793725c34a11301a8b6d8bb747d7092cdf30",
-        "size": 1015948
+        "path": "packages/sukhu-speedway-1.2.1.zip",
+        "sha256": "7de2509d9da7fb3e60691bbcca81553e0f1c5a2c9f59d290b6f9c4c70a255c69",
+        "size": 1016057
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.2.1",
+          "date": "2026-12-26",
+          "items": [
+            "The room keeps up on slower computers"
+          ]
+        },
         {
           "version": "1.2",
           "date": "2026-12-26",
