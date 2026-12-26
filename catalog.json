@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 63,
+  "rev": 65,
   "launcher": {
     "version": "1.7.0",
     "shell": 1,
@@ -33,15 +33,22 @@
         "path": "art/cousin-crossfire.jpg",
         "sha256": "74b8a6dc86270d0d7572fadaf814cb349ea890fcb87e61e5145ca74e309ee2e8"
       },
-      "version": "1.5",
+      "version": "1.6",
       "package": {
-        "path": "packages/cousin-crossfire-1.5.zip",
-        "sha256": "e5d0c3591e415299d20c57ab7c5563a6f96c3a1efca98e9eac9e336863a419d5",
-        "size": 90956
+        "path": "packages/cousin-crossfire-1.6.zip",
+        "sha256": "4d5b8fa982adafac2dcee81c26c806694435e3ddc013e2c842dc93f8a0aa1743",
+        "size": 95735
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.6",
+          "date": "2026-12-26",
+          "items": [
+            "Photographed skies, real rock and brick, smoke and fire, recorded sounds and music"
+          ]
+        },
         {
           "version": "1.5",
           "date": "2026-12-26",
@@ -88,7 +95,10 @@
           ]
         }
       ],
-      "packs": []
+      "packs": [
+        "flat",
+        "crossfire"
+      ]
     },
     {
       "id": "cinderwake",
@@ -532,6 +542,16 @@
       "path": "packages/art-cinder-ce31b2d0.zip",
       "sha256": "ce31b2d027f03a2697fbdde5ce4837479b3be533984e870b747d207bf2573e5f",
       "size": 9896093
+    },
+    "flat": {
+      "path": "packages/art-flat-567721b9.zip",
+      "sha256": "567721b96134a19c4426364ffe85eb078a2ab9a35d5fdff0943281fd8d9432fe",
+      "size": 15857750
+    },
+    "crossfire": {
+      "path": "packages/art-crossfire-3663f866.zip",
+      "sha256": "3663f866c07bd5c3d3076203656fd1db7a7ea8961dc338c225833b5c69c03e44",
+      "size": 5645116
     }
   }
 }

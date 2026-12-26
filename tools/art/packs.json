@@ -97,6 +97,12 @@
   "cinder": [
    "snd-cinder/*",
    "mesh/*"
+  ],
+  "flat": [
+   "flat/*"
+  ],
+  "crossfire": [
+   "snd-crossfire/*"
   ]
  },
  "games": {
@@ -118,6 +124,10 @@
    "surfaces-one",
    "surfaces-two",
    "cinder"
+  ],
+  "cousin-crossfire": [
+   "flat",
+   "crossfire"
   ]
  }
 }
