@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 59,
+  "rev": 61,
   "launcher": {
     "version": "1.7.0",
     "shell": 1,
@@ -87,7 +87,8 @@
             "First version in the launcher"
           ]
         }
-      ]
+      ],
+      "packs": []
     },
     {
       "id": "cinderwake",
@@ -192,7 +193,8 @@
             "Joining a room is more patient on slow connections, and tries again by itself before giving up"
           ]
         }
-      ]
+      ],
+      "packs": []
     },
     {
       "id": "rubber-regime",
@@ -213,15 +215,24 @@
         "path": "art/rubber-regime.jpg",
         "sha256": "d21b2bf104371e96ab3a4d2819c2097ac225bcd8795bbc151e786ff12d566ddd"
       },
-      "version": "1.7",
+      "version": "1.8",
       "package": {
-        "path": "packages/rubber-regime-1.7.zip",
-        "sha256": "05b4d3e5e04ab7d0191a5a01f857c8b61ecf49b4a3241c96e90a5d5a485a2628",
-        "size": 322285
+        "path": "packages/rubber-regime-1.8.zip",
+        "sha256": "e5661a8604bac457c12146e67d67e3cc21bbf656d5f331745b4acc60588116ca",
+        "size": 361730
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.8",
+          "date": "2026-12-26",
+          "items": [
+            "New scenery: real scanned grass, rock, roads, trees and boulders, and photographed skies in every mode",
+            "Recorded punches, splashes, explosions and crowds, and new music for the war, the rumble and the highway",
+            "Highway races online now always have the same traffic and ramps for everyone"
+          ]
+        },
         {
           "version": "1.7",
           "date": "2026-12-26",
@@ -296,14 +307,14 @@
             "The war panel shows your army size, and fits shorter screens",
             "Works fully offline"
           ]
-        },
-        {
-          "version": "1.0",
-          "date": "2026-12-25",
-          "items": [
-            "First version in the launcher"
-          ]
         }
+      ],
+      "packs": [
+        "surfaces-one",
+        "surfaces-two",
+        "nature",
+        "skies",
+        "rubber"
       ]
     },
     {
@@ -371,7 +382,8 @@
             "First version in the launcher"
           ]
         }
-      ]
+      ],
+      "packs": []
     },
     {
       "id": "sukhu-speedway",
@@ -476,15 +488,16 @@
         "surfaces-one",
         "surfaces-two",
         "nature",
+        "skies",
         "speedway"
       ]
     }
   ],
   "packs": {
     "surfaces-one": {
-      "path": "packages/art-surfaces-one-d22128ec.zip",
-      "sha256": "d22128ec8a79e23a408f2d39d83bbcbe5be7986f3a57fced5d94fc72e19451eb",
-      "size": 46262435
+      "path": "packages/art-surfaces-one-5e29a328.zip",
+      "sha256": "5e29a328c43638bd4c5cd803f5d1e74a44dca40e3204b4a7ab44af658b36f8eb",
+      "size": 46262619
     },
     "surfaces-two": {
       "path": "packages/art-surfaces-two-daa3041f.zip",
@@ -492,14 +505,24 @@
       "size": 48208852
     },
     "nature": {
-      "path": "packages/art-nature-9880fa51.zip",
-      "sha256": "9880fa5124c846e9a86291e2953bad27559aef50c0299632f3bdbb0cdf863c80",
-      "size": 64948428
+      "path": "packages/art-nature-d0f17a78.zip",
+      "sha256": "d0f17a780c99680c8f714ca472282b2e1141a1d1a7b18cf1b8dbb2f69a49f5d1",
+      "size": 64499830
+    },
+    "skies": {
+      "path": "packages/art-skies-628fe42f.zip",
+      "sha256": "628fe42f8d59c1368fb69f0b2f6669a5bddff88b839bcb0bc297c4dbcba7dc01",
+      "size": 19314039
     },
     "speedway": {
-      "path": "packages/art-speedway-c1eef9ef.zip",
-      "sha256": "c1eef9ef248bcbd3c6775a9b410272b077c4881e7f42e2d67d2243edd430c903",
-      "size": 29144433
+      "path": "packages/art-speedway-0a2a1785.zip",
+      "sha256": "0a2a178562f5744fd61200c3a12dd4e5afb7a6817e31f6ebdc8b60b83b9beaca",
+      "size": 15981494
+    },
+    "rubber": {
+      "path": "packages/art-rubber-55438295.zip",
+      "sha256": "5543829573a6bf043863d31641cfa4a4b3dfe44949e1bdb08593e5fd29ddefb4",
+      "size": 4087256
     }
   }
 }

@@ -20,13 +20,14 @@ class Batch {
     m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.frustumCulled = false; m.castShadow = m.receiveShadow = shadow; m.count = 0;
-    this.cap = cap; this.n = this.on = 0; this.M = m.instanceMatrix.array; this.C = m.instanceColor.array; scene.add(m);
+    this.cap = cap; this.n = this.on = 0; this.M = m.instanceMatrix.array; this.C = m.instanceColor.array; scene.add(m); this.A = m.geometry.isBufferGeometry && shadow ? new THREE.InstancedBufferAttribute(new Float32Array(cap), 1) : null; if (this.A) { this.A.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('mt', this.A); }
     /* moving things keep this step and the one before, and what is drawn is a blend of the two */
     if (live) { this.M = new Float32Array(cap * 16); this.C = new Float32Array(cap * 3); this.oM = new Float32Array(cap * 16); this.oC = new Float32Array(cap * 3); }
   }
   swap() { if (this.oM) { [this.M, this.oM] = [this.oM, this.M]; [this.C, this.oC] = [this.oC, this.C]; this.on = this.n; } this.n = 0; }
+  mats() { if (this.A && this.n) { this.A.updateRange.count = this.n; this.A.needsUpdate = true; } }
   mix(k) {
-    const m = this.mesh, O = m.instanceMatrix.array, P = m.instanceColor.array, M = this.M, A = this.oM, C = this.C, D = this.oC, n = this.n, on = this.on; m.count = n; m.visible = n > 0; if (!n) return;
+    this.mats(); const m = this.mesh, O = m.instanceMatrix.array, P = m.instanceColor.array, M = this.M, A = this.oM, C = this.C, D = this.oC, n = this.n, on = this.on; m.count = n; m.visible = n > 0; if (!n) return;
     for (let i = 0; i < n; i++) {
       const o = i * 16, c = i * 3; let j = k; if (i >= on) j = 1; else { const x = M[o + 12] - A[o + 12], y = M[o + 13] - A[o + 13], z = M[o + 14] - A[o + 14]; if (x * x + y * y + z * z > 7 || Math.abs(C[c] - D[c]) + Math.abs(C[c + 1] - D[c + 1]) + Math.abs(C[c + 2] - D[c + 2]) > .5) j = 1; }
       if (j === 1) for (let q = o; q < o + 16; q++) O[q] = M[q]; else for (let q = o; q < o + 16; q++) O[q] = A[q] + (M[q] - A[q]) * j;
@@ -35,7 +36,7 @@ class Batch {
     m.instanceMatrix.updateRange.count = n * 16; m.instanceColor.updateRange.count = n * 3; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
   }
   end() {
-    const m = this.mesh; m.count = this.n; m.visible = this.n > 0; if (!this.n) return;
+    this.mats(); const m = this.mesh; m.count = this.n; m.visible = this.n > 0; if (!this.n) return;
     m.instanceMatrix.updateRange.count = this.n * 16; m.instanceColor.updateRange.count = this.n * 3;
     m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
   }
@@ -54,7 +55,9 @@ class DrawSet {
     this.R = new Batch(scene, ring, 400, new THREE.MeshBasicMaterial({ transparent: true, opacity: .95, depthWrite: false }), false, live);
     this.all = [this.S, this.C, this.B, this.H, this.K, this.R]; this.f = null; this.flash = 0; this.glow = 1;
   }
-  begin() { for (const b of this.all) b.swap(); this.f = null; this.flash = 0; this.glow = 1; }
+  /* scanned surfaces are put on once they have arrived */
+  dress() { if (this.dr || !Art.on) return; this.dr = 1; for (const m of new Set([this.S, this.C, this.B, this.H, this.K].map(b => b.mesh.material))) { Art.built(m); m.needsUpdate = true; } }
+  begin() { this.dress(); this.mt = 0; for (const b of this.all) b.swap(); this.f = null; this.flash = 0; this.glow = 1; }
   mix(k) { for (const b of this.all) b.mix(k); }
   end() { for (const b of this.all) b.end(); }
   put(b, ax, ay, az, bx, by, bz, cx, cy, cz, x, y, z, col) {
@@ -70,6 +73,7 @@ class DrawSet {
       M[o] = ax; M[o + 1] = ay; M[o + 2] = az; M[o + 4] = bx; M[o + 5] = by; M[o + 6] = bz;
       M[o + 8] = cx; M[o + 9] = cy; M[o + 10] = cz; M[o + 12] = x; M[o + 13] = y; M[o + 14] = z;
     }
+    if (b.A) b.A.array[b.n] = this.mt ? Art.what(col) : 0;
     M[o + 3] = M[o + 7] = M[o + 11] = 0; M[o + 15] = 1;
     o = b.n * 3; const w = this.flash, g = this.glow;
     b.C[o] = lerp((col >> 16 & 255) / 255, 1, w) * g; b.C[o + 1] = lerp((col >> 8 & 255) / 255, 1, w) * g; b.C[o + 2] = lerp((col & 255) / 255, 1, w) * g;
@@ -115,10 +119,10 @@ G.size = () => {
   G.over.width = w * p; G.over.height = h * p; G.o.setTransform(p, 0, 0, p, 0, 0);
 };
 G.clear = (sky, near, far, air) => {
-  G.world.children.slice().forEach(c => { G.world.remove(c); c.geometry && c.geometry.dispose(); [].concat(c.material || []).forEach(m => { m.map && m.map.dispose(); m.dispose(); }); });
+  G.world.children.slice().forEach(c => { G.world.remove(c); if (c.userData.art) { c.children.forEach(i => i.dispose()); return; } c.geometry && c.geometry.dispose(); [].concat(c.material || []).forEach(m => { m.map && !m.map.keep && m.map.dispose(); m.dispose(); }); });
   G.stat.begin(); G.fx.length = 0; G.words.length = 0; G.shake = 0;
   G.air(sky, near, far, air); Eye.cut = true; G.lamp.intensity = 0;
-  G.hemi.intensity = .5; G.sun.intensity = .64; G.sun.color.set(0xfff0d8);
+  G.hemi.intensity = Art.on ? .6 : .5; G.sun.intensity = Art.on ? .76 : .64; G.sun.color.set(0xfff0d8);
 };
 G.light = (x, y, z, span) => {
   /* moves in whole shadow pixels, measured the way the light looks, or every edge crawls */
@@ -155,23 +159,23 @@ const shake = k => { G.shake = Math.min(.8, G.shake + k); };
 
 /* ---------- sound, all synthesised ---------- */
 const snd = {
-  on: true, music: true, last: {},
-  init() { if (this.a) { this.a.resume && this.a.resume(); return; } try { const a = this.a = new (window.AudioContext || webkitAudioContext)(); this.m = a.createGain(); this.mm = a.createGain(); this.vol(); const c = a.createDynamicsCompressor(); this.m.connect(c); this.mm.connect(c); c.connect(a.destination); const b = this.nb = a.createBuffer(1, a.sampleRate, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.next = a.currentTime + .1; this.beat = 0; } catch (e) { this.a = null; } },
+  on: true, music: true, last: {}, rec: Rec('snd-rubber'),
+  init() { if (this.a) { this.a.resume && this.a.resume(); return; } try { const a = this.a = new (window.AudioContext || webkitAudioContext)(); this.m = a.createGain(); this.mm = a.createGain(); this.vol(); const c = a.createDynamicsCompressor(); this.m.connect(c); this.mm.connect(c); c.connect(a.destination); const b = this.nb = a.createBuffer(1, a.sampleRate, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.next = a.currentTime + .1; this.beat = 0; this.rec.load(a); } catch (e) { this.a = null; } },
   vol() { this.on = SET.sfx > 0; this.music = SET.mus > 0; if (this.m) { this.m.gain.value = .5 * SET.sfx; this.mm.gain.value = .62 * SET.mus; } },
   gate(k, gap) { if (!this.a || !this.on) return false; const t = this.a.currentTime; if (t - (this.last[k] || 0) < gap) return false; this.last[k] = t; return true; },
   tone(type, f0, f1, dur, vol, at = 0) { const a = this.a, t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(this.out || this.m); o.start(t); o.stop(t + dur + .02); },
   noise(f, q, dur, vol, at = 0, type = 'lowpass') { const a = this.a, t = a.currentTime + at, s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(); s.buffer = this.nb; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(b); b.connect(g); g.connect(this.out || this.m); s.start(t, Math.random()); s.stop(t + dur + .02); },
-  whoosh() { if (this.gate('w', .06)) this.noise(900, 2, .12, .12, 0, 'bandpass'); },
-  hit(v = 1) { if (this.gate('h', .035)) { this.tone('sine', rnd(150, 200), 50, .14, .45 * v); this.noise(1400, 1, .06, .25 * v); } },
-  squeak() { if (this.gate('q', .12)) { const f = rnd(420, 760); this.tone('triangle', f, f * 1.7, .09, .13); this.tone('triangle', f * 1.6, f * .8, .11, .1, .09); } },
-  ko() { if (this.gate('k', .15)) { this.tone('sine', 900, 140, .5, .2); this.tone('sine', 240, 40, .25, .5); } },
-  boom() { if (this.gate('b', .08)) { this.noise(420, .7, .7, .8); this.tone('sine', 120, 28, .5, .7); } },
-  splash() { if (this.gate('s', .1)) { this.noise(1800, .6, .5, .3, 0, 'bandpass'); this.tone('sine', 300, 700, .15, .1, .1); } },
-  cash() { if (this.gate('c', .12)) { this.tone('square', 990, 985, .06, .05); this.tone('square', 1480, 1475, .12, .05, .06); } },
-  click() { if (this.gate('l', .03)) this.tone('square', 330, 240, .05, .08); },
-  ready() { if (this.gate('r', .2)) [523, 659, 784].forEach((f, i) => this.tone('square', f, f, .12, .07, i * .09)); },
-  alarm() { if (this.gate('a', 3)) for (let i = 0; i < 3; i++) this.tone('sawtooth', 380, 620, .28, .09, i * .34); },
-  deny() { if (this.gate('d', .15)) this.tone('square', 150, 110, .18, .12); },
+  whoosh() { if (this.gate('w', .06)) if (!this.rec.hit('whoosh', this.m, 1)) this.noise(900, 2, .12, .12, 0, 'bandpass'); },
+  hit(v = 1) { if (this.gate('h', .035)) if (!this.rec.hit('hit', this.m, v)) { this.tone('sine', rnd(150, 200), 50, .14, .45 * v); this.noise(1400, 1, .06, .25 * v); } },
+  squeak() { if (this.gate('q', .12)) if (!this.rec.hit('squeak', this.m, 1)) { const f = rnd(420, 760); this.tone('triangle', f, f * 1.7, .09, .13); this.tone('triangle', f * 1.6, f * .8, .11, .1, .09); } },
+  ko() { if (this.gate('k', .15)) if (!this.rec.hit('ko', this.m, 1)) { this.tone('sine', 900, 140, .5, .2); this.tone('sine', 240, 40, .25, .5); } },
+  boom() { if (this.gate('b', .08)) if (!this.rec.hit('boom', this.m, 1)) { this.noise(420, .7, .7, .8); this.tone('sine', 120, 28, .5, .7); } },
+  splash() { if (this.gate('s', .1)) if (!this.rec.hit('splash', this.m, 1)) { this.noise(1800, .6, .5, .3, 0, 'bandpass'); this.tone('sine', 300, 700, .15, .1, .1); } },
+  cash() { if (this.gate('c', .12)) if (!this.rec.hit('cash', this.m, 1)) { this.tone('square', 990, 985, .06, .05); this.tone('square', 1480, 1475, .12, .05, .06); } },
+  click() { if (this.gate('l', .03)) if (!this.rec.hit('click', this.m, 1)) this.tone('square', 330, 240, .05, .08); },
+  ready() { if (this.gate('r', .2)) if (!this.rec.hit('ready', this.m, 1)) [523, 659, 784].forEach((f, i) => this.tone('square', f, f, .12, .07, i * .09)); },
+  alarm() { if (this.gate('a', 3)) if (!this.rec.hit('alarm', this.m, 1)) for (let i = 0; i < 3; i++) this.tone('sawtooth', 380, 620, .28, .09, i * .34); },
+  deny() { if (this.gate('d', .15)) if (!this.rec.hit('deny', this.m, 1)) this.tone('square', 150, 110, .18, .12); },
   engine(v, on) {
     if (!this.a) return; const a = this.a;
     if (!this.eg) { const o = this.eo = a.createOscillator(), o2 = this.eo2 = a.createOscillator(), g = this.eg = a.createGain(), f = this.ef = a.createBiquadFilter(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(this.m); o.start(); o2.start(); }
@@ -180,7 +184,8 @@ const snd = {
   },
   /* a wobbly tuba march; faster and rowdier on the road */
   tune(road) {
-    if (!this.a || !this.music || this.a.state !== 'running') { if (this.a) this.next = this.a.currentTime + .1; return; }
+    if (this.rec.on && !this.music) this.rec.loop('song', null); if (!this.a || !this.music || this.a.state !== 'running') { if (this.a) this.next = this.a.currentTime + .1; return; }
+    if (this.rec.on) { const id = road ? 'road' : G.mode instanceof War ? 'war' : 'rumble'; this.rec.loop('song', 'm_' + id, this.mm, .8); this.rec.loop('place', 'l_' + id + '0', this.m, .3 * this.rec.L['l_' + id][1]); this.next = this.a.currentTime + .1; return; }
     const a = this.a; if (this.next < a.currentTime - .5) this.next = a.currentTime + .05;
     const st = road ? .115 : .165; this.out = this.mm;
     while (this.next < a.currentTime + .25) {

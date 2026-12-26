@@ -53,4 +53,4 @@ The player's name is kept by the launcher and written into each game before it s
 
 ## Art packs
 
-Big files (scanned surfaces, models, skies, sound) live in packs that are downloaded once and shared between versions. `tools/art/` fetches and converts them, `games/<id>/art.json` lists what a game uses, and `node tools/pack.mjs <id> <art folder>` puts them in the launcher. A game must still run without its art. All of it is CC0; see CREDITS.txt inside the packs.
+Big files (scanned surfaces, models, skies, sound) live in packs that are downloaded once and shared between versions. `tools/art/` fetches and converts them, `tools/art/packs.json` lists the packs and which games use them, and `node tools/pack.mjs <art folder>` puts them in the launcher. A game must still run without its art. All of it is CC0; see CREDITS.txt inside the packs.

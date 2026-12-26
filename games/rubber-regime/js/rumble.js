@@ -17,7 +17,7 @@ class Rumble {
     this.net = !!this.crew; this.crew = (this.crew || CREW.slice(0, 4).map(c => ({ n: c.n, slot: null }))).map((c, i) => ({ ...CREW[i], ...c })); this.N = this.crew.length; this.score = this.crew.map(() => 0); this.tape = new Tape(.07); this.I = {}; this.round = 0; this.t = 0; this.camx = 0; this.build(); this.next();
   }
   build() {
-    const a = this.arena; G.clear([0xa6e2e4, 0xffc592, 0xcdbdf6][a], 70, 620, [{ zen: 0x2f8fd0, clouds: .9 }, { zen: 0xd9603f, sun: [.42, .5, -.6], sunC: 0xffe0a0, clouds: 1 }, { zen: 0x5a45b8, sun: [-.4, .6, .6], sunC: 0xffd7f0, clouds: .9 }][a]); const st = G.stat; G.world.add(water(-12, [0x12869a, 0xc4523a, 0x4c3aa6][a], 3000));
+    const a = this.arena; G.clear([0xa6e2e4, 0xffc592, 0xcdbdf6][a], 70, 620, [{ zen: 0x2f8fd0, pic: 'clouds', clouds: .9 }, { zen: 0xd9603f, sun: [.42, .5, -.6], sunC: 0xffe0a0, pic: 'sunset', clouds: 1 }, { zen: 0x5a45b8, sun: [-.4, .6, .6], sunC: 0xffd7f0, pic: 'dusk', clouds: .9 }][a]); const st = G.stat; st.mt = 1; G.world.add(water(-12, [0x12869a, 0xc4523a, 0x4c3aa6][a], 3000));
     this.hw = a === 2 ? 11.7 : 12; this.hd = a === 2 ? 9.1 : 8;
     if (a < 2) { st.box(0, -1.2, 0, 24, 1.2, 16, 0, a ? 0x8a7f9c : 0xe9dcc4); st.box(0, -6, 0, 20, 4.8, 12, 0, a ? 0x5c5270 : 0xc9614a); for (let x = -9; x <= 9; x += 3) for (const z of [-6.05, 6.05]) st.box(x, -4.2, z, 1.4, 1.8, .1, 0, 0xffe9a8); for (const [x, z, w, d] of [[0, -7.85, 24, .3], [0, 7.85, 24, .3], [-11.85, 0, .3, 16], [11.85, 0, .3, 16]]) st.box(x, -.05, z, w, .1, d, 0, PAL.yel); }
     if (a === 0) { for (let x = -10; x < 12; x += 4) for (let z = -6; z < 8; z += 4) if ((x + z) % 8 === 0) st.box(x, -.04, z, 3.8, .06, 3.8, 0, 0xdccaa9); st.post(0, -14, -20, 1.4, 34, PAL.tom); st.box(0, 19, -9, 2, 1.6, 30, 0, PAL.tom); st.box(0, 18, -20, 4, 3, 4, 0, PAL.cream); }
@@ -88,7 +88,7 @@ class Rumble {
     for (const b of this.ring.bodies) if (!b.gone) { b.draw(d); if (b.human) d.ring(b.x, .04, b.z, .8, b.mine && this.net ? 0xffffff : b.col); }
     if (this.arena === 0) { const w = this.ball; d.sph(w.x, w.y, w.z, 1.25, 0x4a4258); d.cyl(w.x, w.y + 1, w.z, 0, 19, 0, .09, PAL.ink); d.ring(w.x, .05, w.z, 1.3, 0x7a5a50); }
     if (this.arena === 1) for (const g of [-1, 1]) for (let i = 0; i < 9; i++) { let x = ((i * 2.7 + G.time * 3) % 24.3) - 12.15; d.box(x * g, .035, g * 4.2, .5, .03, 3.4, 0, PAL.yel); }
-    if (this.tiles) for (const t of this.tiles) if (t.y > -14) { const j = t.st === 1 ? .06 : 0; d.box(t.x + rnd(-j, j), t.y - .9, t.z + rnd(-j, j), 2.54, .9, 2.54, 0, t.st ? PAL.tom : t.c ? 0xfff1d6 : 0xe5d3f5); }
+    d.mt = 1; if (this.tiles) for (const t of this.tiles) if (t.y > -14) { const j = t.st === 1 ? .06 : 0; d.box(t.x + rnd(-j, j), t.y - .9, t.z + rnd(-j, j), 2.54, .9, 2.54, 0, t.st ? PAL.tom : t.c ? 0xfff1d6 : 0xe5d3f5); } d.mt = 0;
   }
   camera(dt) {
     const L = this.ring.bodies.filter(b => !b.gone); let x = 0, z = 0; for (const b of L) { x += b.x; z += b.z; } if (L.length) { x /= L.length; z /= L.length; } this.camx = lerp(this.camx, x * .35, .03); this.camz = lerp(this.camz || 0, z * .3, .03); G.light(0, 0, 0, 20);

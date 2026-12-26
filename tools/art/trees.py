@@ -17,6 +17,8 @@ with sync_playwright() as pw:
         if only and n not in only: continue
         if not only and os.path.exists(f'{O}/tree/{n}.json'): continue
         fs=json.load(open(f'{C}/files-{k}.json'))['gltf']; r=(fs.get('1k') or list(fs.values())[0])['gltf']; get(r['url'],f'm/{k}/x.gltf'); [get(v['url'],f'm/{k}/{p}') for p,v in r.get('include',{}).items()]
+        F=json.load(open(f'{C}/files-{k}.json')); ak=[q for q in F if q in('leaves_alpha','twig_alpha')]
+        if ak: q=F[ak[0]]['1k']; u=(q.get('png') or q.get('jpg'))['url']; a=f'm/{k}/alpha'+os.path.splitext(u)[1]; get(u,a); o['alpha']='/c/'+a
         br=pw.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--js-flags=--max-old-space-size=8000']); g=br.new_page(); g.set_default_timeout(560000); g.on('console',lambda m:print('  ',m.text[:200]) if m.type=='error' else None); g.on('pageerror',lambda e:print('ERR',str(e)[:300]))
         g.goto('http://127.0.0.1:8155/trees.html'); g.wait_for_function('window.ready'); d=g.evaluate('([u,o])=>bake(u,o)',[f'/c/m/{k}/x.gltf',o]); br.close()
         im=cv2.imdecode(np.frombuffer(base64.b64decode(d.pop('atlas')),np.uint8),-1).astype(np.float32); a=im[...,3:]/255; rgb=im[...,:3]
