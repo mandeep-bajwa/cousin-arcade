@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 43,
+  "rev": 44,
   "launcher": {
     "version": "1.6.0",
     "shell": 1,
@@ -101,15 +101,22 @@
         "path": "art/cinderwake.jpg",
         "sha256": "5432b16f198b41e5e6411049cbdedd91961f5108bca8301ede6a21b53b4c0d9a"
       },
-      "version": "1.5",
+      "version": "1.5.1",
       "package": {
-        "path": "packages/cinderwake-1.5.zip",
-        "sha256": "c1a7f45c9e1df757c689da79518a351fe141d30fa00d687b5268c0f7f57f9659",
-        "size": 946781
+        "path": "packages/cinderwake-1.5.1.zip",
+        "sha256": "061c9461c740d19b91f307d73d6780e21bfd7fd88b9805351ce96f18e6f4b5a5",
+        "size": 946880
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.5.1",
+          "date": "2026-12-26",
+          "items": [
+            "A slow computer no longer falls further and further behind in online battles, which could look like a freeze"
+          ]
+        },
         {
           "version": "1.5",
           "date": "2026-12-26",

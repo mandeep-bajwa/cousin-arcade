@@ -1866,8 +1866,9 @@ let ht = 0, st = 0, dw = 0;
 function advance(dt) {
   if (net && playing) {
     // run slightly fast when the other side is ahead, and stop when its orders are missing
-    const cap = net.cap || 9, t9 = performance.now(); acc += dt * (net.rate ? net.rate() : net.ack > net.sent ? 1.1 : 1); let n = 0, stuck = false;
-    while (acc >= DT && n++ < cap && (n < 10 || performance.now() - t9 < 30) && playing && !G.over) { if (G.tick === net.turn * TURN && !turn()) { stuck = true; break; } step(); acc -= DT; }
+    const cap = net.cap || 9, t9 = performance.now(); acc += dt * (net.rate ? net.rate() : net.ack > net.sent ? 1.1 : 1); // a computer that draws slowly may take longer over the battle itself, or it would fall further and further behind the others
+    const late9 = net.last !== undefined && net.last - net.turn > 5 ? 160 : 30; let n = 0, stuck = false;
+    while (acc >= DT && n++ < cap && (n < 10 || performance.now() - t9 < late9) && playing && !G.over) { if (G.tick === net.turn * TURN && !turn()) { stuck = true; break; } step(); acc -= DT; }
     if (stuck || n >= 9) acc = Math.min(acc, DT); if (!playing) return; watch(dt, stuck); return;
   }
   acc += dt * (playing ? speed : 1); let n = 0; while (acc >= DT && n++ < 6) { step(); acc -= DT; } if (n >= 6) acc = 0;
