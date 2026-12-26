@@ -30,7 +30,7 @@ export class Launcher {
   async play(name, id) { await this.pick(name); await wait(300); await this.ui.click('#play'); return this.game(id); }
   async game(id) { const g = await this.page(u => u.startsWith("https://mandeep-bajwa.github.io/") && u.includes(`/${id}/`), 45000, id);
     // test machines have no graphics card and no screen refresh to wait for: hold drawing to a normal pace so it does not starve everything else
-    if (process.env.SIMPLE === '1') await g.ev(`(()=>{const r=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>r(f),45)})()`); await until(() => g.ev(`document.readyState==='complete'`), 60000, id + ' load'); return g; }
+    if (process.env.SIMPLE === '1') await g.ev(`(()=>{const r=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>r(f),45)})()`); await until(() => g.ev(`document.readyState==='complete'&&location.protocol==='https:'&&document.scripts.length>0`), 90000, id + ' load'); return g; }
   async join(text) { await this.ui.fill('#code', text); await this.ui.click('#join button'); }
   // close every open game
   async closeGames() { try { for (const t of await this.list()) if (!t.url.startsWith('file:')) { const p = this.pages.get(t.id); p ? await p.close() : await fetch(`http://127.0.0.1:${this.port}/json/close/${t.id}`); } } catch { } await wait(1200); }
