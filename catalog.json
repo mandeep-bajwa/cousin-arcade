@@ -1,17 +1,16 @@
 {
   "schema": 1,
-  "rev": 31,
+  "rev": 32,
   "launcher": {
-    "version": "1.5.0",
+    "version": "1.5.1",
     "shell": 1,
     "notes": [
-      "Now called Rajah's Arcade, after the dog in charge",
-      "Every game is a stripe of his sweater. Pet him if you like"
+      "Rajah wears just his sweater"
     ],
     "package": {
-      "path": "packages/launcher-1.5.0.zip",
-      "sha256": "4222bd05730a0d6ada25ad96d77d8063fdd61564ec7bb1b2b3c5df8204f07d1f",
-      "size": 255938
+      "path": "packages/launcher-1.5.1.zip",
+      "sha256": "b56a766abde1192fe9468535853c196e0b6c195c7b98a3c30a7889b2f56164ab",
+      "size": 235682
     }
   },
   "games": [
