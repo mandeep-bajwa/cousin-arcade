@@ -23,7 +23,7 @@ g.base ||= `https://mandeep-bajwa.github.io/cousin-arcade/play/${id}/`;
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 
 // Everything the game serves, leaving out sources, tests and repository files.
-const skip = /^(\.|node_modules$|src$|test$|tests$|tools$|README|LICENSE$|package(-lock)?\.json$|build\.)/i, files = {};
+const skip = /^(\.|art$|art\.json$|node_modules$|src$|test$|tests$|tools$|README|LICENSE$|package(-lock)?\.json$|build\.)/i, files = {};
 (function walk(d, rel) { for (const f of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) { if (!rel && skip.test(f.name) || f.name.startsWith('.') || f.isSymbolicLink()) continue; const p = path.join(d, f.name), r = rel + f.name; if (f.isDirectory()) walk(p, r + '/'); else files[r] = fs.readFileSync(p); } })(src, '');
 // Outside files the game loads (a library from a CDN) travel inside the package, so it also starts offline.
 const vendor = {}; for (const [url, file] of Object.entries(g.vendor || {})) { const n = '_vendor/' + path.basename(file); files[n] = fs.readFileSync(path.join(root, file)); vendor[url] = n; }

@@ -10,12 +10,14 @@ function goodGame(g) {
   return g && okId.test(g.id) && typeof g.name === 'string' && okVer.test(g.version) && g.package && okRel.test(g.package.path) && okSha.test(g.package.sha256) && g.package.size > 0 && g.package.size < 1.5e9
     && g.art && okRel.test(g.art.path) && okSha.test(g.art.sha256) && typeof g.base === 'string' && g.base.startsWith(cfg.gameHost) && g.base.endsWith('/') && !/[?#]|\.\./.test(g.base);
 }
-function goodCatalog(c) { if (!c || c.schema !== 1 || !Number.isInteger(c.rev) || !Array.isArray(c.games)) return null; return { ...c, games: c.games.filter(goodGame) }; }
+// Art packs: big downloads (pictures, models, sound) that a game uses and that stay the same from one version to the next.
+const okPack = p => p && okRel.test(p.path) && okSha.test(p.sha256) && p.size > 0 && p.size < 1.5e9;
+function goodCatalog(c) { if (!c || c.schema !== 1 || !Number.isInteger(c.rev) || !Array.isArray(c.games)) return null; const packs = {}; for (const [k, p] of Object.entries(c.packs || {})) if (okId.test(k) && okPack(p)) packs[k] = p; return { ...c, packs, games: c.games.filter(goodGame).map(g => ({ ...g, packs: (Array.isArray(g.packs) ? g.packs : []).filter(k => packs[k]) })) }; }
 
 class Store extends EventEmitter {
   constructor(dir, seed, fetcher) {
     super(); Object.assign(this, { dir, seed, fetcher, busy: new Map(), jobs: new Map(), errors: {}, online: null, checked: 0, fails: 0 });
-    for (const d of ['games', 'art']) fs.mkdirSync(path.join(dir, d), { recursive: true });
+    for (const d of ['games', 'art', 'packs']) fs.mkdirSync(path.join(dir, d), { recursive: true });
     this.state = readJson(path.join(dir, 'state.json')) || {}; this.state.installed ||= {}; this.state.removed ||= {}; this.state.stats ||= {}; this.state.seen ||= null; this.state.settings = { fullscreen: false, ...this.state.settings };
     const a = goodCatalog(readJson(path.join(dir, 'catalog.json'))), b = goodCatalog(readJson(path.join(seed, 'catalog.json')));
     this.cat = !a || (b && b.rev > a.rev) ? b : a; this.cat ||= { schema: 1, rev: 0, games: [] };
@@ -26,8 +28,13 @@ class Store extends EventEmitter {
   save() { writeJson(path.join(this.dir, 'state.json'), this.state); }
   folder(id, s) { return path.join(this.dir, 'games', id, s.slice(0, 16)); }
   game(id) { return this.cat.games.find(g => g.id === id); }
+  packDir(p) { return path.join(this.dir, 'packs', p.sha256.slice(0, 16)); }
+  packs(g) { return (g && g.packs || []).map(k => this.cat.packs[k]); }
+  short(g) { return this.packs(g).filter(p => !fs.existsSync(this.packDir(p))); }
+  size(g) { return g.package.size + this.packs(g).reduce((n, p) => n + p.size, 0); }
   // Clear out old versions left behind by updates, and half finished downloads.
-  sweep() { const top = path.join(this.dir, 'games'); for (const id of fs.readdirSync(top)) for (const v of fs.readdirSync(path.join(top, id))) { const i = this.state.installed[id]; if (!i || i.sha256.slice(0, 16) !== v) try { fs.rmSync(path.join(top, id, v), { recursive: true, force: true }); } catch { } } }
+  sweep() { const top = path.join(this.dir, 'games'); for (const id of fs.readdirSync(top)) for (const v of fs.readdirSync(path.join(top, id))) { const i = this.state.installed[id]; if (!i || i.sha256.slice(0, 16) !== v) try { fs.rmSync(path.join(top, id, v), { recursive: true, force: true }); } catch { } } this.sweepPacks(); }
+  sweepPacks() { if (this.jobs.size) return; const top = path.join(this.dir, 'packs'), use = new Set(this.cat.games.filter(g => this.state.installed[g.id]).flatMap(g => this.packs(g).map(p => p.sha256.slice(0, 16)))); for (const d of fs.readdirSync(top)) if (!use.has(d)) try { fs.rmSync(path.join(top, d), { recursive: true, force: true }); } catch { } }
 
   async get(rel, onPart, limit = 1.5e9, from, by) {
     let last; for (const way of by ? [by] : [this.fetcher, this.other].filter(Boolean)) for (const base of from ? [from] : [...new Set([this.state.source, ...cfg.sources])].filter(b => cfg.sources.includes(b))) try {
@@ -52,7 +59,7 @@ class Store extends EventEmitter {
         const c = good[0]; this.online = true; this.fails = 0; if (c.rev >= this.cat.rev) { this.state.source = good[1]; this.save(); this.cat = c; writeJson(path.join(this.dir, 'catalog.json'), c); }
       } catch (e) { this.fails++; if (this.asked || this.fails > 2) this.online = false; this.why = String(e && e.message || e); clearTimeout(this.again); this.again = setTimeout(() => this.refresh(), this.fails > 2 ? 45e3 : 12e3); if (this.again.unref) this.again.unref(); }
       this.checked = Date.now(); this.checking = null; this.asked = false; this.emit('change');
-      await this.launcher().catch(() => { }); await this.art(); for (const g of this.cat.games) if (this.state.installed[g.id] && this.stale(g)) this.install(g.id).catch(() => { });
+      await this.launcher().catch(() => { }); await this.art(); for (const g of this.cat.games) if (this.state.installed[g.id] && (this.stale(g) || this.short(g).length)) this.install(g.id).catch(() => { });
     })();
   }
   // Fetch a newer launcher in the background. It takes over the next time the launcher starts.
@@ -65,7 +72,7 @@ class Store extends EventEmitter {
   }
   async unpack(pkg, dest, must, onPart) {
     const files = unzipSync(new Uint8Array(await this.bytes(pkg, pkg.size + 1024, onPart))), tmp = dest + '.part'; fs.rmSync(tmp, { recursive: true, force: true });
-    if (!files[must]) throw new Error('The package is incomplete');
+    if (must && !files[must]) throw new Error('The package is incomplete');
     for (const [n, b] of Object.entries(files)) { if (n.endsWith('/')) continue; const f = path.resolve(tmp, n); if (!f.startsWith(tmp + path.sep) || /[\\:]/.test(n)) throw new Error('The package has a bad file name'); await fsp.mkdir(path.dirname(f), { recursive: true }); await fsp.writeFile(f, b); }
     fs.rmSync(dest, { recursive: true, force: true }); fs.renameSync(tmp, dest);
   }
@@ -81,16 +88,19 @@ class Store extends EventEmitter {
     const b = await this.get(a.path + '?v=' + a.sha256.slice(0, 12), onPart, limit); if (sha(b) !== a.sha256) throw new Error('The download was damaged'); return b;
   }
   install(id) {
-    if (this.jobs.has(id)) return this.jobs.get(id); const g = this.game(id); if (!g) return Promise.reject(new Error('That game is not in the arcade')); if (this.state.installed[id] && !this.stale(g)) return Promise.resolve();
+    if (this.jobs.has(id)) return this.jobs.get(id); const g = this.game(id); if (!g) return Promise.reject(new Error('That game is not in the arcade')); if (this.state.installed[id] && !this.stale(g) && !this.short(g).length) return Promise.resolve();
     const job = (async () => {
       delete this.errors[id]; this.busy.set(id, 0); this.emit('change');
       try {
-        let said = 0; await this.unpack(g.package, this.folder(id, g.package.sha256), 'index.html', n => { const p = Math.min(1, n / g.package.size); this.busy.set(id, p); if (p - said > .02) { said = p; this.emit('change'); } });
-        const had = this.state.installed[id]; this.state.installed[id] = { version: g.version, sha256: g.package.sha256, base: g.base, fresh: had && had.version !== g.version ? 1 : 0 }; delete this.state.removed[id]; this.save();
+        const need = this.short(g), fresh = !this.state.installed[id] || this.stale(g), all = (fresh ? g.package.size : 0) + need.reduce((n, p) => n + p.size, 0); let said = 0, done = 0; const tell = n => { const p = Math.min(1, (done + n) / all); this.busy.set(id, p); if (p - said > .01) { said = p; this.emit('change'); } };
+        if (fresh) { await this.unpack(g.package, this.folder(id, g.package.sha256), 'index.html', tell); done += g.package.size;
+        const had = this.state.installed[id]; this.state.installed[id] = { version: g.version, sha256: g.package.sha256, base: g.base, fresh: had && had.version !== g.version ? 1 : 0 }; delete this.state.removed[id]; this.save(); }
+        // The game already runs without these, just plainer, so it stays installed even if one of them does not arrive.
+        for (const p of need) { if (!fs.existsSync(this.packDir(p))) await this.unpack(p, this.packDir(p), null, tell); done += p.size; }
       } catch (e) { this.errors[id] = this.online === false ? 'Could not download it. Check your internet connection and try again.' : 'The download did not finish. Try again.'; throw e; }
       finally { this.busy.delete(id); this.jobs.delete(id); this.emit('change'); }
     })(); this.jobs.set(id, job); return job;
   }
-  remove(id) { const i = this.state.installed[id]; if (!i) return; delete this.state.installed[id]; this.state.removed[id] = 1; this.save(); try { fs.rmSync(this.folder(id, i.sha256), { recursive: true, force: true }); } catch { } this.emit('change'); }
+  remove(id) { const i = this.state.installed[id]; if (!i) return; delete this.state.installed[id]; this.state.removed[id] = 1; this.save(); try { fs.rmSync(this.folder(id, i.sha256), { recursive: true, force: true }); } catch { } this.sweepPacks(); this.emit('change'); }
 }
 module.exports = { Store, okId };

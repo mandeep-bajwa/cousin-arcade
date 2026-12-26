@@ -1,18 +1,17 @@
 {
   "schema": 1,
-  "rev": 56,
+  "rev": 59,
   "launcher": {
-    "version": "1.6.0",
+    "version": "1.7.0",
     "shell": 1,
     "notes": [
-      "Type your name once and every game uses it",
-      "Invite links open the right game in one click, and get it first if it is missing",
-      "Says Offline only when it really is"
+      "Games can come with big art packs: real scanned scenery, models and recorded sound",
+      "Art downloads once and stays put, so later game updates are still small"
     ],
     "package": {
-      "path": "packages/launcher-1.6.0.zip",
-      "sha256": "3ab34f7d4aacd9e90a83397182ad2a80656bb8c63374604598bf52635c1e70e3",
-      "size": 217960
+      "path": "packages/launcher-1.7.0.zip",
+      "sha256": "2916b6f9337a821fbf4d366ba7333c8a6ef116949e57d4ad5d9fca51909deb51",
+      "size": 218587
     }
   },
   "games": [
@@ -392,15 +391,25 @@
         "path": "art/sukhu-speedway.jpg",
         "sha256": "5cf03c85003ee7f29bca75d07e5b1685ba9a6d48c86f7f0dfeda4cda81b841e3"
       },
-      "version": "1.3",
+      "version": "1.4",
       "package": {
-        "path": "packages/sukhu-speedway-1.3.zip",
-        "sha256": "be97ab95ff2427b7721ed251ad521801c5c71d413f44c7827d751206459841e9",
-        "size": 1016507
+        "path": "packages/sukhu-speedway-1.4.zip",
+        "sha256": "5acf78a65ff418a3f5195f682b992cba532fe70e24c3ebfd53a9c6c1fc2beaf8",
+        "size": 1166402
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.4",
+          "date": "2026-12-26",
+          "items": [
+            "All new scenery: real scanned roads, rocks, trees and plants, and photographed skies, in all seven worlds",
+            "Recorded sound effects, places you can hear, and a new song for every world",
+            "Softer light, contact shadows, wet mud, cracked ice and snow on the trees",
+            "If a computer cannot keep up, it switches to the simpler scenery by itself"
+          ]
+        },
         {
           "version": "1.3",
           "date": "2026-12-26",
@@ -462,7 +471,35 @@
             "The first version"
           ]
         }
+      ],
+      "packs": [
+        "surfaces-one",
+        "surfaces-two",
+        "nature",
+        "speedway"
       ]
     }
-  ]
+  ],
+  "packs": {
+    "surfaces-one": {
+      "path": "packages/art-surfaces-one-d22128ec.zip",
+      "sha256": "d22128ec8a79e23a408f2d39d83bbcbe5be7986f3a57fced5d94fc72e19451eb",
+      "size": 46262435
+    },
+    "surfaces-two": {
+      "path": "packages/art-surfaces-two-daa3041f.zip",
+      "sha256": "daa3041ff1351f87c0643efa2b9a46cecb17bef3fe5090147d3b695d75e39c97",
+      "size": 48208852
+    },
+    "nature": {
+      "path": "packages/art-nature-9880fa51.zip",
+      "sha256": "9880fa5124c846e9a86291e2953bad27559aef50c0299632f3bdbb0cdf863c80",
+      "size": 64948428
+    },
+    "speedway": {
+      "path": "packages/art-speedway-c1eef9ef.zip",
+      "sha256": "c1eef9ef248bcbd3c6775a9b410272b077c4881e7f42e2d67d2243edd430c903",
+      "size": 29144433
+    }
+  }
 }

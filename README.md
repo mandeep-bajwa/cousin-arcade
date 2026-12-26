@@ -50,3 +50,7 @@ Launchers up to 1.3 also read the old `arcade` branch of the rubber-regime repos
 The page in `docs/` is published from the `gh-pages` branch at https://mandeep-bajwa.github.io/rajahs-arcade/. A link such as `https://mandeep-bajwa.github.io/rajahs-arcade/#sukhu-speedway/ABCDE` opens the launcher in that room, fetches the game if it is missing, and offers the launcher to anyone who does not have it. After changing the page, copy `docs/` to that branch and push it.
 
 The player's name is kept by the launcher and written into each game before it starts. `launcher/config.js` lists where each game keeps it; a new game can say so in its details with `"nameKey": { "key": "my-name", "json": false, "max": 14 }`.
+
+## Art packs
+
+Big files (scanned surfaces, models, skies, sound) live in packs that are downloaded once and shared between versions. `tools/art/` fetches and converts them, `games/<id>/art.json` lists what a game uses, and `node tools/pack.mjs <id> <art folder>` puts them in the launcher. A game must still run without its art. All of it is CC0; see CREDITS.txt inside the packs.

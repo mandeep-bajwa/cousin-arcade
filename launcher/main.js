@@ -59,7 +59,7 @@ function view() {
   const S = store.state, c = store.cat;
   return {
     version: ARCADE.version, checking: !!store.checking, online: store.online, settings: S.settings, launcher: store.next ? { version: store.next.version, notes: (c.launcher && c.launcher.notes) || [] } : store.needsInstall ? { version: store.needsInstall, install: true } : null,
-    games: c.games.map(g => { const i = S.installed[g.id], a = store.artFile(g), st = S.stats[g.id] || {}; return { id: g.id, name: g.name, tagline: g.tagline, about: g.about, players: g.players, color: g.color, ink: g.ink, version: g.version, size: g.package.size, notes: g.notes || [], room: g.room || null, art: fs.existsSync(a) ? pathToFileURL(a).href : '', installed: i ? i.version : null, updated: !!(i && i.fresh), stale: store.stale(g), busy: store.busy.has(g.id) ? store.busy.get(g.id) : null, error: store.errors[g.id] || '', running: open.has(g.id), isNew: !S.seen.includes(g.id), last: st.last || 0, minutes: Math.round((st.ms || 0) / 6e4) }; })
+    games: c.games.map(g => { const i = S.installed[g.id], a = store.artFile(g), st = S.stats[g.id] || {}; return { id: g.id, name: g.name, tagline: g.tagline, about: g.about, players: g.players, color: g.color, ink: g.ink, version: g.version, size: store.size(g), notes: g.notes || [], room: g.room || null, art: fs.existsSync(a) ? pathToFileURL(a).href : '', installed: i ? i.version : null, updated: !!(i && i.fresh), stale: store.stale(g), busy: store.busy.has(g.id) ? store.busy.get(g.id) : null, error: store.errors[g.id] || '', running: open.has(g.id), isNew: !S.seen.includes(g.id), last: st.last || 0, minutes: Math.round((st.ms || 0) / 6e4) }; })
   };
 }
 const push = () => { if (ui) ui.webContents.send('view', view()); };
@@ -98,9 +98,9 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=
 // Each game keeps its own saves and gets its files from its installed folder at its usual web address.
 function gameSession(id) {
   const ses = session.fromPartition('persist:game-' + id); if (ready.has(id)) return ses; ready.add(id);
-  const send = async (root, rel) => { const f = path.resolve(root, rel); if (f !== root && !f.startsWith(root + path.sep)) return new Response('Not found', { status: 404 }); try { return new Response(await fs.promises.readFile(f), { headers: { 'content-type': TYPES[path.extname(f).slice(1).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store', 'access-control-allow-origin': '*' } }); } catch { return new Response('Not found', { status: 404 }); } };
+  const send = async (root, rel, more = []) => { if (more.length && !fs.existsSync(path.resolve(root, rel))) for (const d of more) if (fs.existsSync(path.resolve(d, rel))) { root = d; break; } const f = path.resolve(root, rel); if (f !== root && !f.startsWith(root + path.sep)) return new Response('Not found', { status: 404 }); try { return new Response(await fs.promises.readFile(f), { headers: { 'content-type': TYPES[path.extname(f).slice(1).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store', 'access-control-allow-origin': '*' } }); } catch { return new Response('Not found', { status: 404 }); } };
   ses.protocol.handle('https', req => {
-    const r = roots.get(id), u = req.url.split(/[?#]/)[0]; if (u.startsWith(r.base)) { let rel; try { rel = decodeURIComponent(u.slice(r.base.length)); } catch { return new Response('Bad address', { status: 400 }); } return send(r.root, rel && !rel.endsWith('/') ? rel : rel + 'index.html'); }
+    const r = roots.get(id), u = req.url.split(/[?#]/)[0]; if (u.startsWith(r.base)) { let rel; try { rel = decodeURIComponent(u.slice(r.base.length)); } catch { return new Response('Bad address', { status: 400 }); } return send(r.root, rel && !rel.endsWith('/') ? rel : rel + 'index.html', r.packs); }
     const v = r.vendor[u]; if (v) return send(r.root, v); return ses.fetch(req, { bypassCustomProtocolHandlers: true });
   });
   const allow = new Set(['pointerLock', 'fullscreen', 'clipboard-sanitized-write', 'keyboardLock', 'screen-wake-lock']);
@@ -118,7 +118,7 @@ async function play(id, code) {
   if (!store.state.installed[id] || store.stale(store.game(id))) try { await store.install(id); } catch { if (!store.state.installed[id]) return { error: store.errors[id] }; }
   const now = store.game(id), i = store.state.installed[id], again = open.get(id); if (again) { if (!code) { again.focus(); return {}; } again.arcadeSwap = true; again.destroy(); }
   const root = store.folder(id, i.sha256); let vendor = {}; try { vendor = JSON.parse(fs.readFileSync(path.join(root, 'arcade.json'), 'utf8')).vendor || {}; } catch { }
-  roots.set(id, { root, vendor, base: i.base }); const area = screen.getPrimaryDisplay().workAreaSize;
+  roots.set(id, { root, vendor, base: i.base, packs: store.packs(now).map(p => store.packDir(p)) }); const area = screen.getPrimaryDisplay().workAreaSize;
   const win = new BrowserWindow({ width: Math.min(1600, area.width - 80), height: Math.min(950, area.height - 60), minWidth: 640, minHeight: 420, title: now.name, backgroundColor: '#000', fullscreen: store.state.settings.fullscreen, fullscreenable: true, icon: MAC ? undefined : path.join(__dirname, 'icon.png'), webPreferences: { ...nameTag(now), session: gameSession(id), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', disableBlinkFeatures: 'WebShare', devTools: !app.isPackaged } });
   open.set(id, win); const awake = powerSaveBlocker.start('prevent-display-sleep'), t0 = Date.now(), st = store.state.stats[id] ||= {}; st.last = t0; store.save(); push();
   win.on('page-title-updated', e => e.preventDefault());
