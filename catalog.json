@@ -1,17 +1,16 @@
 {
   "schema": 1,
-  "rev": 33,
+  "rev": 35,
   "launcher": {
-    "version": "1.5.2",
+    "version": "1.5.3",
     "shell": 1,
     "notes": [
-      "Just Rajah, no sweater",
-      "Looks for updates at the repository's new address too"
+      "Rajah lost his tail"
     ],
     "package": {
-      "path": "packages/launcher-1.5.2.zip",
-      "sha256": "2da67e64a0692f52fce2f0cd028d7dfd6d1d4143c5b0262e16fee671ad275a99",
-      "size": 216460
+      "path": "packages/launcher-1.5.3.zip",
+      "sha256": "7f8ae48a517446329b88df5658ffa6801f4612f5d5eb5b9b28fb9965a8710950",
+      "size": 216326
     }
   },
   "games": [
@@ -281,7 +280,7 @@
       "id": "sukhu-speedway",
       "name": "Sukhu Speedway",
       "tagline": "Race it, wreck it, blame the monkeys.",
-      "about": "A kart race with weapons, dreamed up by Sukhu. Seven tracks and seven arenas, from a beach with short tempered crabs to a sky road over a neon city. Ten drivers to dress up and seven vehicles, from a motorcycle to a tank.\n\nRace for any number of laps, fight it out in versus, or go two against two with one driving and one on the guns. To play online, host a room and send the code. Chat with emojis and GIFs.",
+      "about": "A kart race with weapons, dreamed up by Sukhu. Seven tracks and seven arenas, from a beach with short tempered crabs to a sky road over a neon city. Eleven drivers to dress up, Rajah included, and seven vehicles, from a motorcycle to a tank.\n\nRace for any number of laps, fight it out in versus, or go two against two with one driving and one on the guns. To play online, host a room and send the code. Chat with emojis and GIFs.",
       "players": "1 to 4 players online, plus computer drivers",
       "color": "#1fa36a",
       "ink": "#06281f",
@@ -295,15 +294,22 @@
         "path": "art/sukhu-speedway.jpg",
         "sha256": "5cf03c85003ee7f29bca75d07e5b1685ba9a6d48c86f7f0dfeda4cda81b841e3"
       },
-      "version": "1.0",
+      "version": "1.1",
       "package": {
-        "path": "packages/sukhu-speedway-1.0.zip",
-        "sha256": "39ed3caac8d24434251abaad7472790875480e8cfb30b767380acc636a8d506f",
-        "size": 1011503
+        "path": "packages/sukhu-speedway-1.1.zip",
+        "sha256": "4f4cc0640822ff0200f2e7b9a7f868dfd182f8cee8d124a6da682f4693ac904b",
+        "size": 1012020
       },
       "added": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.1",
+          "date": "2026-12-26",
+          "items": [
+            "Rajah is a driver, and his ears fly"
+          ]
+        },
         {
           "version": "1.0",
           "date": "2026-12-25",
