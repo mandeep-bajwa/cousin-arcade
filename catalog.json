@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 49,
+  "rev": 51,
   "launcher": {
     "version": "1.6.0",
     "shell": 1,
@@ -101,15 +101,22 @@
         "path": "art/cinderwake.jpg",
         "sha256": "5432b16f198b41e5e6411049cbdedd91961f5108bca8301ede6a21b53b4c0d9a"
       },
-      "version": "1.5.3",
+      "version": "1.5.4",
       "package": {
-        "path": "packages/cinderwake-1.5.3.zip",
-        "sha256": "002e1c307fa3ac6b9074ba4c3bf2cf5ca14c291deec54cebded42fc3bb14679a",
-        "size": 948021
+        "path": "packages/cinderwake-1.5.4.zip",
+        "sha256": "728568ad2130236893e3cd654fa43404c1edf8b5c740459bf80610205e18adec",
+        "size": 948428
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.5.4",
+          "date": "2026-12-26",
+          "items": [
+            "Mouse look is smooth: an even hand gives an even turn. It now reads the mouse directly, so if it feels faster or slower, change Look speed in Settings"
+          ]
+        },
         {
           "version": "1.5.3",
           "date": "2026-12-26",
@@ -199,15 +206,22 @@
         "path": "art/rubber-regime.jpg",
         "sha256": "d21b2bf104371e96ab3a4d2819c2097ac225bcd8795bbc151e786ff12d566ddd"
       },
-      "version": "1.6.1",
+      "version": "1.6.2",
       "package": {
-        "path": "packages/rubber-regime-1.6.1.zip",
-        "sha256": "ca86eef0da56f2eee348bd82f272aebf0ef830eaaec946784793c74e9fa41a68",
-        "size": 321850
+        "path": "packages/rubber-regime-1.6.2.zip",
+        "sha256": "c2d706897e59b0d2f83f0dc5c6a0279a00aeeb93a7170960ae44b098f25617bf",
+        "size": 322157
       },
       "added": "2026-12-25",
       "updated": "2026-12-26",
       "notes": [
+        {
+          "version": "1.6.2",
+          "date": "2026-12-26",
+          "items": [
+            "Mouse look is smooth: an even hand gives an even turn. It now reads the mouse directly, so if it feels faster or slower, change it in Settings"
+          ]
+        },
         {
           "version": "1.6.1",
           "date": "2026-12-26",

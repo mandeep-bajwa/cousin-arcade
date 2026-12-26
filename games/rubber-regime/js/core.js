@@ -93,7 +93,8 @@ class DrawSet {
 }
 
 /* ---------- the shared stage ---------- */
-const lockMouse = () => { try { const p = $('gl').requestPointerLock(); p && p.catch && p.catch(() => { }); } catch (e) { } };
+/* straight from the mouse, without the speed curve and the jumps that Windows adds */
+const lockMouse = () => { const g = $('gl'), plain = () => { try { const p = g.requestPointerLock(); p && p.catch && p.catch(() => { }); } catch (e) { } }; try { const p = g.requestPointerLock({ unadjustedMovement: true }); p && p.catch && p.catch(e => { if (e && e.name === 'NotSupportedError') plain(); }); } catch (e) { plain(); } };
 const G = { mode: null, shake: 0, slow: 1, fx: [], words: [], time: 0, paused: false, focus: new THREE.Vector3(), span: 40 };
 G.boot = () => {
   const r = G.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
@@ -206,7 +207,7 @@ const In = {
     addEventListener('pointermove', e => { this.ex = e.clientX; this.ey = e.clientY; this.win = e.pointerType !== 'touch'; this.ui = e.target !== $('gl'); }); document.documentElement.addEventListener('pointerleave', () => { this.win = false; });
     const c = $('gl');
     c.addEventListener('pointerdown', e => { this.touch = e.pointerType === 'touch'; this.x = e.clientX; this.y = e.clientY; this.b[e.button] = 1; this.bhit[e.button] = 1; this.shift = e.shiftKey; try { c.setPointerCapture(e.pointerId); } catch (_) { } snd.init(); e.preventDefault(); document.activeElement && document.activeElement.blur(); window.focus(); });
-    c.addEventListener('pointermove', e => { this.dx += e.movementX || 0; this.dy += e.movementY || 0; if (!document.pointerLockElement) { this.x = e.clientX; this.y = e.clientY; } this.inside = true; });
+    c.addEventListener('pointermove', e => { const n = Math.hypot(e.movementX || 0, e.movementY || 0); if (n < 420 || n < (this.big || 0) * 14 + 260) { this.big = (this.big || 0) + (n - (this.big || 0)) * .2; this.dx += e.movementX || 0; this.dy += e.movementY || 0; } if (!document.pointerLockElement) { this.x = e.clientX; this.y = e.clientY; } this.inside = true; });
     c.addEventListener('pointerup', e => { this.b[e.button] = 0; this.bup[e.button] = 1; });
     c.addEventListener('pointercancel', () => { this.b = [0, 0, 0]; });
     c.addEventListener('pointerleave', () => { this.inside = false; });
