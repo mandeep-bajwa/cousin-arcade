@@ -11,6 +11,7 @@ func ready_() -> void: pass
 func told(_c: Array) -> void: pass
 func frame(_f: Array, _dt: float) -> void: pass
 func _ready() -> void:
+	if DisplayServer.get_name() == "headless": get_window().size = Vector2i(1920, 1080)
 	get_tree().auto_accept_quit = false; var t0 := Time.get_ticks_msec(); add_child(host); add_child(page); add_child(ui); host.ui = ui; ui.host = host; ui.layer = 20; host.command.connect(act); add_child(cam); cam.current = true; ui.look.merge(look, true)
 	host.boot(["res://core/canvas.js", "res://core/dom.js"]); gfx.still = true; add_child(gfx); gfx.start(host); Mats.gl = gfx.gl; scene(); page.key = facekey; host.more(scripts); page.start(host, faces()); host.js("page", [FileAccess.get_file_as_string("res://js/page.html.txt")]); host.js("setup", [arg("name"), arg("room")]); host.more(after_); ready_()
 	if arg("js"): host.js("hook", JSON.parse_string("[" + arg("js") + "]")); host.take()
@@ -37,7 +38,7 @@ func _input(e: InputEvent) -> void:
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST:
 		if host.vm: host.js("leaving")
-		host.take(); host.poll(); host.flush(); get_tree().quit()
+		host.take(); host.poll(); host.leave()
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and host.vm and not testing(): host.js("blurred", [])
 func pads() -> void:
 	var L := []; for d in Input.get_connected_joypads(): var B := []; for b: int in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, -4, -5, JOY_BUTTON_BACK, JOY_BUTTON_START, JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]: B.append(1 if (Input.is_joy_button_pressed(d, b) if b >= 0 else Input.get_joy_axis(d, -b) > .4) else 0)
@@ -52,13 +53,13 @@ func check() -> void:
 	if arg("do"):
 		var t := ticks / 60.0 if testing() else host.now() / 1000.0
 		while steps.size() and t >= float(steps[0][0]):
-			var q: Array = steps.pop_front(); print("do ", q); if q[1] == "quit": report(); get_tree().quit()
+			var q: Array = steps.pop_front(); print("do ", q); if q[1] == "quit": report(); host.leave(); return
 			elif q[1] == "key": host.js("keyev", [int(q[3]), q[2], q[2], 0, 0])
 			elif q[1] == "mouse": host.js("mouse", q.slice(2))
 			elif q[1] == "click": for k in ["move", "down", "up"]: host.js("mouse", [k, q[2], q[3], q[4] if q.size() > 4 else 0, 0, 0, 0])
 			else: print("js ", JSON.stringify(host.js("hook", q.slice(1)))); host.take()
 	if shots.size() >= 2:
-		if ticks == int(shots[1]) - 2: drawing(true)
+		if ticks == int(shots[1]) - (int(arg("warm")) if arg("warm") else 2): drawing(true)
 		elif ticks == int(shots[1]): var n: String = shots[0]; shots = shots.slice(2); await keep(n); drawing(false); if shots.is_empty(): report(); get_tree().quit()
 	elif "--laps" in OS.get_cmdline_user_args() and ticks >= (int(arg("ticks")) if arg("ticks") else 1800): report(); print("finished ", JSON.stringify(host.js("hook", ["info"]))); get_tree().quit()
 func report() -> void:

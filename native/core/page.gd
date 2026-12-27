@@ -41,8 +41,13 @@ func paint(p: Control, L: Array) -> void:
 			"t": text(p, Vector2(o[1], o[2]), str(o[3]), float(o[4]), o[5], col(o[6]), float(o[7]), o[8], float(o[9]))
 			"c": var t := canvas(int(o[1]), int(o[2]), int(o[10]), int(o[11])); if t: picture(p, t, Rect2(o[3], o[4], o[5], o[6]), int(o[7]), float(o[8]))
 			"m": var t: Texture2D = pictures.get(o[1]); if t: picture(p, t, Rect2(o[2], o[3], o[4], o[5]), 1 if o[7] == "cover" else 2, float(o[6]))
+			"s": var t := svg(str(o[1])); if t: p.draw_texture_rect(t, Rect2(o[2], o[3], o[4], o[5]), false, Color(1, 1, 1, o[6]))
 			"x": p.draw_set_transform_matrix(Transform2D(0, Vector2(o[1], o[2])) * Transform2D(float(o[4]), Vector2.ONE * float(o[3]), 0, Vector2.ZERO) * Transform2D(0, -Vector2(o[1], o[2])))
 			"X": p.draw_set_transform_matrix(Transform2D())
+## a small drawing, kept once it was made
+func svg(q: String) -> Texture2D:
+	if not tex.has(q): var im := Image.new(); tex[q] = ImageTexture.create_from_image(im) if im.load_svg_from_string(q, 2.0) == OK else null
+	return tex[q]
 func boxed(p: Control, o: Array) -> void:
 	var r := Rect2(o[1], o[2], o[3], o[4]); var s := StyleBoxFlat.new(); s.bg_color = col(o[6]); s.draw_center = o[6] != null; var c: Array = o[5]; s.corner_radius_top_left = int(c[0]); s.corner_radius_top_right = int(c[1]); s.corner_radius_bottom_right = int(c[2]); s.corner_radius_bottom_left = int(c[3]); s.anti_aliasing_size = .8; s.corner_detail = 10
 	if o[8]:
@@ -76,6 +81,7 @@ func text(p: Control, at: Vector2, t: String, fs: float, k: Variant, c: Color, s
 		if float(q[2]) > 0.0: p.draw_string_outline(f, Vector2(at.x, y) + d, t, 0, -1, n, int(q[2]), Color(col(q[4]), col(q[4]).a * .5))
 		p.draw_string(f, Vector2(at.x, y) + d, t, 0, -1, n, col(q[4]))
 	p.draw_string(f, Vector2(at.x, y), t, 0, -1, n, c); if line: var ly := y + 3 if line > 0 else at.y; p.draw_line(Vector2(at.x, ly), Vector2(at.x + absf(line), ly), c, maxf(1, fs / 14))
+func canvas_by(id: int) -> Texture2D: return tex[id][0] if tex.has(id) else null
 func canvas(id: int, ver: int, w: int, h: int) -> Texture2D:
 	var e: Variant = tex.get(id); if e and e[1] == ver and e[0].get_width() == w: return e[0]
 	var b := host.vm.floats("#%d" % id).to_byte_array(); if b.size() != w * h * 4: return e[0] if e else null
@@ -114,8 +120,17 @@ func sketch(p: Control, L: Array) -> void:
 				var fs := maxi(1, roundi(o[4])); var f := font(key.call(o[5], int(o[11])) if key.is_valid() else o[5]); var w := f.get_string_size(o[1], 0, -1, fs).x; var x: float = -w * [0, 1, .5][int(o[7])]; var y: float = [0.0, f.get_ascent(fs), (f.get_ascent(fs) - f.get_descent(fs)) / 2, -f.get_descent(fs), f.get_ascent(fs) * .85][int(o[8])]; p.draw_set_transform(Vector2(o[2], o[3]), float(o[9])); if float(o[10]) > 0.0: p.draw_string_outline(f, Vector2(x, y), o[1], 0, -1, fs, roundi(o[10]), col(o[6]))
 				else: p.draw_string(f, Vector2(x, y), o[1], 0, -1, fs, col(o[6]))
 				p.draw_set_transform(Vector2.ZERO)
+			"B": var X: float = o[1]; var Y: float = o[2]; var w: float = o[3]; var k: float = o[5]; p.draw_rect(Rect2(X - w / 2 - k, Y - k, w + 2 * k, 5 * k), Color(.08, .05, .08, .8)); var v: float = w * float(o[4]); if v > 0.0: p.draw_rect(Rect2(X - w / 2, Y, v, 3 * k), col(o[6])); p.draw_rect(Rect2(X - w / 2, Y, v, k), Color(1, 1, 1, .4))
+				for q in 3: p.draw_rect(Rect2(X - w / 2 + w * (q + 1) / 4.0 - .4 * k, Y, .8 * k, 3 * k), Color(.08, .05, .08, .75))
+			"q": var t := canvas(int(str(o[1]).substr(1)), int(o[2]), int(o[3]), int(o[4])); if t: var a: Array = o[5]; p.draw_set_transform_matrix(Transform2D(Vector2(a[0], a[1]), Vector2(a[2], a[3]), Vector2(a[4], a[5]))); p.draw_texture_rect(t, Rect2(o[6], o[7], o[8], o[9]), false, Color(1, 1, 1, o[10])); p.draw_set_transform(Vector2.ZERO)
+			"g": glowing(p, o)
 			"i": var t: Texture2D = pictures.get(o[1]) if not str(o[1]).begins_with("#") else canvas(int(str(o[1]).substr(1)), int(o[2]), int(o[5]), int(o[6])); if t: p.draw_set_transform(Vector2(o[7], o[8]), float(o[12])); p.draw_texture_rect_region(t, Rect2(0, 0, o[9], o[10]), Rect2(o[3], o[4], o[5], o[6]), Color(1, 1, 1, o[11])); p.draw_set_transform(Vector2.ZERO)
 var key: Callable
+## a round fade: [g, centre, radii, stops, box]
+func glowing(p: Control, o: Array) -> void:
+	var k := "g" + JSON.stringify(o[3]) + str(o[4]); if not tex.has(k): var t := GradientTexture2D.new(); var q := Gradient.new(); q.offsets = PackedFloat32Array(o[3].map(func(s: Array) -> float: return lerpf(o[4], 1.0, s[0]))); q.colors = PackedColorArray(o[3].map(func(s: Array) -> Color: return col(s[1]))); t.gradient = q; t.width = 256; t.height = 256; t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(.5, .5); t.fill_to = Vector2(1, .5); if tex.size() > 900: tex.clear()
+		tex[k] = t
+	var c := Vector2(o[1][0], o[1][1]); var r: float = o[2]; var b := Rect2(o[5][0], o[5][1], o[5][2], o[5][3]); var out := b.intersection(Rect2(c - Vector2(r, r), Vector2(r, r) * 2)); if out.has_area(): p.draw_texture_rect_region(tex[k], out, Rect2((out.position - c + Vector2(r, r)) / (2 * r) * 256, out.size / (2 * r) * 256))
 static func pts(a: Array) -> PackedVector2Array: var P := PackedVector2Array(); P.resize(a.size() / 2); for i in P.size(): P[i] = Vector2(a[i * 2], a[i * 2 + 1])
 	return P
 

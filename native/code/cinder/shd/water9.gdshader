@@ -1,0 +1,6 @@
+shader_type spatial; render_mode unshaded, depth_draw_always, cull_disabled, shadows_disabled;
+#include "res://shd/com.gdshaderinc"
+uniform sampler2D gndT : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D wavT : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 cw; uniform vec3 sk; uniform vec3 sl; varying vec3 p; varying float d; void vertex() { p = VERTEX; d = CUSTOM0.x; }
+void fragment() { vec2 u = p.xz; float tm9 = clk9.x; vec2 n = (texture(wavT, u * .09 + tm9 * vec2(.012, .008)).xy + texture(wavT, u.yx * .21 - tm9 * vec2(.014, -.017)).xy - 1.0) * .42 + (texture(wavT, u * .62 + tm9 * vec2(.035, .02)).xy - .5) * .3; vec3 N = normalize(vec3(n.x, 1.0, n.y)), V = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz); float f = .03 + .97 * pow(1.0 - max(0.0, dot(N, V)), 4.0); vec3 H = normalize(V + sun9.xyz); float s = pow(max(0.0, dot(N, H)), 240.0) * 9.0; vec3 R = reflect(-V, N); vec3 rf = mix(sk * 1.1, sl, clamp(R.y, 0.0, 1.0)); float dk = smoothstep(.0, .3, d); vec3 c = mix(cw * 3.0 + vec3(.03, .13, .13), cw * 1.5 + vec3(.003, .028, .042), dk); float fo = (1.0 - smoothstep(.012, .06, d + (texture(gndT, u * .7 + tm9 * .02).b - .5) * .09)) * .45; c = mix(c, rf, clamp(f * 1.3 + .2, 0.0, 1.0)) + sky9.rgb * s + vec3(.55, .6, .62) * fo; ALBEDO = c; ALPHA = smoothstep(-.005, .06, d) * .97; FOG = fog9(p, CAMERA_POSITION_WORLD); }

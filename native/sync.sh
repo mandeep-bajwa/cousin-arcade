@@ -20,3 +20,5 @@ linux.x86_64 = "webrtc.so"
 windows.x86_64 = "webrtc.dll"
 macos = "webrtc.dylib"
 X
+[ -d code/$P/shd ] && mkdir -p $P/shd && cp code/$P/shd/* $P/shd/
+exit 0

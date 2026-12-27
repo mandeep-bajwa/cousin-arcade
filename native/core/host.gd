@@ -40,9 +40,16 @@ func act(c: Array) -> void:
 		"put": ui.put(c[1], c[2])
 		"clip": DisplayServer.clipboard_set(c[1])
 		"open": OS.shell_open(c[1])
-		"quit": flush(); get_tree().quit()
+		"quit": leave()
 		"ws", "wst", "wsx", "rtc", "rtcx", "sdp", "ice", "dc", "dcb": net(c)
 		_: command.emit(c)
+## Out for good. A connection that is still closing must not keep the program alive: a small watchman ends it after two seconds.
+func leave() -> void:
+	flush(); for n: int in rtc.keys(): if not rtc[n].dead: rtc[n].p.close()
+	for n: int in ws.keys(): ws[n].s.close()
+	if online: var t := Thread.new(); t.start(func() -> void: OS.delay_msec(2000); OS.kill(OS.get_process_id())); set_meta("watch", t)
+	print("leaving"); get_tree().quit()
+var online := false
 func flush() -> void:
 	dirty = 0.0; var f := FileAccess.open(save_file + ".new", FileAccess.WRITE); if f: f.store_string(JSON.stringify(saves)); f.close(); DirAccess.rename_absolute(ProjectSettings.globalize_path(save_file + ".new"), ProjectSettings.globalize_path(save_file))
 func _notification(w: int) -> void:
@@ -62,6 +69,7 @@ func net(c: Array) -> void:
 			else: ws[n].q.append(c[2])
 		"wsx": if ws.has(n): ws[n].s.close(); ws.erase(n)
 		"rtc":
+			online = true
 			var p := WebRTCPeerConnection.new(); p.initialize({ "iceServers": ICE }); var o := { p = p, ch = null, was = 0, dead = false, t = Time.get_ticks_msec(), full = 0, raw = c.size() > 5 and bool(int(c[5])) }; rtc[n] = o
 			p.session_description_created.connect(func(type: String, sdp: String) -> void: p.set_local_description(type, sdp); news(["sdp", n, type, sdp]))
 			p.ice_candidate_created.connect(func(m: String, i: int, name: String) -> void: news(["ice", n, m, i, name]))
