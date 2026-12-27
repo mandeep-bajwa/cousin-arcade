@@ -37,3 +37,5 @@ func around(p: String) -> void:
 	place = p; if p: amb.stream = ring("l_%s0" % p); amb.play()
 	else: amb.stop()
 	levels(vol, mus)
+## a signal the game describes itself: wave, from, to, seconds, loudness
+func beep(w: int, a: float, b: float, d: float, v: float) -> void: var k := "b%d_%d_%d_%d" % [w, a / 10, b / 10, d * 50]; tones[k] = [[w, maxf(20, a), maxf(20, b), d, minf(1.0, .8), 0]]; play(k, v * 2.2, 1.0, 20)

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 77,
+  "rev": 81,
   "launcher": {
     "version": "1.8.1",
     "shell": 1,
@@ -541,12 +541,19 @@
       ],
       "package": {
         "path": "packages/sukhu-speedway-next-0.6.zip",
-        "sha256": "67a486105e38c9e4342adf2508dfc0979f8d6454c38fd251ad5f90d3e77b47a0",
-        "size": 8630841
+        "sha256": "8ffe26b4451d6b83dd1708446f689515432db731e338eddd923eea49cb830a2c",
+        "size": 6172138
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "0.6",
+          "date": "2026-12-27",
+          "items": [
+            "Now on the Mac too, with a clearer picture on weak graphics cards."
+          ]
+        },
         {
           "version": "0.6",
           "date": "2026-12-27",
@@ -623,12 +630,19 @@
       ],
       "package": {
         "path": "packages/rubber-regime-next-0.5.zip",
-        "sha256": "119e1b5e085d868ec1e58c37e99a88ca4d4c64d15149acda584ac85eaaa4ee9d",
-        "size": 8705884
+        "sha256": "d19395d91e38f124c5999899b66daf674cba7b0a5e69f5d4f04009455d852604",
+        "size": 6246674
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Rubber Regime rebuilt in a full game engine, for Windows and Mac."
+          ]
+        },
         {
           "version": "0.5",
           "date": "2026-12-27",
@@ -683,8 +697,8 @@
       ],
       "package": {
         "path": "packages/thawbreakers-next-0.5.zip",
-        "sha256": "dfb90593bf464d6816c2492030af114c2cbee17dd766106547d4aac875448c0b",
-        "size": 8527452
+        "sha256": "967ddde28410361f703e3df3149ee410b2d19001f0a68b9d1879f81e925f9f52",
+        "size": 6068321
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
@@ -694,6 +708,67 @@
           "date": "2026-12-27",
           "items": [
             "Thawbreakers rebuilt in a full game engine, for Windows and Mac."
+          ]
+        },
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Thawbreakers rebuilt in a full game engine, for Windows and Mac."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cousin-crossfire-next",
+      "name": "Cousin Crossfire: New Engine",
+      "tagline": "The same feud, now with real craters.",
+      "about": "Cousin Crossfire rebuilt in a full game engine, with everything the first version does: all six battlefields, every shell, the depot, bets, air support, teams, replays, the garage, and tables for up to eight. The ground is solid now, so craters stay dug, and graphics settings run from Lowest to Ultra.\n\nTables are shared with the first version, so anyone can join anyone. Press F3 to see the frame rate and F11 to switch between a window and the full screen.",
+      "players": "1 to 8 players, online or on this computer",
+      "color": "#8fc3cf",
+      "ink": "#12303a",
+      "room": {
+        "link": "#{code}",
+        "code": "^[A-Z2-9]{5}$",
+        "hint": "Codes have five characters."
+      },
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/cousin-crossfire-next/",
+      "art": {
+        "path": "art/cousin-crossfire-next.jpg",
+        "sha256": "c78c4f625ca9d941d1323eb51145e4455ca1e7b676d2cb803cc79d280b08c84b"
+      },
+      "version": "0.5",
+      "native": {
+        "win32": {
+          "engine": "godot-win",
+          "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
+        }
+      },
+      "packs": [
+        "cousin-crossfire-next-art1",
+        "cousin-crossfire-next-art2",
+        "cousin-crossfire-next-art3",
+        "cousin-crossfire-next-art4",
+        "godot-win",
+        "godot-mac"
+      ],
+      "package": {
+        "path": "packages/cousin-crossfire-next-0.5.zip",
+        "sha256": "4cd866543a79dc4a0d6b1ebd13e3f9f2bfe8782669e7b5ca65a58f111c81c5fb",
+        "size": 6092163
+      },
+      "updated": "2026-12-27",
+      "added": "2026-12-27",
+      "notes": [
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Cousin Crossfire rebuilt in a full game engine, for Windows and Mac."
           ]
         }
       ]
@@ -759,6 +834,30 @@
       "native": 1,
       "os": "darwin"
     },
+    "cousin-crossfire-next-art1": {
+      "path": "packages/native-cousin-crossfire-next-art1-8ebf68b0.zip",
+      "sha256": "8ebf68b01c8fd888a23da153c184fdedd91a8f90cbe39dc79253e3c3b1f72930",
+      "size": 72119952,
+      "native": 1
+    },
+    "cousin-crossfire-next-art2": {
+      "path": "packages/native-cousin-crossfire-next-art2-3a4d0098.zip",
+      "sha256": "3a4d00984bfea4b40000241289df3c5ffe6a0080247ce74937f49862dc07f84f",
+      "size": 72254125,
+      "native": 1
+    },
+    "cousin-crossfire-next-art3": {
+      "path": "packages/native-cousin-crossfire-next-art3-c4779ce3.zip",
+      "sha256": "c4779ce315c58a0275793e1980b6d20c03522f55a99976f72dcf6862bea1d444",
+      "size": 68089062,
+      "native": 1
+    },
+    "cousin-crossfire-next-art4": {
+      "path": "packages/native-cousin-crossfire-next-art4-01c743c3.zip",
+      "sha256": "01c743c3ed23a2e6a0611f71ebb6f508e14e532f3cf49ba3aa321f37b73313e7",
+      "size": 10487911,
+      "native": 1
+    },
     "thawbreakers-next-art1": {
       "path": "packages/native-thawbreakers-next-art1-ff786e38.zip",
       "sha256": "ff786e38a6c4b311a9b3159999bea68aa4192c616a06aa6369a2ed93fe2226ee",
@@ -769,6 +868,30 @@
       "path": "packages/native-thawbreakers-next-art2-bf465362.zip",
       "sha256": "bf465362f23193ce2a0871f65fc75d850205d0638e1760ba01136532110d935c",
       "size": 33501828,
+      "native": 1
+    },
+    "rubber-regime-next-art1": {
+      "path": "packages/native-rubber-regime-next-art1-57e724da.zip",
+      "sha256": "57e724da07028a333cc675790063f915b69f209dad87bfdcc073d24600f43feb",
+      "size": 74940204,
+      "native": 1
+    },
+    "rubber-regime-next-art2": {
+      "path": "packages/native-rubber-regime-next-art2-80a60485.zip",
+      "sha256": "80a60485bf6fda1b9d45831ad8d7ff91904ffad6c82bbf58979a7c4c8c11ca0e",
+      "size": 61040573,
+      "native": 1
+    },
+    "rubber-regime-next-art3": {
+      "path": "packages/native-rubber-regime-next-art3-bd0e1448.zip",
+      "sha256": "bd0e14483c2c625b8128d651ca314cefe45c833157b6d396ed9558ea1d220163",
+      "size": 63005331,
+      "native": 1
+    },
+    "rubber-regime-next-art4": {
+      "path": "packages/native-rubber-regime-next-art4-7ebe84fc.zip",
+      "sha256": "7ebe84fc8557bd8fc8067b933ba505b5b3cf98551a6a1d4d2a0f1766b211c904",
+      "size": 30940826,
       "native": 1
     },
     "sukhu-speedway-next-art1": {
@@ -805,30 +928,6 @@
       "path": "packages/native-sukhu-speedway-next-art6-2b96c599.zip",
       "sha256": "2b96c59960653cf879a4e58cbdaa3e6e73759a38a3301de7f778986011285f98",
       "size": 57602571,
-      "native": 1
-    },
-    "rubber-regime-next-art1": {
-      "path": "packages/native-rubber-regime-next-art1-57e724da.zip",
-      "sha256": "57e724da07028a333cc675790063f915b69f209dad87bfdcc073d24600f43feb",
-      "size": 74940204,
-      "native": 1
-    },
-    "rubber-regime-next-art2": {
-      "path": "packages/native-rubber-regime-next-art2-80a60485.zip",
-      "sha256": "80a60485bf6fda1b9d45831ad8d7ff91904ffad6c82bbf58979a7c4c8c11ca0e",
-      "size": 61040573,
-      "native": 1
-    },
-    "rubber-regime-next-art3": {
-      "path": "packages/native-rubber-regime-next-art3-bd0e1448.zip",
-      "sha256": "bd0e14483c2c625b8128d651ca314cefe45c833157b6d396ed9558ea1d220163",
-      "size": 63005331,
-      "native": 1
-    },
-    "rubber-regime-next-art4": {
-      "path": "packages/native-rubber-regime-next-art4-7ebe84fc.zip",
-      "sha256": "7ebe84fc8557bd8fc8067b933ba505b5b3cf98551a6a1d4d2a0f1766b211c904",
-      "size": 30940826,
       "native": 1
     }
   }

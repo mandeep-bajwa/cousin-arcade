@@ -61,6 +61,16 @@ func check() -> void:
 		if ticks == int(shots[1]) - 2: drawing(true)
 		elif ticks == int(shots[1]): var n: String = shots[0]; shots = shots.slice(2); await keep(n); drawing(false); if shots.is_empty(): report(); get_tree().quit()
 	elif "--laps" in OS.get_cmdline_user_args() and ticks >= (int(arg("ticks")) if arg("ticks") else 1800): report(); print("finished ", JSON.stringify(host.js("hook", ["info"]))); get_tree().quit()
-func report() -> void: var k := cost.slice(30); k.sort(); if k.size(): print("tick typical ", k[k.size() / 2] / 1000.0, " ms, slowest hundredth ", k[k.size() * 99 / 100] / 1000.0, " worst ", k[-1] / 1000.0, "   rules ", part[0] / 1000.0 / ticks, " page ", part[1] / 1000.0 / ticks, " shapes ", part[2] / 1000.0 / ticks)
+func report() -> void:
+	if "--heavy" in OS.get_cmdline_user_args(): heavy()
+	var k := cost.slice(30); k.sort(); if k.size(): print("tick typical ", k[k.size() / 2] / 1000.0, " ms, slowest hundredth ", k[k.size() * 99 / 100] / 1000.0, " worst ", k[-1] / 1000.0, "   rules ", part[0] / 1000.0 / ticks, " page ", part[1] / 1000.0 / ticks, " shapes ", part[2] / 1000.0 / ticks)
+## --heavy: what costs the most triangles
+func heavy() -> void:
+	var L := []; for q: Node in find_children("*", "GeometryInstance3D", true, false):
+		var m: Mesh = null; var n := 1; if q is MeshInstance3D: m = q.mesh
+		elif q is MultiMeshInstance3D and q.multimesh: m = q.multimesh.mesh; n = q.multimesh.visible_instance_count if q.multimesh.visible_instance_count >= 0 else q.multimesh.instance_count
+		elif q is GPUParticles3D: m = q.draw_pass_1; n = q.amount
+		if m: L.append([m.get_faces().size() / 3 * n, n, str(q.get_path()), q.is_visible_in_tree()])
+	L.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0]); for a: Array in L.slice(0, 14): print("heavy ", a)
 func keep(f: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(f); print("saved ", f, " draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 func drawing(on: bool) -> void: RenderingServer.render_loop_enabled = on; get_viewport().disable_3d = not on

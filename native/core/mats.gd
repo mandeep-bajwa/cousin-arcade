@@ -19,7 +19,7 @@ static func avg(n: String) -> Vector3:
 ## the old renderer forgets that a picture holds colours when it is handed to a function: say it again
 static func old(code: String) -> String:
 	if not gl: return code
-	var r := RegEx.new(); r.compile("\\b(two|away|tri)\\([a-z]C,"); var out := ""; var at := 0
+	var r := RegEx.new(); r.compile("\\b(two|away|tri|flat9)\\([a-z]C,"); var out := ""; var at := 0
 	for m in r.search_all(code):
 		var i := m.get_start(); if i < at: continue
 		var k := m.get_end(); var d := 1

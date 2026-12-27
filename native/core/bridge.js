@@ -66,3 +66,4 @@
   G.uiev = (name, i, v) => { const f = H.get(name)?.[i]; if (f) f(v); };
   G.put = (id, o) => cmd('put', id, o); // change one thing on the screen without describing it all again
 })();
+globalThis.crypto ||= { getRandomValues(a) { const m = 2 ** (8 * a.BYTES_PER_ELEMENT); for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * m); return a; }, randomUUID() { return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)); } };
