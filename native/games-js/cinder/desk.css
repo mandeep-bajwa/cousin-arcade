@@ -1,0 +1,16 @@
+/* laid out for a computer screen: columns side by side, nothing meant for thumbs */
+button{font-size:16px}.sheet{padding:24px}.sheet>div{padding:26px 32px;width:min(720px,100%)}.sheet p{font-size:17px}.opt b{font-size:17px}.opt span{font-size:14.5px;line-height:1.3}.sheet h3{font-size:24px;margin:16px 0 8px}.sheet h3:first-child{margin-top:0}
+.sheet.big9>div{width:min(1260px,100%)}.cols9{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;align-items:start}
+.foot{bottom:-24px;padding:16px 0 20px;justify-content:flex-end}.foot button{flex:0 0 240px;font-size:18px;min-height:52px}
+#front{padding:44px 60px;gap:16px}#front h1{font-size:124px}#front>p{font-size:20px}#pick{width:560px;max-width:none;margin-top:30px;gap:10px}#pick button{min-height:56px;font-size:19px;text-align:left;padding:6px 22px}#campB,#galB{grid-column:auto}#cont,#learn,#backR,#galC,#quitB{grid-column:1/3}
+#side canvas{width:96px;height:66px}#setup .opt button{padding:8px 12px}#maps button{padding:6px 8px}#maps span{font-size:13.5px}#style{grid-template-columns:repeat(3,minmax(0,1fr))}#maps{gap:8px}
+#missions{grid-template-columns:repeat(3,minmax(0,1fr))}#missions b,#ops b{font-size:18px}#missions span,#ops span{font-size:15px}
+#guideL{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}#guideL h3,#guideL>p{grid-column:1/4}.entry{align-items:start;padding:10px 0}.entry span{font-size:14.5px}
+#setts>div{width:min(1020px,100%)}#optL{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.orow .opt button{padding:9px 8px}
+#halt .cols9{grid-template-columns:1fr 1.25fr}#halt dl{font-size:15.5px;gap:8px 16px}#halt .row button{min-height:50px}#halt h3{margin-top:0}
+#lobby>div{width:min(720px,100%)}#lobby.room9>div{width:min(1260px,100%)}#lobby .foot button,#lobby #goR{flex:0 0 220px}#lobby.room9 #seats{grid-template-columns:1fr 1fr}#mapR{grid-template-columns:repeat(4,minmax(0,1fr))}#joinF button{min-width:140px}#newR{width:100%}
+#end>div{width:min(900px,100%)}#sums{grid-template-columns:repeat(4,1fr)}
+#top{padding:7px 18px;gap:28px}.st>span{font-size:14px}#top b{font-size:19px}#top #time{font-size:17px}
+#what{font-size:16px}#acts button{padding:6px 14px}#tabs button{font-size:15px;min-height:44px}.make b{font-size:14px}.make small{font-size:12.5px}#log p{font-size:15.5px}#talk span,#coach p{font-size:17px}#talk,#coach{max-width:620px}
+#squads button{width:60px;min-height:54px}#squads small{font-size:12.5px}#keyH{font-size:16px}#dInfo{font-size:15px;width:320px}#dInfo b{font-size:20px}#dTop{width:168px}#bSp{width:84px;height:84px;font-size:15px}
+#gPan p{font-size:16px}#gLog p{font-size:15.5px}#gTop b{font-size:20px}#gTop div{font-size:14px}#gShI{width:min(680px,100%)}

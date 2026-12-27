@@ -1,0 +1,8 @@
+/* laid out for a computer screen */
+#menu{padding:24px 60px}#menu>div{width:min(100%,980px)}#menu h1{font-size:88px}#menu .lead{font-size:20px;margin:20px 0}
+.modes9{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mode{margin:0;padding:18px 20px;align-content:start}.mode h2{font-size:27px}.mode p{font-size:15.5px}.mode .go{min-width:108px;min-height:58px;font-size:19px}.seg button{font-size:15px}.seg .go,.mode .seg .go{min-height:46px;font-size:16px}
+#menu .row{margin-top:16px;gap:12px}#menu .row button{min-height:50px;font-size:17px;padding:8px 24px}
+.sheet>div{padding:30px 34px}#help>div{width:min(100%,1120px)}.keys{grid-template-columns:1fr 1fr;gap:20px 40px;font-size:16px}.keys h3{font-size:19px}#sets>div{width:min(100%,760px)}.set label,.set>div{grid-template-columns:260px 1fr}#lob>div{width:min(100%,900px)}#lob ul{grid-template-columns:1fr 1fr}#pau>div{width:min(100%,460px)}#pau .row{flex-direction:column;align-items:stretch}.sheet .row button,#hX,#vX{min-height:50px;font-size:17px;min-width:150px}
+#war{width:264px}.it{font-size:13.5px}#goals{font-size:15px;max-width:300px}#selbar,#fpk{font-size:15px}
+#war{width:300px}.it{min-height:86px}.it img{height:46px}.it u{display:block;text-decoration:none;font-size:12px;line-height:1.1;padding:4px 2px 0;white-space:nowrap}.it b{padding:1px 0 4px;font-size:13.5px;color:var(--yel)}.it.rdy b{color:var(--ink)}@media(max-height:840px){.it{min-height:70px}.it img{height:38px}}
+@media(max-height:840px){#mm{width:62%}.it{min-height:80px}.it img{height:38px}#raid,#fist{min-height:34px}}

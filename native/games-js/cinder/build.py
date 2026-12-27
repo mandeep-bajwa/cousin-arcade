@@ -80,9 +80,24 @@ g = swap(g, "const g = GX, r = cv.getBoundingClientRect()", "const g = GX, r = c
 art = {'mean': json.load(open('/home/claude/godot/rubber/art/tex/mean.json')) if os.path.exists('/home/claude/godot/rubber/art/tex/mean.json') else {}, 'rocks': json.load(open(S + 'art/mesh/rocks.json'))}
 room = open(S + 'room.js').read()
 open(O + 'pre.js.txt', 'w').write(me('pre.js') + room.replace('var LOCALROOM =', 'globalThis.LOCALROOM =', 1) + '\nglobalThis.ART9 = ' + json.dumps(art, separators=(',', ':')) + '; globalThis.THUMB9 = ' + json.dumps(Image.open('/home/claude/godot/cinder/art/pic/thumb0.png').size) + ';')
+# a computer has a mouse, a keyboard and a wide screen
+import sys; sys.path.insert(0, '/home/claude/godot/games-js'); import pc
+g = swap(g, "['left', 'Buttons for', 'Right hand,Left hand'], ['auto', 'Fire by itself when lined up (touch)', 'Off,On'], ", ''); g = swap(g, ", ['size', 'Text size', 'Normal,Large,Largest']]", ']'); g = swap(g, "const setCls = () => { ", "const setCls = () => { opt.left = opt.auto = opt.size = 0; ")
+g = swap(g, "bt.unshift(['army', 'Army'], ['box', 'Box'])", "bt.unshift(['army', 'Army'])"); g = swap(g, "g.length ? g.length : 'Hold'", "g.length ? g.length : 'Save'"); g = swap(g, 'Select units first, then hold to save a squad', 'Select units first, then click here to save them as a squad')
+g = swap(g, 'select some units, then hold button 1 for a moment.', 'select some units, then press Ctrl and 1, or click button 1.'); g = swap(g, 'to the army you tap', 'to the army you click'); g = swap(g, 'Each tap now orders five', 'Each click now orders five'); g = swap(g, 'Each tap orders one', 'Each click orders one')
+g = g.replace('This browser is running the room, so keep this page open.', 'This computer is running the room, so keep the game open.').replace('because this browser could not', 'because this computer could not').replace('so you can close the page and', 'so you can close the game and')
+g = swap(g, "$('lobRoom').hidden = !v;", "$('lobRoom').hidden = !v; $('lobby').classList.toggle('room9', !!v);"); g = pc.words(g)
 open(O + 'game.js.txt', 'w').write("(()=>{'use strict';\n" + g + '\n' + me('hooks.js') + '\n})();')
 h = re.sub(r'<script[\s\S]*?</script>', '', page); h = re.sub(r'<link[^>]*>', '', h)
 h += '<style>input[type=range]{accent-color:#f4b93c}</style>'
 h = swap(h, '<div id="optL"', '<button id="gfxB9" style="width:100%;margin:0 0 10px">Graphics and window</button><div id="optL"')
 h = h.replace('</style>', '@media(min-width:900px){.front5 #log{top:176px!important}}</style>', 1) if False else h + '<style>@media(min-width:900px){.front5 #log{top:176px}}</style>'
+def two(h, a, m, z): i = h.index(a); j = h.index(m, i); k = h.index(z, j); return h[:i] + '<div class="cols9"><div>' + h[i:j] + '</div><div>' + h[j:k] + '</div></div>' + h[k:]
+h = two(h, '<h3>Your army</h3>', '<h3>Map</h3>', '<div class="foot"><button data-close="setup">'); h = two(h, '<ul id="goals" class="goals">', '<h3>How to play</h3>', '</div></section>\n<section id="end"')
+i = h.index('<div id="lobRoom"'); h = h[:i] + two(h[i:], '<ul id="seats">', '<div id="hostSet">', '<div class="foot"><button id="goR"')
+for k in ('setup', 'camp', 'guide'): h = swap(h, 'id="%s" class="sheet wide"' % k, 'id="%s" class="sheet wide big9"' % k)
+h = swap(h, 'id="halt" class="sheet"', 'id="halt" class="sheet big9"')
+h = cut(h, '<dt>Touch</dt>', '<dt>Direct control</dt>', '<dt>Mouse</dt><dd>Left click or drag selects, double click picks all of that type. Right click orders, right drag moves the view, the wheel zooms.</dd><dt>Squads</dt><dd>Ctrl and a number saves the selected units. The number alone recalls them, and pressing it again jumps there.</dd>'); h = swap(h, 'and tap Take control (V). Left side of the screen moves, right side looks. With a keyboard: WASD, mouse to aim', 'and click Take control (V). WASD moves, mouse to aim')
+h = cut(h, '<dt>Mouse</dt><dd>Left drag selects', '<dt>Keys</dt>', ''); h = swap(h, 'then tap the battlefield', 'then click the battlefield'); h = h.replace('Shift + number sets a group, ', '').replace('<small>Hold</small>', '<small>Save</small>')
+h = pc.words(h) + '<style>' + me('desk.css') + '</style>'
 open(O + 'page.html.txt', 'w').write(h); print('built', len(h))

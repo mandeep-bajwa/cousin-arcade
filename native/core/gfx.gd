@@ -1,7 +1,7 @@
 class_name Gfx extends Node
 ## Graphics settings: presets, single options, and an automatic mode that finds what the computer can manage.
 signal changed
-var host: Host; var env: Environment; var sun: DirectionalLight3D; var cam_far := 1.0; var gl := false; var auto_level := 3; var low_since := 0; var pace: PackedFloat32Array = []; var fps: Label; var last := 0; var scene_warm := 0.0; var auto_scale := 1.0; var gpu := 0.0; var worst := 0.0; var glow_base := .5; var no_gi := false; var still := false ## still: best edges without looking at earlier pictures, for games whose shapes change places in their lists
+var host: Host; var env: Environment; var sun: DirectionalLight3D; var cam_far := 1.0; var gl := false; var auto_level := 3; var low_since := 0; var pace: PackedFloat32Array = []; var fps: Label; var last := 0; var scene_warm := 0.0; var auto_scale := 1.0; var gpu := 0.0; var worst := 0.0; var glow_base := .5; var no_gi := false; var ui_base := 1.2; var still := false ## still: best edges without looking at earlier pictures, for games whose shapes change places in their lists
 const NAMES := ["Lowest", "Low", "Medium", "High", "Ultra"]
 ## scale of the picture, edges, shadows, bounced light, contact shadows, reflections, glow, plants, distance, particles
 const P := [
@@ -10,7 +10,7 @@ const P := [
 	{ scale = 1.0, aa = 1, shadow = 2, gi = 0, ao = 1, ssr = 0, glow = 1, plants = .7, far = .85, fx = .8 },
 	{ scale = 1.0, aa = 2, shadow = 3, gi = 0, ao = 2, ssr = 0, glow = 1, plants = 1.0, far = 1.0, fx = 1.0 },
 	{ scale = 1.0, aa = 2, shadow = 4, gi = 1, ao = 2, ssr = 1, glow = 1, plants = 1.0, far = 1.3, fx = 1.0 } ]
-var s := { mode = "auto", preset = 3, vsync = 1, cap = 0, window = 1, renderer = "", opt = {} }
+var s := { mode = "auto", preset = 3, vsync = 1, cap = 0, window = 1, renderer = "", ui = 0, opt = {} }
 var v: Dictionary = P[3]
 func start(h: Host) -> void:
 	host = h; process_mode = PROCESS_MODE_ALWAYS; gl = RenderingServer.get_current_rendering_method() == "gl_compatibility"; var j: Variant = JSON.parse_string(host.saves.get("gfx", "")) if host.saves.has("gfx") else null
@@ -24,7 +24,13 @@ func start(h: Host) -> void:
 		if a.begins_with("--gfx="): s.mode = "set"; s.preset = int(a.substr(6)); s.opt = {}; testing = true
 	if not testing: window()
 	else: s.vsync = 0
-	apply()
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--ui="): s.ui = int(a.substr(5))
+	apply(); fit(); get_window().size_changed.connect(fit)
+## Menus and words are laid out on a page 1080 tall. A big monitor shows that page large by itself; a laptop shows it small, so there everything is drawn a bit bigger.
+func fit() -> void:
+	var w := get_window(); var d := DisplayServer.screen_get_dpi() / 96.0 if OS.get_name() == "Windows" else DisplayServer.screen_get_scale(); var tall := w.size.y / clampf(d, 1.0, 3.0); var k := minf(w.size.x / 1920.0, w.size.y / 1080.0); if k <= 0.0: return
+	var f: float = clampf(1296.0 / maxf(tall, 1.0), 1.2, 1.45) / 1.2 * ui_base * [1.0, .85, 1.0, 1.15, 1.3][clampi(int(s.ui), 0, 4)]
+	f = clampf(f, .8, w.size.y / k / 730.0); if absf(w.content_scale_factor - f) > .004: w.content_scale_factor = f
 func save() -> void: host.saves["gfx"] = JSON.stringify(s); host.dirty = .4
 func bind(e: Environment, l: DirectionalLight3D) -> void: env = e; sun = l; scene_warm = 0.0; apply()
 func window() -> void:
@@ -73,6 +79,7 @@ func page(redo: Callable) -> Array:
 	var L := [line("Quality", "Automatic keeps the game near 60 frames a second. Now: %s." % NAMES[level()] if s.mode == "auto" else "Press F3 while playing to see the frame rate.", seg(["Automatic"] + NAMES + (["Your own"] if s.mode == "custom" else []), pick, set_.call(func(i: int) -> void: if i < 6: s.mode = "auto" if i == 0 else "set"; auto_scale = 1.0; s.preset = maxi(0, i - 1); if i == 0: auto_level = maxi(auto_level, 2)
 			save(); apply()))),
 		line("Window", "", seg(["In a window", "Full screen", "Full screen, exclusive"], int(s.window), set_.call(func(i: int) -> void: s.window = i; save(); window()))),
+		line("Size of menus and text", "", seg(["Automatic", "Small", "Normal", "Large", "Largest"], int(s.ui), set_.call(func(i: int) -> void: s.ui = i; save(); fit()))),
 		line("Match the screen (VSync)", "Off can feel quicker, but the picture may tear.", seg(["Off", "On"], int(s.vsync), set_.call(func(i: int) -> void: s.vsync = i; save(); window()))),
 		line("Frame limit", "", seg(["None", "30", "60", "120", "144"], [0, 30, 60, 120, 144].find(int(s.cap)), set_.call(func(i: int) -> void: s.cap = [0, 30, 60, 120, 144][i]; save(); window()))),
 		{ t = "h3", text = "Fine tuning" },

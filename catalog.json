@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 95,
+  "rev": 101,
   "launcher": {
     "version": "1.9.0",
     "shell": 1,
@@ -34,7 +34,7 @@
         "path": "art/cousin-crossfire-next.jpg",
         "sha256": "c78c4f625ca9d941d1323eb51145e4455ca1e7b676d2cb803cc79d280b08c84b"
       },
-      "version": "1.0",
+      "version": "1.1",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -54,13 +54,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cousin-crossfire-next-1.0.zip",
-        "sha256": "9300a49d0870a09b8607dd1a150b50f439e0bc375af6e3ede21fd25f7292548e",
-        "size": 6133937
+        "path": "packages/cousin-crossfire-next-1.1.zip",
+        "sha256": "bddaab94c138665852ddc0340da3ccd100f62cb748e03ea47032059fab7a4ff4",
+        "size": 6136463
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.1",
+          "date": "2026-12-27",
+          "items": [
+            "Menus are laid out for computer screens, wide and side by side. Settings, Graphics has a new choice for the size of menus and text."
+          ]
+        },
         {
           "version": "1.0",
           "date": "2026-12-27",
@@ -95,7 +102,7 @@
         "path": "art/cinderwake-next.jpg",
         "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
       },
-      "version": "1.0",
+      "version": "1.1",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -113,13 +120,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cinderwake-next-1.0.zip",
-        "sha256": "ecaff8e49a62de7b898276722506bfa61ca5020dbffed8755778ef00a5c21eb5",
-        "size": 6525427
+        "path": "packages/cinderwake-next-1.1.zip",
+        "sha256": "7ece9c328bc2b652a700f0fad97ccf6bb50b06a4a7b22eecf6e16d4d0929168b",
+        "size": 6527780
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.1",
+          "date": "2026-12-27",
+          "items": [
+            "Menus are laid out for computer screens, and touch controls are gone. Ctrl and a number saves a squad. Settings, Graphics has a new choice for the size of menus and text."
+          ]
+        },
         {
           "version": "1.0",
           "date": "2026-12-27",
@@ -154,7 +168,7 @@
         "path": "art/rubber-regime-next.jpg",
         "sha256": "fe4926f053f62c1655c635e6925ba7ef2b64beb9d41cab5d5ce31a7182bc12d2"
       },
-      "version": "1.0",
+      "version": "1.1",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -174,13 +188,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/rubber-regime-next-1.0.zip",
-        "sha256": "92fc05974cb00885fb1148bd07589328a0a25802cc7fcc1d7549e670cfcd6997",
-        "size": 6286178
+        "path": "packages/rubber-regime-next-1.1.zip",
+        "sha256": "fa8524beb0a08e3a4499ebf82868a9ff1ebd360e7c88357002d0b313e45857a9",
+        "size": 6288767
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.1",
+          "date": "2026-12-27",
+          "items": [
+            "Menus are laid out for computer screens, and the build buttons now show names as well as prices. Settings, Graphics has a new choice for the size of menus and text."
+          ]
+        },
         {
           "version": "1.0",
           "date": "2026-12-27",
@@ -215,7 +236,7 @@
         "path": "art/thawbreakers-next.jpg",
         "sha256": "8dc0821c0b5536d100ebceb64315f8206ac6ca63fcca35f9d5a88ab93f206e19"
       },
-      "version": "1.0",
+      "version": "1.1",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -233,13 +254,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/thawbreakers-next-1.0.zip",
-        "sha256": "77996297ab45fcd9429686daf7e557ed18e9abc6a0827b40cd642519cf8fa727",
-        "size": 6107431
+        "path": "packages/thawbreakers-next-1.1.zip",
+        "sha256": "a898210acfc579d11bd96c35afcc30713ae74f01035db929f6ad35b84d4128d1",
+        "size": 6109448
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.1",
+          "date": "2026-12-27",
+          "items": [
+            "Menus, lobby and How to play are laid out for computer screens. Settings, Graphics has a new choice for the size of menus and text."
+          ]
+        },
         {
           "version": "1.0",
           "date": "2026-12-27",
@@ -269,7 +297,7 @@
         "path": "art/sukhu-speedway-next.jpg",
         "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
       },
-      "version": "1.0",
+      "version": "1.1",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -291,13 +319,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/sukhu-speedway-next-1.0.zip",
-        "sha256": "752099cbb6c5762960de153f0d6ab868dbc973f1e0adb9846efb8e9b8a421e22",
-        "size": 6211565
+        "path": "packages/sukhu-speedway-next-1.1.zip",
+        "sha256": "4c87a3757f692272d2d738107bfc0840b12c7ae231ef6e4c0425f119ba30b94d",
+        "size": 6213729
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.1",
+          "date": "2026-12-27",
+          "items": [
+            "Race setup fits on one wide screen with every track in view, and the garage has separate driver and vehicle pages. Settings, Graphics has a new choice for the size of menus and text."
+          ]
+        },
         {
           "version": "1.0",
           "date": "2026-12-27",
@@ -915,9 +950,9 @@
       "native": 1
     },
     "cousin-crossfire-next-art4": {
-      "path": "packages/native-cousin-crossfire-next-art4-01c743c3.zip",
-      "sha256": "01c743c3ed23a2e6a0611f71ebb6f508e14e532f3cf49ba3aa321f37b73313e7",
-      "size": 10487911,
+      "path": "packages/native-cousin-crossfire-next-art4-ba3ecb55.zip",
+      "sha256": "ba3ecb550a566986b3101bff433ceeb352617fb5e175ab6e1e2697ad149f3355",
+      "size": 10490229,
       "native": 1
     },
     "thawbreakers-next-art1": {
@@ -930,6 +965,30 @@
       "path": "packages/native-thawbreakers-next-art2-bf465362.zip",
       "sha256": "bf465362f23193ce2a0871f65fc75d850205d0638e1760ba01136532110d935c",
       "size": 33501828,
+      "native": 1
+    },
+    "rubber-regime-next-art1": {
+      "path": "packages/native-rubber-regime-next-art1-57e724da.zip",
+      "sha256": "57e724da07028a333cc675790063f915b69f209dad87bfdcc073d24600f43feb",
+      "size": 74940204,
+      "native": 1
+    },
+    "rubber-regime-next-art2": {
+      "path": "packages/native-rubber-regime-next-art2-80a60485.zip",
+      "sha256": "80a60485bf6fda1b9d45831ad8d7ff91904ffad6c82bbf58979a7c4c8c11ca0e",
+      "size": 61040573,
+      "native": 1
+    },
+    "rubber-regime-next-art3": {
+      "path": "packages/native-rubber-regime-next-art3-bd0e1448.zip",
+      "sha256": "bd0e14483c2c625b8128d651ca314cefe45c833157b6d396ed9558ea1d220163",
+      "size": 63005331,
+      "native": 1
+    },
+    "rubber-regime-next-art4": {
+      "path": "packages/native-rubber-regime-next-art4-7ebe84fc.zip",
+      "sha256": "7ebe84fc8557bd8fc8067b933ba505b5b3cf98551a6a1d4d2a0f1766b211c904",
+      "size": 30940826,
       "native": 1
     },
     "cinderwake-next-art1": {
@@ -978,30 +1037,6 @@
       "path": "packages/native-sukhu-speedway-next-art6-2b96c599.zip",
       "sha256": "2b96c59960653cf879a4e58cbdaa3e6e73759a38a3301de7f778986011285f98",
       "size": 57602571,
-      "native": 1
-    },
-    "rubber-regime-next-art1": {
-      "path": "packages/native-rubber-regime-next-art1-57e724da.zip",
-      "sha256": "57e724da07028a333cc675790063f915b69f209dad87bfdcc073d24600f43feb",
-      "size": 74940204,
-      "native": 1
-    },
-    "rubber-regime-next-art2": {
-      "path": "packages/native-rubber-regime-next-art2-80a60485.zip",
-      "sha256": "80a60485bf6fda1b9d45831ad8d7ff91904ffad6c82bbf58979a7c4c8c11ca0e",
-      "size": 61040573,
-      "native": 1
-    },
-    "rubber-regime-next-art3": {
-      "path": "packages/native-rubber-regime-next-art3-bd0e1448.zip",
-      "sha256": "bd0e14483c2c625b8128d651ca314cefe45c833157b6d396ed9558ea1d220163",
-      "size": 63005331,
-      "native": 1
-    },
-    "rubber-regime-next-art4": {
-      "path": "packages/native-rubber-regime-next-art4-7ebe84fc.zip",
-      "sha256": "7ebe84fc8557bd8fc8067b933ba505b5b3cf98551a6a1d4d2a0f1766b211c904",
-      "size": 30940826,
       "native": 1
     }
   }

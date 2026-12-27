@@ -1,0 +1,9 @@
+/* laid out for a computer screen */
+button{font-size:17px}button.go:hover{filter:brightness(1.1)}
+#home .card{width:min(980px,100%)}#home h1{font-size:112px}#home .tag{font-size:22px;margin:22px 0 30px}
+.home9{display:grid;grid-template-columns:1fr 1fr;gap:28px;text-align:left}.home9>div{background:rgba(15,30,64,.86);border:1.5px solid var(--line);border-radius:20px;padding:22px 24px;display:grid;gap:12px;align-content:start}.home9 h3{margin:0;font-size:18px;color:#f4fbff}.home9 button{width:100%;min-height:58px;font-size:20px}.home9 input{min-height:52px;font-size:18px}.home9 .row{flex-wrap:nowrap}.home9 .row button{width:auto}.home9 .dim{margin:0;font-size:15px}
+#home .low{margin-top:24px;gap:12px}#home .low button{min-height:50px;padding:8px 22px}
+#how .card{width:min(1180px,100%);padding:26px 32px}.how9{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}.how9 p{font-size:15.5px;line-height:1.42;margin:0 0 9px}.how9 h3{margin:4px 0 6px;color:#f4fbff}#howx{display:block;width:240px!important;margin:12px 0 0 auto}.guide{grid-template-columns:1fr 1fr}.guide p{font-size:13.5px;line-height:1.25}.guide div{padding:4px 10px}.how9 .guide canvas{width:38px;height:38px}.keys9{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;font-size:15px;margin-bottom:12px}
+#lobby .card{width:min(1200px,100%)}.lob9{display:grid;grid-template-columns:1fr 1.7fr;gap:0 36px;align-items:start}.lob9 .pl{grid-template-columns:1fr}.pick button small{font-size:14px}.lv button{font-size:15px}#lobby .foot button{flex:0 0 220px!important}#lobby .foot{justify-content:flex-end}
+#saves .card,#end .card{width:min(760px,100%)}#pause .card{width:min(460px,100%)}.save .row button{font-size:15px}
+#howx{position:sticky;bottom:0}.how9 .guide canvas{width:34px;height:34px}.guide div{padding:3px 10px}

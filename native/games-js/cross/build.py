@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Puts Cousin Crossfire's own page together for Godot. The rules, menus and tables stay as they are; the picture and the sound are exchanged."""
-import re, os
+import re, os, sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import pc
 S = open('/home/claude/cousin-arcade/games/cousin-crossfire/index.html').read(); H = os.path.dirname(os.path.abspath(__file__)) + '/'; O = '/home/claude/godot/cross/js/'; os.makedirs(O, exist_ok=True); me = lambda n: open(H + n).read()
 def swap(s, a, b): assert a in s, a[:100]; return s.replace(a, b, 1)
 def cut(s, a, b, new): i = s.index(a); j = s.index(b, i + len(a)); return s[:i] + new + s[j:]
@@ -31,12 +31,20 @@ g = swap(g, "if(NET&&/^#[A-Z2-9]{5}$/i.test(location.hash)){$('code').value=loca
 i = g.index('function gFrame(t){'); j = g.index('\n', i); g = g[:i] + "function gFrame(t){if($('garage').hidden)return;gx=calm.matches?0:t/60;gd.clear();tank3(gd,0,0,0,{skin:gSkin.join('-'),col:0,ang:calm.matches?20:22+Math.sin(t/900)*12,x:gx},0,false,{yaw:.62+Math.sin(t/2600)*.75,f:1,k:1.18})}" + g[j:]
 g = swap(g, "$(i).hidden=!PX.on||retro", "$(i).hidden=retro"); i = g.index('const hot=null;'); g = g[:i] + me('hooks.js') + '\n}\n'
 g = swap(g, "`<i class=\"${i<lit?'on':''}\"></i>`", "`<i class=\"${i<lit?'on':''}\">${w<0?'◀':'▶'}</i>`")
-open(O + 'pre.js.txt', 'w').write(me('pre.js')); open(O + 'game.js.txt', 'w').write('(()=>{\n' + net + g + '\n})();')
+g = pc.words(g); open(O + 'pre.js.txt', 'w').write(me('pre.js')); open(O + 'game.js.txt', 'w').write('(()=>{\n' + net + g + '\n})();')
 h = re.sub(r'<script[\s\S]*?</script>', '', S); h = swap(h, 'body{margin:0;background:var(--plum)', 'body{margin:0;background:transparent'); h = swap(h, 'overflow:hidden;background:var(--mint)}', 'overflow:hidden}'); h = re.sub(r'<canvas id="gcv"[^>]*></canvas>', '<img id="gcv" src="pic/garage">', h); h = h.replace('#gcv{width:100%;height:190px', '#gcv{width:100%;height:270px')
 h = swap(h, '<button id="retro2"></button>', '<button id="retro2"></button><button id="gfxB">Graphics</button>'); h = swap(h, '<button id="retro" class="wide"></button>', '<button id="retro" class="wide"></button><button id="gfxP" class="wide">Graphics</button>'); h = h.replace('<button id="quitB" hidden>', '<button id="quitB">')
 h = re.sub(r'#windS \.ch i\{[^}]*\}#windS \.ch\.l i\{[^}]*\}#windS \.ch i\.on\{background:([^}]*)\}#windS \.ch\.hi i\.on\{background:([^}]*)\}', r'#windS .ch i{font-style:normal;font-size:16px;line-height:18px;width:13px;color:#1f231833}#windS .ch i.on{color:\1}#windS .ch.hi i.on{color:\2}', h); assert 'clip-path' not in h
 h = h.replace('</style></head>', '#acts button{white-space:nowrap}#wl,#wr{flex:0 0 150px}#foot{flex-wrap:wrap}#menu #foot button{flex:1 0 30%}</style></head>', 1)
+h = swap(h, '<div id="menu" class="over"><div class="card">\n<h1>', '<div id="menu" class="over"><div class="card"><div id="hero">\n<h1>')
+i = h.index('<div id="foot">'); j = h.index('</div></div>', i); foot = h[i:j]; h = h[:i] + '</div></div></div>' + h[j + 12:]; assert 'quitB' in foot
+q = re.search(r'<button id="quitB">[^<]*</button>', foot).group(0); foot = foot.replace(q, '').replace('</div>', q + '</div>')
+h = swap(h, '<div id="savL"></div></details>\n', '<div id="savL"></div></details><div class="sp"></div>' + foot + '</div>\n<div id="main">')
+h = swap(h, '<button id="start" class="go wide">Start</button><button id="prac" class="wide">Practice range</button>', '<div class="acts"><button id="start" class="go wide">Start</button><button id="prac" class="wide">Practice range</button></div>')
+h = swap(h, '<div class="tip">', '<div class="tips"><div class="tip"><svg></svg><p><b>Mouse and keyboard.</b> Left and right arrows aim, up and down set the power, Space fires, A and D drive. The wheel zooms, and dragging the ground looks around.</p></div>\n<div class="tip">'); h = swap(h, '<button id="hX"', '</div><button id="hX"')
+i = h.index('<button id="mute" class="wide">'); j = h.index('<button id="resume"'); h = h[:i] + '<button id="resume" class="go wide">Back to the fight</button><div class="grid">' + h[i:j] + '</div>' + h[j:].replace('<button id="resume" class="go wide">Back to the fight</button>', '', 1)
+h = h.replace('Tap to look there', 'Click to look there'); h = pc.words(h); i = h.rindex('</style>'); h = h[:i] + me('desk.css') + h[i:]
 tips = re.findall(r'<svg[\s\S]*?</svg>', h)
 import subprocess, sys
-for i, v in enumerate(tips): open('/tmp/tip%d.svg' % i, 'w').write(v.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" ', 1)); h = h.replace(v, '<img src="pic/tip%d" style="width:48px;height:48px">' % i, 1)
+for i, v in enumerate(tips): v != '<svg></svg>' and open('/tmp/tip%d.svg' % i, 'w').write(v.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" ', 1)); h = h.replace(v, '<img src="pic/tip%d" style="width:48px;height:48px">' % (i - 1 if i else 5), 1)
 open(O + 'page.html.txt', 'w').write(h); print('built', len(g)); print('tips', len(tips))

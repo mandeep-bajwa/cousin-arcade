@@ -27,7 +27,7 @@ func act(c: Array) -> void:
 		"meter": gfx.fps.visible = not gfx.fps.visible
 		_: told(c)
 func settings() -> void:
-	open_ = true; ui.show_layer("settings", { t = "layer", shade = "#000000a0", block = 1, z = 25, k = [{ t = "abs", at = "c", k = [{ t = "card", pad = 34, k = [{ t = "col", gap = 18, k = [{ t = "h2", text = "Graphics" }, { t = "scroll", id = "setsc", w = 1180, h = 640, k = [{ t = "col", gap = 13, k = gfx.page(settings) }] }, { t = "btn", text = "Done", kind = "main", id = "sdone", own = "start", w = 200, on = close_set }] }] }] }] })
+	open_ = true; ui.show_layer("settings", { t = "layer", shade = "#000000a0", block = 1, z = 25, k = [{ t = "abs", at = "c", k = [{ t = "card", pad = 34, k = [{ t = "col", gap = 18, k = [{ t = "h2", text = "Graphics and window" }, { t = "scroll", id = "setsc", w = 1180, h = minf(680.0, get_viewport().get_visible_rect().size.y - 240.0), k = [{ t = "col", gap = 13, k = gfx.page(settings) }] }, { t = "btn", text = "Done", kind = "main", id = "sdone", own = "start", w = 200, on = close_set }] }] }] }] })
 func close_set() -> void: open_ = false; ui.show_layer("settings", null)
 func _input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_F11: gfx.s.window = 0 if int(gfx.s.window) else 1; gfx.save(); gfx.window(); return
@@ -59,6 +59,7 @@ func check() -> void:
 			var q: Array = steps.pop_front(); print("do ", q); if q[1] == "quit": report(); host.leave(); return
 			elif q[1] == "key": host.js("keyev", [int(q[3]), q[2], q[2], 0, 0])
 			elif q[1] == "mouse": host.js("mouse", q.slice(2))
+			elif q[1] == "real": var m: Array = host.js("hook", ["ev", q[2]]); var at: Vector2 = get_viewport().get_final_transform() * Vector2(m[0], m[1]); print("real ", m, " ", at); var mv := InputEventMouseMotion.new(); mv.position = at; mv.global_position = at; Input.parse_input_event(mv); for on: bool in [true, false]: var c := InputEventMouseButton.new(); c.button_index = MOUSE_BUTTON_LEFT; c.pressed = on; c.position = at; c.global_position = at; Input.parse_input_event(c)
 			elif q[1] == "aim": var m: Array = host.js("hook", ["ev", q[2]]); print("aim ", m); for k: String in q[3]: host.js("mouse", [k, m[0], m[1], q[4] if q.size() > 4 else 0, 0, 0, 0])
 			elif q[1] == "click": for k in ["move", "down", "up"]: host.js("mouse", [k, q[2], q[3], q[4] if q.size() > 4 else 0, 0, 0, 0])
 			else: print("js ", JSON.stringify(host.js("hook", q.slice(1)))); host.take()

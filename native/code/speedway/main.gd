@@ -8,7 +8,7 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false; var t0 := Time.get_ticks_msec(); add_child(host); add_child(ui); host.ui = ui; ui.host = host; host.command.connect(act); add_child(snd); add_child(cam); cam.far = 3500; cam.near = .12; cam.current = true; ui.layer = 10
 	ui.look.merge({ font = "res://art/font/sofia.ttf", head = "res://art/font/bagel.ttf", ink = Color("#fff6df"), dim = Color(.8, .9, .84, .85), main = Color("#ff4f8b"), card = Color(.024, .13, .1, .9), btn = Color(.06, .357, .235, .95), on = Color("#ffd23f"), on_ink = Color("#06281f"), size = 25 }, true)
 	ui.clicked.connect(func() -> void: snd.play("click")); ui.more = extra; var L := CanvasLayer.new(); L.layer = 5; add_child(L); red = ColorRect.new(); red.set_anchors_preset(Control.PRESET_FULL_RECT); red.mouse_filter = Control.MOUSE_FILTER_IGNORE; var m := ShaderMaterial.new(); m.shader = Mats.shader("red", "shader_type canvas_item; uniform float d; uniform float w; void fragment() { vec2 q = UV - .5; float r = dot(q, q); COLOR = vec4(vec3(.75, .04, .08), d * smoothstep(.12, .55, r) * .75); COLOR.a = max(COLOR.a, 0.0); }"); red.material = m; red.visible = false; L.add_child(red)
-	host.boot(["res://js/app.js.txt"]); add_child(gfx); gfx.start(host); gfx.changed.connect(func() -> void: host.js("amount", [gfx.v.fx])); S = host.js("getSet"); snd.levels(S.vol, S.mus); print("boot ", Time.get_ticks_msec() - t0, " ms"); gifn = JSON.parse_string(FileAccess.get_file_as_string("res://art/gif/gifs.json"))
+	host.boot(["res://js/app.js.txt"]); gfx.ui_base = 1.0; add_child(gfx); gfx.start(host); gfx.changed.connect(func() -> void: host.js("amount", [gfx.v.fx])); S = host.js("getSet"); snd.levels(S.vol, S.mus); print("boot ", Time.get_ticks_msec() - t0, " ms"); gifn = JSON.parse_string(FileAccess.get_file_as_string("res://art/gif/gifs.json"))
 	host.js("amount", [gfx.v.fx]); host.js("startup", [arg("name"), arg("room")]); host.take(); test = { "laps": "--laps" in OS.get_cmdline_user_args(), "shot": arg("shot"), "js": arg("js") }
 	if arg("do"): steps = JSON.parse_string(FileAccess.get_file_as_string(arg("do")))
 	if test.js: host.js("T", JSON.parse_string("[" + test.js + "]"))
@@ -38,7 +38,7 @@ func act(c: Array) -> void:
 
 # ----- the place behind the menus -----
 func shown() -> void:
-	if race or busy or "quick" in arg("js") or arg("shot").begins_with("tour:") or arg("do") or arg("shot") == "faces": return
+	if race or busy or "quick" in arg("js") or arg("shot").begins_with("tour:") or (arg("do") and not arg("shot")) or arg("shot") == "faces": return
 	if place == null: await stage("beach", true); if race: return
 	if car: car.queue_free()
 	car = Rider.new(); add_child(car); car.setup(host, { veh = show_.veh, look = show_.look }, false); car.line.visible = false; var p: Array = place.J.spot; car.position = Vector3(p[0], p[1], p[2]); gfx.scene_warm = 0.0
@@ -72,7 +72,7 @@ func work(dt: float) -> void:
 	if race: var F := host.vm.floats("OUT"); if F.size() > 300 and int(F[2]) == race.V.size(): race.frame(F, dt); paint_hud(F)
 	else: menu_cam(t, dt); if place: place.tick(t, dt, 99.0, 0)
 	for b in bubbles.duplicate(): b[1] -= dt; if b[1] <= 0 or not is_instance_valid(b[0]): bubbles.erase(b); if is_instance_valid(b[0]): b[0].queue_free()
-	animate(t); if arg("do"): script_(t)
+	animate(t); if arg("do"): script_(ticks / 60.0 if test.shot else t)
 	if test.shot or test.laps: testing()
 func paint_hud(F: PackedFloat32Array) -> void:
 	var k := 16 + race.me * Race.CS; var low: float = .25 + .15 * sin(race.t * 6) if F[k + 30] < 30 and F[k + 27] < .5 else 0.0; var d := clampf(race.dmg + low, 0, 1); red.visible = d > .01; (red.material as ShaderMaterial).set_shader_parameter("d", d)
@@ -167,7 +167,7 @@ func settings() -> void:
 		L = [{ t = "row", gap = 8, k = [{ t = "btn", text = "Arrow keys", id = "la", small = true, on = func() -> void: host.js("layout", [0]); settings() }, { t = "btn", text = "WASD", id = "lw", small = true, on = func() -> void: host.js("layout", [1]); settings() }] }]
 		for a: Array in S.keys: L.append(gfx.line(a[1], "", { t = "btn", small = true, w = 190, id = "k" + a[0], text = "Press a key" if wait_key == a[0] else a[2], pressed = wait_key == a[0], on = func() -> void: wait_key = a[0]; settings() }))
 		L.append({ t = "p", w = 760, dim = true, size = 20, text = "Controller: right trigger speeds up, left trigger slows down, A jump, B handbrake, X missile, Y special weapon, right shoulder machine gun, right stick aims, left shoulder looks back." })
-	ui.show_layer("settings", { t = "layer", shade = "#04120d99", block = 1, z = 25, focus = "tab" + tab, k = [{ t = "abs", at = "c", k = [{ t = "card", pad = 34, k = [{ t = "col", gap = 18, k = [{ t = "row", k = [{ t = "h2", text = "Settings", grow = 1 }, tabs], gap = 30 }, { t = "scroll", id = "setsc" + tab, w = 1180, h = 640, k = [{ t = "col", gap = 13, k = L }] }, { t = "btn", text = "Done", kind = "main", id = "sdone", own = "start", w = 200, on = close_set }] }] }] }] })
+	ui.show_layer("settings", { t = "layer", shade = "#04120d99", block = 1, z = 25, focus = "tab" + tab, k = [{ t = "abs", at = "c", k = [{ t = "card", pad = 34, k = [{ t = "col", gap = 18, k = [{ t = "row", k = [{ t = "h2", text = "Settings", grow = 1 }, tabs], gap = 30 }, { t = "scroll", id = "setsc" + tab, w = 1180, h = minf(660.0, get_viewport().get_visible_rect().size.y - 240.0), k = [{ t = "col", gap = 13, k = L }] }, { t = "btn", text = "Done", kind = "main", id = "sdone", own = "start", w = 200, on = close_set }] }] }] }] })
 
 # ----- tests -----
 var steps: Array = []; var said := 0.0 # --do=file: [[second, "what", ...], ...]
@@ -189,8 +189,12 @@ func testing() -> void:
 				return
 	elif test.shot:
 		var a: PackedStringArray = test.shot.split(","); if busy or place == null or ("quick" in test.js and race == null): ticks = 0; return
-		if ticks == int(a[1]) - 1: drawing(true)
-		if ticks == int(a[1]): await keep(a[0]); host.leave()
+		for i in range(0, a.size() - 1, 2):
+			if ticks == int(a[i + 1]) - 1: drawing(true)
+			if ticks == int(a[i + 1]): await keep(a[i])
+				if i + 2 >= a.size(): host.leave()
+				else: drawing(false)
+				return
 	else:
 		if ticks % 600 == 0: print(JSON.stringify(host.js("T", ["state"])))
 		var s: Variant = host.js("T", ["state"]) if ticks % 60 == 0 else null; if s and s.results: cost.sort(); print("finished ", ticks, " typical ", cost[cost.size() / 2] / 1000.0, " ms, slowest hundredth ", cost[cost.size() * 99 / 100] / 1000.0, " worst ", cost[-1] / 1000.0); host.leave()
