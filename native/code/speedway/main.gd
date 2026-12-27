@@ -4,6 +4,7 @@ func arg(n: String) -> String:
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--" + n + "="): return a.substr(n.length() + 3)
 	return ""
 func _ready() -> void:
+	if DisplayServer.get_name() == "headless": get_window().size = Vector2i(1920, 1080)
 	get_tree().auto_accept_quit = false; var t0 := Time.get_ticks_msec(); add_child(host); add_child(ui); host.ui = ui; ui.host = host; host.command.connect(act); add_child(snd); add_child(cam); cam.far = 3500; cam.near = .12; cam.current = true; ui.layer = 10
 	ui.look.merge({ font = "res://art/font/sofia.ttf", head = "res://art/font/bagel.ttf", ink = Color("#fff6df"), dim = Color(.8, .9, .84, .85), main = Color("#ff4f8b"), card = Color(.024, .13, .1, .9), btn = Color(.06, .357, .235, .95), on = Color("#ffd23f"), on_ink = Color("#06281f"), size = 25 }, true)
 	ui.clicked.connect(func() -> void: snd.play("click")); ui.more = extra; var L := CanvasLayer.new(); L.layer = 5; add_child(L); red = ColorRect.new(); red.set_anchors_preset(Control.PRESET_FULL_RECT); red.mouse_filter = Control.MOUSE_FILTER_IGNORE; var m := ShaderMaterial.new(); m.shader = Mats.shader("red", "shader_type canvas_item; uniform float d; uniform float w; void fragment() { vec2 q = UV - .5; float r = dot(q, q); COLOR = vec4(vec3(.75, .04, .08), d * smoothstep(.12, .55, r) * .75); COLOR.a = max(COLOR.a, 0.0); }"); red.material = m; red.visible = false; L.add_child(red)

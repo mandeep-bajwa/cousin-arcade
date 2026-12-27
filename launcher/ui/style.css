@@ -22,6 +22,8 @@ h1{font:400 38px/1 Modak,sans-serif;margin:0;padding:16px 24px 0;color:var(--sun
 .sp.tag{width:286px}.sp[aria-current=true]{width:298px!important;border-radius:9px 0 0 9px}
 .sp:not([aria-current=true]):hover{width:250px}.sp.tag:not([aria-current=true]):hover{width:292px}
 .sp:focus-visible{z-index:1;outline-offset:-3px}
+.door{display:block;margin:12px 0 8px 14px;padding:4px 4px;background:none;color:#ffe2bd;font-weight:700;font-size:14.5px}.door::before{content:'';display:inline-block;margin-right:9px;border:5px solid transparent;border-left:7px solid currentColor;border-right:0;transition:rotate .15s}.door[aria-expanded=true]::before{rotate:90deg}.door:hover{color:#fff}
+.sp.old{height:36px}.sp.old b{font-size:20px}
 .sp.out{background:var(--deep);color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}
 form{padding:11px 24px 9px;background:var(--deep)}form label{font-weight:700}
 form div{display:flex;margin-top:6px}form input{flex:1;height:42px;padding:0 12px;background:#fff;color:#2c1206;border:0;border-radius:6px 0 0 6px;user-select:text}

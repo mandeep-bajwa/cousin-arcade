@@ -22,7 +22,7 @@ function start() {
     store = new Store(app.getPath('userData'), ARCADE.seed, (u, o) => net.fetch(u, o)); store.other = globalThis.fetch && ((u, o) => globalThis.fetch(u, o)); store.reset = () => session.defaultSession.closeAllConnections();
     shortcuts(); menu(); let t = 0; store.on('change', () => { clearTimeout(t); t = setTimeout(push, 30); }); showUi();
     // First start: put in every game that came with the launcher.
-    (async () => { await store.art(); for (const g of store.cat.games) if (!store.state.installed[g.id] && !store.state.removed[g.id] && fs.existsSync(path.join(ARCADE.seed, g.package.path))) await store.install(g.id).catch(() => { }); await store.refresh(); })();
+    (async () => { await store.art(); for (const g of store.cat.games) if (!g.archived && !g.native && !store.state.installed[g.id] && !store.state.removed[g.id] && fs.existsSync(path.join(ARCADE.seed, g.package.path))) await store.install(g.id).catch(() => { }); await store.refresh(); })();
     setInterval(() => store.refresh(), 20 * 60e3);
     const l = pending || process.argv.find(a => a.startsWith(SCHEME + ':')); if (l) link(l);
   });
@@ -59,7 +59,7 @@ function view() {
   const S = store.state, c = store.cat;
   return {
     version: ARCADE.version, checking: !!store.checking, online: store.online, settings: S.settings, launcher: store.next ? { version: store.next.version, notes: (c.launcher && c.launcher.notes) || [] } : store.needsInstall ? { version: store.needsInstall, install: true } : null,
-    games: c.games.map(g => { const i = S.installed[g.id], a = store.artFile(g), st = S.stats[g.id] || {}; return { id: g.id, name: g.name, tagline: g.tagline, about: g.about, players: g.players, color: g.color, ink: g.ink, version: g.version, size: store.size(g), notes: g.notes || [], room: g.room || null, art: fs.existsSync(a) ? pathToFileURL(a).href : '', installed: i ? i.version : null, updated: !!(i && i.fresh), stale: store.stale(g), busy: store.busy.has(g.id) ? store.busy.get(g.id) : null, error: store.errors[g.id] || '', running: open.has(g.id), isNew: !S.seen.includes(g.id), last: st.last || 0, minutes: Math.round((st.ms || 0) / 6e4) }; })
+    games: c.games.map(g => { const i = S.installed[g.id], a = store.artFile(g), st = S.stats[g.id] || {}; return { id: g.id, archived: !!g.archived, heir: g.heir || null, name: g.name, tagline: g.tagline, about: g.about, players: g.players, color: g.color, ink: g.ink, version: g.version, size: store.size(g), notes: g.notes || [], room: g.room || null, art: fs.existsSync(a) ? pathToFileURL(a).href : '', installed: i ? i.version : null, updated: !!(i && i.fresh), stale: store.stale(g), busy: store.busy.has(g.id) ? store.busy.get(g.id) : null, error: store.errors[g.id] || '', running: open.has(g.id), isNew: !S.seen.includes(g.id), last: st.last || 0, minutes: Math.round((st.ms || 0) / 6e4) }; })
   };
 }
 const push = () => { if (ui) ui.webContents.send('view', view()); };
@@ -87,7 +87,9 @@ function parse(text, sel) {
 }
 async function join(text, sel) {
   const j = parse(text, sel); if (!j || !okId.test(j.id)) return { error: 'That is not an invite. Paste the whole link, or type the room code.' };
-  if (!store.game(j.id)) await store.refresh(); const g = store.game(j.id); if (!g) return { error: 'That game is not in the arcade yet.' };
+  if (!store.game(j.id)) await store.refresh(); let g = store.game(j.id);
+  // An invite from an archived game opens in the version that took its place: they share the same rooms.
+  const h = g && g.archived && g.heir && j.id !== sel && store.game(g.heir); if (h && (!h.native || h.native[process.platform])) g = h; if (!g) return { error: 'That game is not in the arcade yet.' };
   if (j.code && g.room && !new RegExp(g.room.code).test(j.code)) return { error: `That does not look like a ${g.name} code. ${g.room.hint || ''}`.trim() };
   return play(g.id, j.code);
 }
@@ -110,17 +112,29 @@ function gameSession(id) {
 }
 // Hands the player's name to the game before it starts.
 function nameTag(g) { const k = g.nameKey && typeof g.nameKey.key === 'string' ? g.nameKey : cfg.names[g.id]; return k ? { preload: path.join(__dirname, 'game-preload.js'), additionalArguments: ['--arcade-name=' + encodeURIComponent(JSON.stringify({ key: k.key, json: !!k.json, name: (store.state.settings.name || '').slice(0, k.max || 14).trim() }))] } : {}; }
+// The first time a new version of a game opens, it gets the saves and settings that the archived one kept on this computer. The old ones stay where they are,
+// and the game only takes what it does not have yet.
+async function heritage(g) {
+  const S = store.state, was = store.cat.games.find(o => o.archived && o.heir === g.id); S.moved ||= {}; if (!was || S.moved[g.id] || open.has(was.id)) return null;
+  if (!fs.existsSync(path.join(app.getPath('userData'), 'Partitions', 'game-' + was.id))) return null; let w;
+  try {
+    const ses = gameSession(was.id); roots.set(was.id, { root: path.join(store.dir, 'nothing'), vendor: {}, base: was.base, packs: [] });
+    w = new BrowserWindow({ show: false, width: 200, height: 200, webPreferences: { session: ses, sandbox: true } }); await Promise.race([w.loadURL(was.base + 'saves').catch(() => { }), new Promise(r => setTimeout(r, 8000))]);
+    const got = await Promise.race([w.webContents.executeJavaScript('JSON.stringify(Object.fromEntries(Object.entries(localStorage)))'), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 8000))]);
+    const f = path.join(store.dir, 'moved-' + g.id + '.json'); fs.writeFileSync(f, got); return f;
+  } catch { return null; } finally { if (w && !w.isDestroyed()) w.destroy(); roots.delete(was.id); }
+}
 // A game made with its own engine: the engine is a pack shared by all such games, the game itself is a small file beside it, and its art comes from packs.
 async function native(g, code) {
   const old = open.get(g.id); if (old) { if (!code) return {}; old.destroy(); for (let i = 0; i < 50 && open.has(g.id); i++) await new Promise(r => setTimeout(r, 100)); } if (store.short(g).length) return { error: store.errors[g.id] || 'The download did not finish. Press Play to try again.' };
   const N = g.native[process.platform], i = store.state.installed[g.id], root = store.folder(g.id, i.sha256), exe = path.join(root, 'game' + (process.platform === 'win32' ? '.exe' : '')), from = path.join(store.packDir(store.cat.packs[N.engine]), N.exe.replace('{arch}', process.arch));
   try { if (!fs.existsSync(exe) || fs.statSync(exe).size !== fs.statSync(from).size) { fs.rmSync(exe, { force: true }); try { fs.linkSync(from, exe); } catch { fs.copyFileSync(from, exe); } if (process.platform !== 'win32') fs.chmodSync(exe, 0o755); } } catch { return { error: 'The game could not be made ready. Remove it, then get it again.' }; }
   const art = store.packs(g).map(p => store.packDir(p)).flatMap(d => fs.readdirSync(d).filter(f => f.endsWith('.zip')).map(f => path.join(d, f))), log = path.join(store.dir, g.id + '.log');
-  const run = require('child_process').spawn(exe, ['--log-file', log, '--', '--art=' + art.join('|'), '--name=' + (store.state.settings.name || ''), ...(code ? ['--room=' + code] : []), ...(process.env.ARCADE_TEST_ARGS && !app.isPackaged ? process.env.ARCADE_TEST_ARGS.split(' ') : [])], { cwd: root, stdio: 'ignore' });
+  const came = await heritage(g), run = require('child_process').spawn(exe, ['--log-file', log, '--', ...(came ? ['--import=' + came] : []), '--art=' + art.join('|'), '--name=' + (store.state.settings.name || ''), ...(code ? ['--room=' + code] : []), ...(process.env.ARCADE_TEST_ARGS && !app.isPackaged ? process.env.ARCADE_TEST_ARGS.split(' ') : [])], { cwd: root, stdio: 'ignore' });
   // Enough of a window for the rest of the launcher to treat it like the other games.
   const awake = powerSaveBlocker.start('prevent-display-sleep'), t0 = Date.now(), st = store.state.stats[g.id] ||= {}; st.last = t0; let gone = false; open.set(g.id, { isMinimized: () => false, focus() { }, restore() { }, isDestroyed: () => gone, destroy: () => run.kill(), webContents: null });
   const end = bad => { if (gone) return; gone = true; powerSaveBlocker.stop(awake); st.ms = (st.ms || 0) + Date.now() - t0; open.delete(g.id); store.save(); push(); if (bad && ui) ui.webContents.send('say', `${g.name} stopped unexpectedly. It needs an up to date graphics driver. Press Play to try again.`); if (!open.size && ui) showUi(); };
-  run.on('error', () => end(true)); run.on('exit', c => end(c !== 0 && !run.killed)); store.save(); push(); return {};
+  run.on('error', () => end(true)); run.on('exit', c => { if (came && c === 0) store.state.moved[g.id] = 1; end(c !== 0 && !run.killed); }); store.save(); push(); return {};
 }
 async function play(id, code) {
   const g = store.game(id); if (!g) return { error: 'That game is not in the arcade.' };

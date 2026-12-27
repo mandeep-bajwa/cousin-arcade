@@ -1,24 +1,344 @@
 {
   "schema": 1,
-  "rev": 86,
+  "rev": 93,
   "launcher": {
-    "version": "1.8.1",
+    "version": "1.9.0",
     "shell": 1,
     "notes": [
-      "Invites and room codes open the new engine's games too."
+      "The rebuilt games are now the main ones. The first versions moved to an archive at the end of the shelf",
+      "The first time you open a rebuilt game, it brings over the saves and settings from the classic one",
+      "Old invite links open the new version"
     ],
     "package": {
-      "path": "packages/launcher-1.8.1.zip",
-      "sha256": "e726d72ec6a7bb7792ff2277a65b24a94ee90567284713f5e09c8ae593655a56",
-      "size": 219575
+      "path": "packages/launcher-1.9.0.zip",
+      "sha256": "35372f8b96ef5b260833c2d8ca1154f21e6b7981dce3b0eee03ecd04ad939777",
+      "size": 220676
     }
   },
   "games": [
     {
-      "id": "cousin-crossfire",
+      "id": "cousin-crossfire-next",
       "name": "Cousin Crossfire",
       "tagline": "Mind the wind, fire for effect, no crying.",
-      "about": "Turn based tank artillery for the family. Pull back like a slingshot, buy gear between rounds, and settle things on ice, sand and moon rock.\n\nTo play online, press Online, make a table and send the link or code. If the host leaves, another player takes over.",
+      "about": "Turn based tank artillery for the family. Pull back like a slingshot, buy gear between rounds, and settle things on ice, sand and moon rock. The ground is solid, so craters stay dug.\n\nTo play online, press Online, make a table and send the link or code. If the host leaves, another player takes over.\n\nF3 shows the frame rate and F11 switches between a window and the full screen.",
+      "players": "1 to 8 players, online or on this computer",
+      "color": "#8fc3cf",
+      "ink": "#12303a",
+      "room": {
+        "link": "#{code}",
+        "code": "^[A-Z2-9]{5}$",
+        "hint": "Codes have five characters."
+      },
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/cousin-crossfire-next/",
+      "art": {
+        "path": "art/cousin-crossfire-next.jpg",
+        "sha256": "c78c4f625ca9d941d1323eb51145e4455ca1e7b676d2cb803cc79d280b08c84b"
+      },
+      "version": "1.0",
+      "native": {
+        "win32": {
+          "engine": "godot-win",
+          "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
+        }
+      },
+      "packs": [
+        "cousin-crossfire-next-art1",
+        "cousin-crossfire-next-art2",
+        "cousin-crossfire-next-art3",
+        "cousin-crossfire-next-art4",
+        "godot-win",
+        "godot-mac"
+      ],
+      "package": {
+        "path": "packages/cousin-crossfire-next-1.0.zip",
+        "sha256": "9300a49d0870a09b8607dd1a150b50f439e0bc375af6e3ede21fd25f7292548e",
+        "size": 6133937
+      },
+      "updated": "2026-12-27",
+      "added": "2026-12-27",
+      "notes": [
+        {
+          "version": "1.0",
+          "date": "2026-12-27",
+          "items": [
+            "Now the main version. The Quit game button is back in the corner, the Music button is back, saved matches fold away, and saves and settings come over from the classic version."
+          ]
+        },
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Cousin Crossfire rebuilt in a full game engine, for Windows and Mac."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cinderwake-next",
+      "name": "Cinderwake",
+      "tagline": "The planet burned until its crust turned to glass. Two armies came to dig it up.",
+      "about": "Build a base, lead an army, or take over any unit yourself in first or third person. Campaign, skirmish, ground battles, and Galaxy Conquest, where friends fight the computer for a whole galaxy.\n\nTo play online, press Play online and send the room code. If the host leaves mid game, another player takes over.\n\nF3 shows the frame rate and F11 switches between a window and the full screen.",
+      "players": "1 to 8 players online",
+      "color": "#e8743b",
+      "ink": "#2b1016",
+      "room": {
+        "link": "?room={code}",
+        "code": "^[A-Z0-9]{4}$",
+        "hint": "Codes have four characters."
+      },
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/cinderwake-next/",
+      "art": {
+        "path": "art/cinderwake-next.jpg",
+        "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
+      },
+      "version": "1.0",
+      "native": {
+        "win32": {
+          "engine": "godot-win",
+          "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
+        }
+      },
+      "packs": [
+        "cinderwake-next-art1",
+        "cinderwake-next-art2",
+        "godot-win",
+        "godot-mac"
+      ],
+      "package": {
+        "path": "packages/cinderwake-next-1.0.zip",
+        "sha256": "ecaff8e49a62de7b898276722506bfa61ca5020dbffed8755778ef00a5c21eb5",
+        "size": 6525427
+      },
+      "updated": "2026-12-27",
+      "added": "2026-12-27",
+      "notes": [
+        {
+          "version": "1.0",
+          "date": "2026-12-27",
+          "items": [
+            "Now the main version. The volume sliders are full size again, and saved battles, campaign, galaxy and settings come over from the classic version."
+          ]
+        },
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Cinderwake rebuilt in a full game engine, for Windows and Mac."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rubber-regime-next",
+      "name": "Rubber Regime",
+      "tagline": "Floppy soldiers, real bases, and a highway where punching is allowed.",
+      "about": "War: build a base, then climb into any soldier and throw the enemy off the island. Rumble: last one on the platform wins. Highway: a motorcycle race with fists, kicks and clubs.\n\nTo play online, type your name, press Host a room and send the link or code. The host has to stay in the game.\n\nF3 shows the frame rate and F11 switches between a window and the full screen.",
+      "players": "1 to 8 players online, 2 on one keyboard",
+      "color": "#ff8a3c",
+      "ink": "#2a1836",
+      "room": {
+        "link": "?room={code}",
+        "code": "^[A-Z]{5}$",
+        "hint": "Codes have five letters."
+      },
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/rubber-regime-next/",
+      "art": {
+        "path": "art/rubber-regime-next.jpg",
+        "sha256": "fe4926f053f62c1655c635e6925ba7ef2b64beb9d41cab5d5ce31a7182bc12d2"
+      },
+      "version": "1.0",
+      "native": {
+        "win32": {
+          "engine": "godot-win",
+          "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
+        }
+      },
+      "packs": [
+        "rubber-regime-next-art1",
+        "rubber-regime-next-art2",
+        "rubber-regime-next-art3",
+        "rubber-regime-next-art4",
+        "godot-win",
+        "godot-mac"
+      ],
+      "package": {
+        "path": "packages/rubber-regime-next-1.0.zip",
+        "sha256": "d00f84fcf44afbb63873b2a5f1f54f83dbd4b6b225831294312bff3e25df5332",
+        "size": 6286188
+      },
+      "updated": "2026-12-27",
+      "added": "2026-12-27",
+      "notes": [
+        {
+          "version": "1.0",
+          "date": "2026-12-27",
+          "items": [
+            "Now the main version. Settings and your name come over from the classic version."
+          ]
+        },
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Rubber Regime rebuilt in a full game engine, for Windows and Mac."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thawbreakers-next",
+      "name": "Thawbreakers",
+      "tagline": "Melt the floor. Grab the embers. Climb out before the cold gets you.",
+      "about": "Fifty co-op levels in five places, then endless ones. Ember Rush is a scramble for loot, and in Frostbite one of you hunts the rest.\n\nTo play online, press Host a room and send the link or code. The host has to stay in the game.\n\nF3 shows the frame rate and F11 switches between a window and the full screen.",
+      "players": "1 to 8 players, online or on this computer",
+      "color": "#ffb03a",
+      "ink": "#141a44",
+      "room": {
+        "link": "#{code}",
+        "code": "^[A-Z]{5}$",
+        "hint": "Codes have five letters."
+      },
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/thawbreakers-next/",
+      "art": {
+        "path": "art/thawbreakers-next.jpg",
+        "sha256": "8dc0821c0b5536d100ebceb64315f8206ac6ca63fcca35f9d5a88ab93f206e19"
+      },
+      "version": "1.0",
+      "native": {
+        "win32": {
+          "engine": "godot-win",
+          "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
+        }
+      },
+      "packs": [
+        "thawbreakers-next-art1",
+        "thawbreakers-next-art2",
+        "godot-win",
+        "godot-mac"
+      ],
+      "package": {
+        "path": "packages/thawbreakers-next-1.0.zip",
+        "sha256": "77996297ab45fcd9429686daf7e557ed18e9abc6a0827b40cd642519cf8fa727",
+        "size": 6107431
+      },
+      "updated": "2026-12-27",
+      "added": "2026-12-27",
+      "notes": [
+        {
+          "version": "1.0",
+          "date": "2026-12-27",
+          "items": [
+            "Now the main version. Menus are centered and as big as they should be on a large screen, and saves and settings come over from the classic version."
+          ]
+        },
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Thawbreakers rebuilt in a full game engine, for Windows and Mac."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sukhu-speedway-next",
+      "name": "Sukhu Speedway",
+      "tagline": "Race it, wreck it, blame the monkeys.",
+      "about": "A kart race with weapons, dreamed up by Sukhu. Seven tracks and seven arenas, from a beach with short tempered crabs to a sky road over a neon city. Eleven drivers to dress up, Rajah included, and seven vehicles, from a motorcycle to a tank.\n\nRace for any number of laps, fight it out in versus, or go two against two with one driving and one on the guns. To play online, host a room and send the code. Chat with emojis and GIFs.\n\nF3 shows the frame rate.",
+      "players": "1 to 8 players online, plus computer drivers",
+      "color": "#ffb648",
+      "ink": "#3a1d08",
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/sukhu-speedway-next/",
+      "art": {
+        "path": "art/sukhu-speedway-next.jpg",
+        "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
+      },
+      "version": "1.0",
+      "native": {
+        "win32": {
+          "engine": "godot-win",
+          "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
+        }
+      },
+      "packs": [
+        "sukhu-speedway-next-art1",
+        "sukhu-speedway-next-art2",
+        "sukhu-speedway-next-art3",
+        "sukhu-speedway-next-art4",
+        "sukhu-speedway-next-art5",
+        "sukhu-speedway-next-art6",
+        "godot-win",
+        "godot-mac"
+      ],
+      "package": {
+        "path": "packages/sukhu-speedway-next-1.0.zip",
+        "sha256": "752099cbb6c5762960de153f0d6ab868dbc973f1e0adb9846efb8e9b8a421e22",
+        "size": 6211565
+      },
+      "updated": "2026-12-27",
+      "added": "2026-12-27",
+      "notes": [
+        {
+          "version": "1.0",
+          "date": "2026-12-27",
+          "items": [
+            "Now the main version. Settings and progress come over from the classic version."
+          ]
+        },
+        {
+          "version": "0.6",
+          "date": "2026-12-27",
+          "items": [
+            "Now on the Mac too, with a clearer picture on weak graphics cards."
+          ]
+        },
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "The complete game: every track, arena, weapon, cup and vehicle, the garage, and online rooms for up to eight.",
+            "Graphics settings from Lowest to Ultra, single options, and an automatic mode."
+          ]
+        },
+        {
+          "version": "0.1",
+          "date": "2026-12-27",
+          "items": [
+            "First look at the new version: Sunburn Bay, seven rivals, seven vehicles and eleven drivers"
+          ]
+        }
+      ],
+      "room": {
+        "link": "?room={code}",
+        "code": "^[A-Z]{5}$",
+        "hint": "Codes have five letters."
+      }
+    },
+    {
+      "id": "cousin-crossfire",
+      "name": "Cousin Crossfire Classic",
+      "tagline": "Mind the wind, fire for effect, no crying.",
+      "about": "The first version, kept here for old times. It can still join the same rooms as the new one.\n\nTurn based tank artillery for the family. Pull back like a slingshot, buy gear between rounds, and settle things on ice, sand and moon rock.\n\nTo play online, press Online, make a table and send the link or code. If the host leaves, another player takes over.",
       "players": "1 to 8 players, online or on this computer",
       "color": "#8fc3cf",
       "ink": "#12303a",
@@ -97,13 +417,15 @@
       "packs": [
         "flat",
         "crossfire"
-      ]
+      ],
+      "archived": true,
+      "heir": "cousin-crossfire-next"
     },
     {
       "id": "cinderwake",
-      "name": "Cinderwake",
+      "name": "Cinderwake Classic",
       "tagline": "The planet burned until its crust turned to glass. Two armies came to dig it up.",
-      "about": "Build a base, lead an army, or take over any unit yourself. Campaign, skirmish, and Galaxy Conquest, where friends fight the computer for a whole galaxy.\n\nTo play online, press Play online and send the room code. If the host leaves mid game, another player takes over.",
+      "about": "The first version, kept here for old times. It can still join the same rooms as the new one.\n\nBuild a base, lead an army, or take over any unit yourself. Campaign, skirmish, and Galaxy Conquest, where friends fight the computer for a whole galaxy.\n\nTo play online, press Play online and send the room code. If the host leaves mid game, another player takes over.",
       "players": "1 to 8 players online",
       "color": "#e8743b",
       "ink": "#2b1016",
@@ -207,13 +529,15 @@
         "surfaces-one",
         "surfaces-two",
         "cinder"
-      ]
+      ],
+      "archived": true,
+      "heir": "cinderwake-next"
     },
     {
       "id": "rubber-regime",
-      "name": "Rubber Regime",
+      "name": "Rubber Regime Classic",
       "tagline": "Floppy soldiers, real bases, and a highway where punching is allowed.",
-      "about": "War: build a base, then climb into any soldier and throw the enemy off the island. Rumble: last one on the platform wins. Highway: a motorcycle race with fists, kicks and clubs.\n\nTo play online, type your name, press Host a room and send the link or code. The host has to stay in the game.",
+      "about": "The first version, kept here for old times. It can still join the same rooms as the new one.\n\nWar: build a base, then climb into any soldier and throw the enemy off the island. Rumble: last one on the platform wins. Highway: a motorcycle race with fists, kicks and clubs.\n\nTo play online, type your name, press Host a room and send the link or code. The host has to stay in the game.",
       "players": "1 to 8 players online, 2 on one keyboard",
       "color": "#ff5a43",
       "ink": "#2a1836",
@@ -328,13 +652,15 @@
         "nature",
         "skies",
         "rubber"
-      ]
+      ],
+      "archived": true,
+      "heir": "rubber-regime-next"
     },
     {
       "id": "thawbreakers",
-      "name": "Thawbreakers",
+      "name": "Thawbreakers Classic",
       "tagline": "Melt the floor. Grab the embers. Climb out before the cold gets you.",
-      "about": "Fifty co-op levels in five places, then endless ones. Ember Rush is a scramble for loot, and in Frostbite one of you hunts the rest.\n\nTo play online, press Host a room and send the link or code. The host has to stay in the game.",
+      "about": "The first version, kept here for old times. It can still join the same rooms as the new one.\n\nFifty co-op levels in five places, then endless ones. Ember Rush is a scramble for loot, and in Frostbite one of you hunts the rest.\n\nTo play online, press Host a room and send the link or code. The host has to stay in the game.",
       "players": "1 to 8 players, online or on this computer",
       "color": "#ffb03a",
       "ink": "#141a44",
@@ -396,13 +722,15 @@
           ]
         }
       ],
-      "packs": []
+      "packs": [],
+      "archived": true,
+      "heir": "thawbreakers-next"
     },
     {
       "id": "sukhu-speedway",
-      "name": "Sukhu Speedway",
+      "name": "Sukhu Speedway Classic",
       "tagline": "Race it, wreck it, blame the monkeys.",
-      "about": "A kart race with weapons, dreamed up by Sukhu. Seven tracks and seven arenas, from a beach with short tempered crabs to a sky road over a neon city. Eleven drivers to dress up, Rajah included, and seven vehicles, from a motorcycle to a tank.\n\nRace for any number of laps, fight it out in versus, or go two against two with one driving and one on the guns. To play online, host a room and send the code. Chat with emojis and GIFs.",
+      "about": "The first version, kept here for old times. It can still join the same rooms as the new one.\n\nA kart race with weapons, dreamed up by Sukhu. Seven tracks and seven arenas, from a beach with short tempered crabs to a sky road over a neon city. Eleven drivers to dress up, Rajah included, and seven vehicles, from a motorcycle to a tank.\n\nRace for any number of laps, fight it out in versus, or go two against two with one driving and one on the guns. To play online, host a room and send the code. Chat with emojis and GIFs.",
       "players": "1 to 8 players online, plus computer drivers",
       "color": "#1fa36a",
       "ink": "#06281f",
@@ -503,355 +831,9 @@
         "nature",
         "skies",
         "speedway"
-      ]
-    },
-    {
-      "id": "sukhu-speedway-next",
-      "name": "Sukhu Speedway: New Engine",
-      "tagline": "The whole game, rebuilt.",
-      "about": "Sukhu Speedway rebuilt in a full game engine, with everything the first version does: seven tracks, seven arenas, eleven drivers to dress up, seven vehicles, every weapon, cups, versus, two to a car, and online rooms for up to eight with chat and GIFs.\n\nThe Graphics page in Settings goes from Lowest to Ultra. Automatic finds what your computer can keep up with. F3 shows the frame rate.\n\nFor Windows and Mac. People in this version and in the first one can share a room, whichever computer they have.",
-      "players": "1 to 8 players online, plus computer drivers",
-      "color": "#ffb648",
-      "ink": "#3a1d08",
-      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/sukhu-speedway-next/",
-      "art": {
-        "path": "art/sukhu-speedway-next.jpg",
-        "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
-      },
-      "version": "0.6",
-      "native": {
-        "win32": {
-          "engine": "godot-win",
-          "exe": "engine.exe"
-        },
-        "darwin": {
-          "engine": "godot-mac",
-          "exe": "engine-{arch}"
-        }
-      },
-      "packs": [
-        "sukhu-speedway-next-art1",
-        "sukhu-speedway-next-art2",
-        "sukhu-speedway-next-art3",
-        "sukhu-speedway-next-art4",
-        "sukhu-speedway-next-art5",
-        "sukhu-speedway-next-art6",
-        "godot-win",
-        "godot-mac"
       ],
-      "package": {
-        "path": "packages/sukhu-speedway-next-0.6.zip",
-        "sha256": "be321729efd510b7fe9cbd4a8ea8175c6a68fa3edf6c281f5fb8eafbafe460cd",
-        "size": 6211138
-      },
-      "updated": "2026-12-27",
-      "added": "2026-12-27",
-      "notes": [
-        {
-          "version": "0.6",
-          "date": "2026-12-27",
-          "items": [
-            "Now on the Mac too, with a clearer picture on weak graphics cards."
-          ]
-        },
-        {
-          "version": "0.6",
-          "date": "2026-12-27",
-          "items": [
-            "Now on the Mac too, with a clearer picture on weak graphics cards."
-          ]
-        },
-        {
-          "version": "0.6",
-          "date": "2026-12-27",
-          "items": [
-            "Now on the Mac too, with a clearer picture on weak graphics cards."
-          ]
-        },
-        {
-          "version": "0.6",
-          "date": "2026-12-27",
-          "items": [
-            "Now for Mac too, Apple and Intel.",
-            "The option for older computers looks like the real thing now."
-          ]
-        },
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "The complete game: every track, arena, weapon, cup and vehicle, the garage, and online rooms for up to eight.",
-            "Graphics settings from Lowest to Ultra, single options, and an automatic mode."
-          ]
-        },
-        {
-          "version": "0.1",
-          "date": "2026-12-27",
-          "items": [
-            "First look at the new version: Sunburn Bay, seven rivals, seven vehicles and eleven drivers"
-          ]
-        }
-      ],
-      "room": {
-        "link": "?room={code}",
-        "code": "^[A-Z]{5}$",
-        "hint": "Codes have five letters."
-      }
-    },
-    {
-      "id": "rubber-regime-next",
-      "name": "Rubber Regime: New Engine",
-      "tagline": "The whole island, rebuilt.",
-      "about": "Rubber Regime rebuilt in a full game engine, with everything the first version does: the war, Rumble, the Highway, raids, and rooms for up to eight. Real light and shadow, a proper sea, and graphics settings from Lowest to Ultra.\n\nRooms are shared with the first version, so anyone can join anyone. Press F3 to see the frame rate and F11 to switch between a window and the full screen.",
-      "players": "1 to 8 players online, 2 on one keyboard",
-      "color": "#ff8a3c",
-      "ink": "#2a1836",
-      "room": {
-        "link": "?room={code}",
-        "code": "^[A-Z]{5}$",
-        "hint": "Codes have five letters."
-      },
-      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/rubber-regime-next/",
-      "art": {
-        "path": "art/rubber-regime-next.jpg",
-        "sha256": "fe4926f053f62c1655c635e6925ba7ef2b64beb9d41cab5d5ce31a7182bc12d2"
-      },
-      "version": "0.5",
-      "native": {
-        "win32": {
-          "engine": "godot-win",
-          "exe": "engine.exe"
-        },
-        "darwin": {
-          "engine": "godot-mac",
-          "exe": "engine-{arch}"
-        }
-      },
-      "packs": [
-        "rubber-regime-next-art1",
-        "rubber-regime-next-art2",
-        "rubber-regime-next-art3",
-        "rubber-regime-next-art4",
-        "godot-win",
-        "godot-mac"
-      ],
-      "package": {
-        "path": "packages/rubber-regime-next-0.5.zip",
-        "sha256": "ff0ea1f196cb7c14eb6f5ab9830f57d10b6f82618227e8f8be0002d736294c7c",
-        "size": 6286712
-      },
-      "updated": "2026-12-27",
-      "added": "2026-12-27",
-      "notes": [
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Rubber Regime rebuilt in a full game engine, for Windows and Mac."
-          ]
-        },
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Rubber Regime rebuilt in a full game engine, for Windows and Mac."
-          ]
-        },
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Rubber Regime rebuilt in a full game engine, for Windows and Mac."
-          ]
-        },
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "The whole game on the new engine: war, Rumble, Highway, raids and online rooms.",
-            "Graphics settings from Lowest to Ultra, or automatic."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "thawbreakers-next",
-      "name": "Thawbreakers: New Engine",
-      "tagline": "The caves, carved in real ice.",
-      "about": "Thawbreakers rebuilt in a full game engine, with everything the first version does: all the levels, Rush, Frost, bots, players on one keyboard, and rooms for up to eight. Lanterns light the ice, every cave has its own depth, and graphics settings run from Lowest to Ultra.\n\nRooms are shared with the first version, so anyone can join anyone. Press F3 to see the frame rate and F11 to switch between a window and the full screen.",
-      "players": "1 to 8 players, online or on this computer",
-      "color": "#ffb03a",
-      "ink": "#141a44",
-      "room": {
-        "link": "#{code}",
-        "code": "^[A-Z]{5}$",
-        "hint": "Codes have five letters."
-      },
-      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/thawbreakers-next/",
-      "art": {
-        "path": "art/thawbreakers-next.jpg",
-        "sha256": "8dc0821c0b5536d100ebceb64315f8206ac6ca63fcca35f9d5a88ab93f206e19"
-      },
-      "version": "0.5",
-      "native": {
-        "win32": {
-          "engine": "godot-win",
-          "exe": "engine.exe"
-        },
-        "darwin": {
-          "engine": "godot-mac",
-          "exe": "engine-{arch}"
-        }
-      },
-      "packs": [
-        "thawbreakers-next-art1",
-        "thawbreakers-next-art2",
-        "godot-win",
-        "godot-mac"
-      ],
-      "package": {
-        "path": "packages/thawbreakers-next-0.5.zip",
-        "sha256": "40bead2a45be3d6dec960a6a81145b67e92342265d2dda216a05f8707f38f9c8",
-        "size": 6109316
-      },
-      "updated": "2026-12-27",
-      "added": "2026-12-27",
-      "notes": [
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Thawbreakers rebuilt in a full game engine, for Windows and Mac."
-          ]
-        },
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Thawbreakers rebuilt in a full game engine, for Windows and Mac."
-          ]
-        },
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Thawbreakers rebuilt in a full game engine, for Windows and Mac."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "cousin-crossfire-next",
-      "name": "Cousin Crossfire: New Engine",
-      "tagline": "The same feud, now with real craters.",
-      "about": "Cousin Crossfire rebuilt in a full game engine, with everything the first version does: all six battlefields, every shell, the depot, bets, air support, teams, replays, the garage, and tables for up to eight. The ground is solid now, so craters stay dug, and graphics settings run from Lowest to Ultra.\n\nTables are shared with the first version, so anyone can join anyone. Press F3 to see the frame rate and F11 to switch between a window and the full screen.",
-      "players": "1 to 8 players, online or on this computer",
-      "color": "#8fc3cf",
-      "ink": "#12303a",
-      "room": {
-        "link": "#{code}",
-        "code": "^[A-Z2-9]{5}$",
-        "hint": "Codes have five characters."
-      },
-      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/cousin-crossfire-next/",
-      "art": {
-        "path": "art/cousin-crossfire-next.jpg",
-        "sha256": "c78c4f625ca9d941d1323eb51145e4455ca1e7b676d2cb803cc79d280b08c84b"
-      },
-      "version": "0.5",
-      "native": {
-        "win32": {
-          "engine": "godot-win",
-          "exe": "engine.exe"
-        },
-        "darwin": {
-          "engine": "godot-mac",
-          "exe": "engine-{arch}"
-        }
-      },
-      "packs": [
-        "cousin-crossfire-next-art1",
-        "cousin-crossfire-next-art2",
-        "cousin-crossfire-next-art3",
-        "cousin-crossfire-next-art4",
-        "godot-win",
-        "godot-mac"
-      ],
-      "package": {
-        "path": "packages/cousin-crossfire-next-0.5.zip",
-        "sha256": "ba5f4c70f8de469df0ec3483e3c4de200276610f08c722c13655d72602b42520",
-        "size": 6133011
-      },
-      "updated": "2026-12-27",
-      "added": "2026-12-27",
-      "notes": [
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Cousin Crossfire rebuilt in a full game engine, for Windows and Mac."
-          ]
-        },
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Cousin Crossfire rebuilt in a full game engine, for Windows and Mac."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "cinderwake-next",
-      "name": "Cinderwake: New Engine",
-      "tagline": "The same burned planet, now with real light on it.",
-      "about": "Cinderwake rebuilt in a full game engine, with everything the first version does: the lessons, the campaign, skirmish, Galaxy Conquest, ground battles, and taking over any unit yourself in first or third person. Graphics settings run from Lowest to Ultra.\n\nRooms are shared with the first version, so anyone can join anyone. Saved battles stay with the version that made them, so finish the ones you have in the first version there. Press F3 to see the frame rate and F11 to switch between a window and the full screen.",
-      "players": "1 to 8 players online",
-      "color": "#e8743b",
-      "ink": "#2b1016",
-      "room": {
-        "link": "?room={code}",
-        "code": "^[A-Z0-9]{4}$",
-        "hint": "Codes have four characters."
-      },
-      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/cinderwake-next/",
-      "art": {
-        "path": "art/cinderwake-next.jpg",
-        "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
-      },
-      "version": "0.5",
-      "native": {
-        "win32": {
-          "engine": "godot-win",
-          "exe": "engine.exe"
-        },
-        "darwin": {
-          "engine": "godot-mac",
-          "exe": "engine-{arch}"
-        }
-      },
-      "packs": [
-        "cinderwake-next-art1",
-        "cinderwake-next-art2",
-        "godot-win",
-        "godot-mac"
-      ],
-      "package": {
-        "path": "packages/cinderwake-next-0.5.zip",
-        "sha256": "9401913c9ad9ec444775921cf7f891a4a0434f77f2f5f8d7e5e055a00b46afda",
-        "size": 6524431
-      },
-      "updated": "2026-12-27",
-      "added": "2026-12-27",
-      "notes": [
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Cinderwake rebuilt in a full game engine, for Windows and Mac."
-          ]
-        }
-      ]
+      "archived": true,
+      "heir": "sukhu-speedway-next"
     }
   ],
   "packs": {
@@ -914,18 +896,6 @@
       "native": 1,
       "os": "darwin"
     },
-    "cinderwake-next-art1": {
-      "path": "packages/native-cinderwake-next-art1-5062f205.zip",
-      "sha256": "5062f205e1f9c924662501793f7f0f7c8e1bc2420d441b21ae986fa505bad65e",
-      "size": 76540351,
-      "native": 1
-    },
-    "cinderwake-next-art2": {
-      "path": "packages/native-cinderwake-next-art2-12ee46f1.zip",
-      "sha256": "12ee46f18ac7de5414727b30d259e1c5d94bade09d12b4cb575868891e7a88b0",
-      "size": 31437109,
-      "native": 1
-    },
     "cousin-crossfire-next-art1": {
       "path": "packages/native-cousin-crossfire-next-art1-8ebf68b0.zip",
       "sha256": "8ebf68b01c8fd888a23da153c184fdedd91a8f90cbe39dc79253e3c3b1f72930",
@@ -984,6 +954,18 @@
       "path": "packages/native-rubber-regime-next-art4-7ebe84fc.zip",
       "sha256": "7ebe84fc8557bd8fc8067b933ba505b5b3cf98551a6a1d4d2a0f1766b211c904",
       "size": 30940826,
+      "native": 1
+    },
+    "cinderwake-next-art1": {
+      "path": "packages/native-cinderwake-next-art1-5062f205.zip",
+      "sha256": "5062f205e1f9c924662501793f7f0f7c8e1bc2420d441b21ae986fa505bad65e",
+      "size": 76540351,
+      "native": 1
+    },
+    "cinderwake-next-art2": {
+      "path": "packages/native-cinderwake-next-art2-12ee46f1.zip",
+      "sha256": "12ee46f18ac7de5414727b30d259e1c5d94bade09d12b4cb575868891e7a88b0",
+      "size": 31437109,
       "native": 1
     },
     "sukhu-speedway-next-art1": {

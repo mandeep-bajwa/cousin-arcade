@@ -3,18 +3,23 @@ const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const ok = c => /^#[0-9a-f]{6}$/i.test(c) ? c : null, mb = n => (n / 1e6 < 1 ? '<1' : Math.round(n / 1e6)) + ' MB';
 const say = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 6000); };
 const cur = () => V.games.find(g => g.id === sel) || V.games[0];
+// The first versions of the games are kept in an archive at the end of the shelf, closed until somebody opens it.
+let old = false; const listed = () => [...V.games.filter(g => !g.archived), ...(old ? V.games.filter(g => g.archived) : [])];
 
 function shelf() {
   const n = $('shelf'), foc = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id, n0 = $('dog'), top = n0.scrollTop; n.textContent = '';
-  for (const g of V.games) {
-    const b = mk('button', 'sp' + (g.installed ? '' : ' out')); b.dataset.id = g.id; b.style.setProperty('--g', ok(g.color) || '#ffa41c'); b.style.setProperty('--gi', ok(g.ink) || '#2c1206');
+  const arch = V.games.filter(g => g.archived); if (arch.some(g => g.id === sel)) old = true; let split = false;
+  const door = () => { if (split || !arch.length) return; split = true; const d = mk('button', 'door', `Archive (${arch.length})`); d.id = 'door'; d.setAttribute('aria-expanded', old); d.onclick = () => { old = !old; if (!old && cur().archived) sel = cur().heir && V.games.some(g => g.id === cur().heir) ? cur().heir : V.games.find(g => !g.archived).id; draw(); if (old) $('shelf').lastChild.scrollIntoView({ block: 'nearest' }); $('door').focus({ preventScroll: true }); }; n.append(d); };
+  for (const g of listed()) {
+    if (g.archived) door();
+    const b = mk('button', 'sp' + (g.installed ? '' : ' out') + (g.archived ? ' old' : '')); b.dataset.id = g.id; b.style.setProperty('--g', ok(g.color) || '#ffa41c'); b.style.setProperty('--gi', ok(g.ink) || '#2c1206');
     b.append(mk('b', '', g.name)); const s = g.busy != null ? Math.round(g.busy * 100) + '%' : g.running ? 'Playing' : g.isNew ? 'New' : g.updated ? 'Updated' : !g.installed ? 'Get' : ''; if (s) { b.append(mk('small', '', s)); b.classList.add('tag'); }
     b.setAttribute('aria-current', g.id === sel); b.onclick = () => { sel = g.id; draw(); arcade.seen(g.id); }; b.ondblclick = () => go(); n.append(b); if (g.id === foc) b.focus();
-  } n0.scrollTop = top; n0.classList.toggle('busy', V.checking || V.games.some(g => g.busy != null)); n0.classList.toggle('asleep', V.online === false && !V.checking);
+  } door(); n0.scrollTop = top; n0.classList.toggle('busy', V.checking || V.games.some(g => g.busy != null)); n0.classList.toggle('asleep', V.online === false && !V.checking);
 }
 function draw() {
   if (!V.games.length) { $('name').textContent = 'No games yet'; $('tag').textContent = 'Connect to the internet and press Check for updates.'; $('play').hidden = true; return shelfFoot(); }
-  if (!V.games.some(g => g.id === sel)) { sel = [...V.games].sort((a, b) => b.last - a.last)[0].id; }
+  if (!V.games.some(g => g.id === sel)) { const g = [...V.games].sort((a, b) => b.last - a.last)[0]; sel = (g.archived && V.games.find(h => h.id === g.heir) || g).id; }
   const g = cur(); shelf(); $('stage').style.setProperty('--c', ok(g.color) || '#ffa41c'); $('stage').style.setProperty('--ink', ok(g.ink) || '#2c1206');
   $('art').style.backgroundImage = g.art ? `url("${g.art}")` : ''; $('name').textContent = g.name; $('tag').textContent = g.tagline || '';
   const p = $('play'), busy = g.busy != null; p.hidden = false; p.disabled = busy || starting === g.id;
@@ -35,7 +40,7 @@ $('play').onclick = go; $('check').onclick = () => arcade.refresh(); $('full').o
 $('me').onchange = e => arcade.set('name', e.target.value); $('me').onkeydown = e => { if (e.key === 'Enter') $('me').blur(); };
 $('join').onsubmit = async e => { e.preventDefault(); const t = $('code').value; if (!t.trim()) return say('Paste an invite link, or pick a game and type its room code.'); const r = await arcade.join(t, sel); if (r && r.error) say(r.error); else $('code').value = ''; };
 /* arrow keys walk the shelf, Enter plays */
-$('shelf').onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d && e.key !== 'Enter') return; e.preventDefault(); if (!d) return go(); const L = V.games, i = L.findIndex(g => g.id === sel), g = L[(i + d + L.length) % L.length]; sel = g.id; draw(); [...$('shelf').children].find(b => b.dataset.id === sel).focus(); arcade.seen(sel); };
+$('shelf').onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d && e.key !== 'Enter') return; e.preventDefault(); if (!d) return go(); const L = listed(), i = L.findIndex(g => g.id === sel), g = L[(i + d + L.length) % L.length]; sel = g.id; draw(); [...$('shelf').children].find(b => b.dataset.id === sel).focus(); arcade.seen(sel); };
 const compare = (a, b) => { if (!a) return; for (const g of b.games) { const o = a.games.find(x => x.id === g.id); if (o && o.installed && g.installed && o.installed !== g.installed) say(`${g.name} updated to ${g.version}`); } };
 arcade.onSay(say); arcade.onView(v => { compare(V, v); V = v; draw(); }); arcade.view().then(v => { V = v; draw(); });
 

@@ -11,6 +11,12 @@ func boot(files: Array, prefix := "") -> void:
 		if a.begins_with("--save="): save_file = a.substr(7)
 		if a.begins_with("--name="): js_name = a.substr(7)
 	if FileAccess.file_exists(save_file): var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_file)); if j is Dictionary: saves = j
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--import=") and FileAccess.file_exists(a.substr(9)):
+			var o: Variant = JSON.parse_string(FileAccess.get_file_as_string(a.substr(9)))
+			if o is Dictionary:
+				for k: String in o:
+					if not saves.has(k) and not k.ends_with("room") and k != "cs-hosted": saves[k] = o[k]; dirty = .5
 	vm = JSVM.new(); add_child(vm); check(vm.run(FileAccess.get_file_as_string("res://core/bridge.js"))); clock(); js("loadStore", [saves]); if prefix: check(vm.run(prefix))
 	more(files)
 ## in tests time runs by the frame, not by the clock

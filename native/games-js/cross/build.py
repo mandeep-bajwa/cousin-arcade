@@ -29,13 +29,13 @@ g = swap(g, "const EMO=['", "const EMP=[0,1,2,3,4,5].map(i=>{const e=new Image()
 g = cut(g, '// F3 shows how fast', "if(/Electron", ''); g = swap(g, "if(/Electron\\//.test(navigator.userAgent)){$('quitB').hidden=false;$('quitB').onclick=()=>closeGame()}", "$('quitB').hidden=false;$('quitB').onclick=()=>cmd('quit');for(const q of['gfxB','gfxP'])$(q).onclick=()=>cmd('graphics');")
 g = swap(g, "if(NET&&/^#[A-Z2-9]{5}$/i.test(location.hash)){$('code').value=location.hash.slice(1).toUpperCase();tab(true)}", "{const q=globalThis.START||{};if(q.name)$('nick').value=q.name.slice(0,12);if(NET&&/^[A-Z2-9]{5}$/i.test(q.room||'')){$('code').value=q.room.toUpperCase();tab(true);if($('nick').value)setTimeout(()=>$('codeGo').click(),60)}}")
 i = g.index('function gFrame(t){'); j = g.index('\n', i); g = g[:i] + "function gFrame(t){if($('garage').hidden)return;gx=calm.matches?0:t/60;gd.clear();tank3(gd,0,0,0,{skin:gSkin.join('-'),col:0,ang:calm.matches?20:22+Math.sin(t/900)*12,x:gx},0,false,{yaw:.62+Math.sin(t/2600)*.75,f:1,k:1.18})}" + g[j:]
-i = g.index('const hot=null;'); g = g[:i] + me('hooks.js') + '\n}\n'
+g = swap(g, "$(i).hidden=!PX.on||retro", "$(i).hidden=retro"); i = g.index('const hot=null;'); g = g[:i] + me('hooks.js') + '\n}\n'
 g = swap(g, "`<i class=\"${i<lit?'on':''}\"></i>`", "`<i class=\"${i<lit?'on':''}\">${w<0?'◀':'▶'}</i>`")
 open(O + 'pre.js.txt', 'w').write(me('pre.js')); open(O + 'game.js.txt', 'w').write('(()=>{\n' + net + g + '\n})();')
 h = re.sub(r'<script[\s\S]*?</script>', '', S); h = swap(h, 'body{margin:0;background:var(--plum)', 'body{margin:0;background:transparent'); h = swap(h, 'overflow:hidden;background:var(--mint)}', 'overflow:hidden}'); h = re.sub(r'<canvas id="gcv"[^>]*></canvas>', '<img id="gcv" src="pic/garage">', h); h = h.replace('#gcv{width:100%;height:190px', '#gcv{width:100%;height:270px')
 h = swap(h, '<button id="retro2"></button>', '<button id="retro2"></button><button id="gfxB">Graphics</button>'); h = swap(h, '<button id="retro" class="wide"></button>', '<button id="retro" class="wide"></button><button id="gfxP" class="wide">Graphics</button>'); h = h.replace('<button id="quitB" hidden>', '<button id="quitB">')
 h = re.sub(r'#windS \.ch i\{[^}]*\}#windS \.ch\.l i\{[^}]*\}#windS \.ch i\.on\{background:([^}]*)\}#windS \.ch\.hi i\.on\{background:([^}]*)\}', r'#windS .ch i{font-style:normal;font-size:16px;line-height:18px;width:13px;color:#1f231833}#windS .ch i.on{color:\1}#windS .ch.hi i.on{color:\2}', h); assert 'clip-path' not in h
-h = h.replace('</style></head>', '#acts button{white-space:nowrap}#wl,#wr{flex:0 0 150px}</style></head>', 1)
+h = h.replace('</style></head>', '#acts button{white-space:nowrap}#wl,#wr{flex:0 0 150px}#foot{flex-wrap:wrap}#menu #foot button{flex:1 0 30%}</style></head>', 1)
 tips = re.findall(r'<svg[\s\S]*?</svg>', h)
 import subprocess, sys
 for i, v in enumerate(tips): open('/tmp/tip%d.svg' % i, 'w').write(v.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" ', 1)); h = h.replace(v, '<img src="pic/tip%d" style="width:48px;height:48px">' % i, 1)

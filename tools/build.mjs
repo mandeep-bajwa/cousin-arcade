@@ -2,10 +2,11 @@
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync as run } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), at = (...p) => path.join(root, ...p), only = process.argv[2];
 const V = JSON.parse(fs.readFileSync(at('launcher/package.json'))).version, stage = at('build/stage');
-// The launcher plus every current game, so a fresh install can play right away.
+// The launcher and the covers. The big games are fetched when somebody asks for them; a small one would come along.
 fs.rmSync(stage, { recursive: true, force: true }); fs.cpSync(at('launcher'), stage, { recursive: true, filter: f => !f.startsWith(at('launcher/seed')) });
 const seed = path.join(stage, 'seed'); for (const d of ['packages', 'art']) fs.mkdirSync(path.join(seed, d), { recursive: true }); fs.copyFileSync(at('catalog.json'), path.join(seed, 'catalog.json'));
-for (const g of JSON.parse(fs.readFileSync(at('catalog.json'))).games) for (const f of [g.package.path, g.art.path]) fs.copyFileSync(at(f), path.join(seed, f));
+for (const g of JSON.parse(fs.readFileSync(at('catalog.json'))).games) for (const f of g.archived || g.native ? [g.art.path] : [g.package.path, g.art.path]) fs.copyFileSync(at(f), path.join(seed, f));
+{ const c = JSON.parse(fs.readFileSync(at('catalog.json'))), g = c.games.find(g => g.id === process.env.SEED); if (g) for (const f of [g.package.path, ...g.packs.map(k => c.packs[k].path)]) fs.copyFileSync(at(f), path.join(seed, f)); } // only for tests
 fs.writeFileSync(path.join(stage, 'NOTICE.txt'), 'Rajah\'s Arcade uses Electron (MIT), fflate (MIT), and the Modak and Figtree typefaces (SIL Open Font License). Games include their own credits.\n');
 if (only === 'stage') process.exit();
 const { packager } = await import('@electron/packager'), { flipFuses, FuseVersion, FuseV1Options: F } = await import('@electron/fuses'); fs.mkdirSync(at('dist'), { recursive: true });

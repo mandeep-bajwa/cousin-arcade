@@ -1,7 +1,7 @@
 {
   "name": "cousin-arcade",
   "productName": "Cousin Arcade",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "Rajah's Arcade, the game launcher",
   "author": "Mandeep Bajwa",
   "main": "boot.js"

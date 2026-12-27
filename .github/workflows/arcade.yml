@@ -2,8 +2,8 @@ name: Arcade
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['launcher/**', 'build/**', 'tools/build.mjs', 'tests/smoke.mjs', 'tests/cdp.mjs', 'tests/games.mjs', '.github/workflows/arcade.yml']
+    branches: [main, trial]
+    paths: ['launcher/**', 'build/**', 'tools/build.mjs', 'tests/shelf.mjs', 'tests/cdp.mjs', '.github/workflows/arcade.yml']
 permissions: { contents: read }
 concurrency: { group: arcade, cancel-in-progress: true }
 jobs:
@@ -15,7 +15,8 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
-      - run: |
+      - env: { SEED: "${{ github.ref_name != 'main' && 'thawbreakers-next' || '' }}" } # before a release its game files are not online yet, so they come along
+        run: |
           curl -sSL https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz | tar xz
           RCODESIGN=$PWD/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign node tools/build.mjs
           cd dist && sha256sum * && ls -la
@@ -39,10 +40,10 @@ jobs:
           (Get-ItemProperty 'HKCU:/Software/Classes/cousinarcade/shell/open/command').'(default)'
           # as if it had been installed back when it was called Cousin Arcade
           Move-Item "$env:USERPROFILE/Desktop/Rajah's Arcade.lnk" "$env:USERPROFILE/Desktop/Cousin Arcade.lnk"
-      - name: Play every game with two launchers
+      - name: The shelf, the archive, saves and invites
         shell: bash
         env: { OUT: 'shots', SIMPLE: '1' }
-        run: node tests/smoke.mjs "$LOCALAPPDATA/Programs/Cousin Arcade/Cousin Arcade.exe"
+        run: node tests/shelf.mjs "$LOCALAPPDATA/Programs/Cousin Arcade/Cousin Arcade.exe"
       - name: The old shortcut has the new name
         shell: pwsh
         run: |
@@ -74,29 +75,14 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "app/Rajahs Arcade.app"
           file "app/Rajahs Arcade.app/Contents/MacOS/Cousin Arcade"
           spctl -a -vv "app/Rajahs Arcade.app" || true
-      - name: Play every game with two launchers
+      - name: The shelf, the archive, saves and invites
         env: { OUT: 'shots', SIMPLE: '1' }
-        run: node tests/smoke.mjs "$PWD/app/Rajahs Arcade.app/Contents/MacOS/Cousin Arcade"
+        run: node tests/shelf.mjs "$PWD/app/Rajahs Arcade.app/Contents/MacOS/Cousin Arcade"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-mac-${{ matrix.zip }}', path: shots }
-  modes:
-    needs: build
-    strategy: { fail-fast: false, matrix: { game: [rubber-regime, thawbreakers, cousin-crossfire, cinderwake, sukhu-speedway] } }
-    runs-on: windows-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: actions/download-artifact@v4
-        with: { name: installers, path: dist }
-      - shell: pwsh
-        run: Start-Process -Wait dist/Rajahs-Arcade-Windows-Setup.exe -ArgumentList /S
-      - shell: bash
-        env: { SIMPLE: '1' }
-        run: node tests/modes.mjs "$LOCALAPPDATA/Programs/Cousin Arcade/Cousin Arcade.exe" ${{ matrix.game }}
   release:
+    if: github.ref_name == 'main'
     needs: [build, windows]
     runs-on: ubuntu-latest
     permissions: { contents: write }

@@ -47,7 +47,10 @@ func pads() -> void:
 func _process(dt: float) -> void:
 	var a := Time.get_ticks_usec(); ticks += 1; pads(); if testing(): dt = 1.0 / 60; host.fake += 1000.0 / 60
 	host.step(dt); host.js("raf", [host.now()]); var b := Time.get_ticks_usec(); host.take(); var f: Variant = host.js("frame9"); var c := Time.get_ticks_usec(); frame(f if f is Array else [], dt)
-	if testing() or arg("do"): cost.append(Time.get_ticks_usec() - a); part[0] += b - a; part[1] += c - b; part[2] += Time.get_ticks_usec() - c; check()
+	if testing() or arg("do"):
+		cost.append(Time.get_ticks_usec() - a)
+		if arg("slow") and cost[-1] > 120000: print("SLOW ", ticks / 60.0, " ", cost[-1] / 1000, " rules ", (b - a) / 1000, " page ", (c - b) / 1000)
+		part[0] += b - a; part[1] += c - b; part[2] += Time.get_ticks_usec() - c; check()
 ## --shot=file,tick,file,tick...; --laps plays for a while; --do=file: [[second, "what", ...], ...]
 func check() -> void:
 	if arg("do"):

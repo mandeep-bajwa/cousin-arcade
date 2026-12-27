@@ -1,0 +1,18 @@
+// node tests/shelf.mjs <launcher>   The new games are on the shelf, the first versions wait in the archive, saves come over, and old invites open the new game.
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { Launcher, wait, until, out } from './cdp.mjs';
+const opt = { args: (process.env.ARGS || '').split('|').filter(Boolean), pre: (process.env.PRE || '').split('|').filter(Boolean) }, full = process.env.NATIVE !== '0'; let bad = 0; const ok = (n, v, x = '') => { console.log((v ? 'ok    ' : 'FAIL  ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); if (!v) bad++; };
+const NEW = ['Cousin Crossfire', 'Cinderwake', 'Rubber Regime', 'Thawbreakers', 'Sukhu Speedway'], A = await new Launcher(process.argv[2], 's', opt).start(), ui = A.ui, names = () => ui.ev(`[...document.querySelectorAll('.sp b')].map(e=>e.textContent)`); await wait(4000);
+ok('five games on the shelf', (await names()).join() === NEW.join(), (await names()).join()); ok('the archive is closed', await ui.ev(`document.querySelector('.door').textContent==='Archive (5)'&&document.querySelector('.door').getAttribute('aria-expanded')==='false'`)); await ui.shot('shelf');
+await ui.click('.door'); await wait(300); ok('the archive opens', (await names()).length === 10, (await names()).slice(5).join()); await ui.shot('shelf-open');
+await A.pick('Thawbreakers Classic'); await wait(300); await ui.click('#play'); await until(() => A.state().installed.thawbreakers, 90000, 'classic installed'); ok('a classic game installs from the archive', true); await ui.shot('shelf-classic');
+const g = await A.play('Thawbreakers Classic', 'thawbreakers'); await wait(2500); ok('a classic game opens', !!(await g.text())); await g.ev(`localStorage.setItem('thaw.name','"Zed"'),localStorage.setItem('thaw.best','{"0":7}')`); await wait(1500); await A.closeGames(); await wait(1500);
+await ui.click('.door'); await wait(300); ok('the archive closes and the new game is chosen', (await names()).length === 5 && (await ui.ev(`document.querySelector('.sp[aria-current=true] b').textContent`)) === 'Thawbreakers');
+if (full) {
+  const run = n => ui.ev(`(()=>{const e=[...document.querySelectorAll('.sp')].find(e=>e.querySelector('b').textContent===${JSON.stringify(n)});return e&&e.textContent.includes('Playing')})()`), base = process.platform === 'win32' ? process.env.APPDATA : path.join(os.homedir(), 'Library/Application Support');
+  await A.pick('Thawbreakers'); await wait(300); await ui.click('#play'); await until(() => A.state().installed['thawbreakers-next'] && ui.ev(`document.querySelector('#play').textContent==='Play'`), 600000, 'new game downloaded'); ok('the new game downloads', true);
+  await ui.click('#play'); await until(() => run('Thawbreakers'), 60000, 'new game running'); await wait(45000); ok('the new game runs', await run('Thawbreakers'), await ui.ev(`document.getElementById('toast').textContent`));
+  const f = path.join(base, 'Thawbreakers', 'save.json'); const s = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : {}; ok('name and progress came over', s['thaw.name'] === '"Zed"' && /"0":7/.test(s['thaw.best']), JSON.stringify(s));
+  await A.join('https://mandeep-bajwa.github.io/rajahs-arcade/#thawbreakers/ABCDE'); await wait(9000); ok('an old invite opens the new game', await run('Thawbreakers') && !(await A.list()).some(t => t.url.includes('/thawbreakers/'))); const log = path.join(A.dir, 'thawbreakers-next.log'); if (fs.existsSync(log)) console.log(fs.readFileSync(log, 'utf8').split('\n').slice(0, 12).join('\n'));
+}
+await A.stop(); console.log(bad ? `${bad} failed` : 'All good', out); process.exit(bad ? 1 : 0);

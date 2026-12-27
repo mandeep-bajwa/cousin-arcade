@@ -4,6 +4,7 @@ func arg(n: String) -> String:
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--" + n + "="): return a.substr(n.length() + 3)
 	return ""
 func _ready() -> void:
+	if DisplayServer.get_name() == "headless": get_window().size = Vector2i(1920, 1080)
 	get_tree().auto_accept_quit = false; var t0 := Time.get_ticks_msec(); add_child(host); add_child(page); add_child(ui); host.ui = ui; ui.host = host; ui.layer = 20; host.command.connect(act); add_child(snd); add_child(cam); cam.far = 6000; cam.near = .15; cam.current = true
 	ui.look.merge({ font = "res://art/font/rubik600.ttf", head = "res://art/font/dela.ttf", ink = Color("#fff1d6"), dim = Color(1, .945, .84, .75), main = Color("#f0432c"), card = Color("#2a1836f4"), btn = Color("#47305a"), on = Color("#ffc52e"), on_ink = Color("#2a1836"), size = 24 }, true)
 	host.boot(["res://core/canvas.js", "res://core/dom.js"]); gfx.still = true; add_child(gfx); gfx.start(host); add_child(ground); ground.start(host, gfx); gfx.bind(ground.env, ground.sun)
@@ -51,7 +52,10 @@ func _process(dt: float) -> void:
 	host.js("raf", [host.now()]); var b := Time.get_ticks_usec(); host.take(); var f: Variant = host.js("frame9"); if not f is Array: return
 	F = f; cam.position = Vector3(F[0], F[1], F[2]); cam.quaternion = Quaternion(F[3], F[4], F[5], F[6]).normalized(); cam.fov = F[7]; if F[24] != statv: statv = F[24]; stat.fill(1)
 	var c := Time.get_ticks_usec(); live.fill(F[8]); ground.frame(F); ground.follow(cam.position); var reach: float = clampf((cam.position - Vector3(F[9], F[10], F[11])).length() + F[12] * 1.4, 40.0, 260.0); if absf(reach - ground.sun.get_meta("reach_", 0.0)) > 12.0: ground.sun.set_meta("reach_", reach); ground.sun.directional_shadow_max_distance = reach * [.5, .7, .9, 1.0, 1.2][int(gfx.v.shadow)]
-	if testing() or arg("do"): cost.append(Time.get_ticks_usec() - a); part[0] += b - a; part[1] += c - b; part[2] += Time.get_ticks_usec() - c; check()
+	if testing() or arg("do"):
+		cost.append(Time.get_ticks_usec() - a)
+		if arg("slow") and cost[-1] > 120000: print("SLOW ", ticks / 60.0, " ", cost[-1] / 1000, " rules ", (b - a) / 1000, " page ", (c - b) / 1000)
+		part[0] += b - a; part[1] += c - b; part[2] += Time.get_ticks_usec() - c; check()
 ## --shot=file,tick,file,tick…; --laps only plays for a while; --do=file: [[second, "what", ...], ...]
 func check() -> void:
 	if steps.size() or arg("do"):
@@ -60,6 +64,7 @@ func check() -> void:
 			var q: Array = steps.pop_front(); print("do ", q); if q[1] == "quit": report(); host.leave()
 			elif q[1] == "key": host.js("keyev", [int(q[3]), q[2], q[2], 0, 0])
 			elif q[1] == "mouse": host.js("mouse", q.slice(2))
+			elif q[1] == "aim": var m: Array = host.js("hook", ["ev", q[2]]); print("aim ", m); for k: String in q[3]: host.js("mouse", [k, m[0], m[1], q[4] if q.size() > 4 else 0, 0, 0, 0])
 			elif q[1] == "click": for k in ["move", "down", "up"]: host.js("mouse", [k, q[2], q[3], q[4] if q.size() > 4 else 0, 0, 0, 0])
 			else: print("js ", JSON.stringify(host.js("hook", q.slice(1)))); host.take()
 	if shots.size() >= 2:
