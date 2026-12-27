@@ -100,7 +100,7 @@ func light(id: String, L: Dictionary) -> void:
 	var H: Array = L.hemi; if not photo: e.ambient_light_color = Color(H[0]).lerp(Color(H[1]), .35); e.ambient_light_sky_contribution = .45; e.ambient_light_energy = { space = .5, neon = .75, planet = .8 }[id]
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = { beach = .8, jungle = 1.05, snow = .74, world = .8, space = 1.15, planet = 1.0, neon = 1.25 }[id]; e.ssao_radius = 1.6; e.ssao_intensity = 2.2; e.ssil_intensity = .7; e.glow_intensity = .5 + L.bloom * .7; e.glow_bloom = .04 if photo else .08; e.glow_hdr_threshold = 1.25; e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT if false else Environment.GLOW_BLEND_MODE_ADDITIVE
 	e.sdfgi_cascades = 4; e.sdfgi_min_cell_size = .4; e.sdfgi_use_occlusion = true; e.sdfgi_energy = 1.0; e.fog_enabled = true; e.fog_light_color = Color(L.fog); mist = L.dens * (.27 if photo else .4); e.fog_density = mist; e.fog_aerial_perspective = .55 if photo else 0.0; e.fog_sky_affect = 0.0; e.fog_sun_scatter = .12 if photo else 0.0; if id in ["space", "neon"]: e.set_meta("no_gi", true)
-	e.adjustment_enabled = true; e.adjustment_saturation = { beach = 1.3, jungle = 1.3, snow = 1.15, world = 1.3, space = 1.3, planet = 1.2, neon = 1.35 }[id]; e.adjustment_contrast = 1.14; if gfx.gl: sun.light_energy *= .36; e.ambient_light_energy *= 1.2; e.adjustment_contrast = 1.05 # the old renderer adds light on top of light
+	e.adjustment_enabled = true; e.adjustment_saturation = { beach = 1.3, jungle = 1.3, snow = 1.15, world = 1.3, space = 1.3, planet = 1.2, neon = 1.35 }[id]; e.adjustment_contrast = 1.14; if gfx.gl: sun.light_energy *= .8; e.ambient_light_energy *= 1.2; e.adjustment_contrast = 1.05 # the old renderer adds light on top of light
 	env = e; var w := WorldEnvironment.new(); w.environment = e; add_child(w)
 
 func water() -> void:
@@ -109,12 +109,12 @@ func water() -> void:
 const SEA := """shader_type spatial; render_mode cull_disabled, specular_schlick_ggx;
 uniform sampler2D depth_t : hint_depth_texture, repeat_disable, filter_nearest; uniform sampler2D scr : hint_screen_texture, repeat_disable, filter_linear_mipmap; uniform sampler2D nz : repeat_enable, filter_linear_mipmap_anisotropic; varying vec3 wp;
 vec3 wave(vec2 p, vec2 d, float l, float a, float t) { float k = 6.2832 / l, f = k * (dot(d, p) - sqrt(9.8 / k) * t); return vec3(d.x * cos(f) * a, sin(f) * a, d.y * cos(f) * a); }
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; float far = smoothstep(430.0, 120.0, length(wp.xz)); vec3 o = wave(wp.xz, normalize(vec2(.3, -1.0)), 19.0, .14, TIME) + wave(wp.xz, normalize(vec2(-.5, -.9)), 11.0, .08, TIME) + wave(wp.xz, normalize(vec2(.9, -.4)), 6.0, .035, TIME); VERTEX += o * far; wp += o * far; }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; float far = (1.0 - smoothstep(120.0, 430.0, length(wp.xz))); vec3 o = wave(wp.xz, normalize(vec2(.3, -1.0)), 19.0, .14, TIME) + wave(wp.xz, normalize(vec2(-.5, -.9)), 11.0, .08, TIME) + wave(wp.xz, normalize(vec2(.9, -.4)), 6.0, .035, TIME); VERTEX += o * far; wp += o * far; }
 void fragment() {
 	vec2 a = wp.xz * .06 + TIME * vec2(.012, .02), b = wp.xz * .17 - TIME * vec2(.03, .014), c2 = wp.xz * .55 + TIME * vec2(.05, -.04); vec3 n = texture(nz, a).xyz + texture(nz, b).xyz + texture(nz, c2).xyz - 1.5; float dist = length(wp - CAMERA_POSITION_WORLD); vec3 nw = normalize(vec3(n.x * .55, 1.0, n.y * .55) * vec3(1.0 / (1.0 + dist * .01), 1.0, 1.0 / (1.0 + dist * .01)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz); float zb = texture(depth_t, SCREEN_UV).r; vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, ZFIX, 1.0); float deep = max(0.0, VERTEX.z - v.z / v.w);
 	vec2 off = nw.xz * .05 * clamp(deep, 0.0, 1.0); vec3 under = texture(scr, SCREEN_UV + off).rgb; vec3 trans = exp(-deep * vec3(.62, .14, .11)); vec3 body = mix(vec3(.012, .16, .19), vec3(.004, .045, .085), clamp(deep * .1, 0.0, 1.0));
-	float foam = smoothstep(.55, .0, deep) * smoothstep(.35, .6, texture(nz, wp.xz * .22 + TIME * .03).z + sin(deep * 9.0 - TIME * 1.6) * .2); float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
+	float foam = (1.0 - smoothstep(.0, .55, deep)) * smoothstep(.35, .6, texture(nz, wp.xz * .22 + TIME * .03).z + sin(deep * 9.0 - TIME * 1.6) * .2); float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 	ALBEDO = mix(vec3(0.0), vec3(.9), foam); EMISSION = mix(under * trans + body * (1.0 - trans.g) * 1.2, vec3(0.0), max(foam, f * .85)); ROUGHNESS = mix(.05 + min(.18, dist * .0006), .9, foam); SPECULAR = .5;
 }"""
 ## lines of little lights between the towers

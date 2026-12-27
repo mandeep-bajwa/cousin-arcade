@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 72,
+  "rev": 74,
   "launcher": {
     "version": "1.8.1",
     "shell": 1,
@@ -518,11 +518,15 @@
         "path": "art/sukhu-speedway-next.jpg",
         "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
       },
-      "version": "0.5",
+      "version": "0.6",
       "native": {
         "win32": {
           "engine": "godot-win",
           "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
         }
       },
       "packs": [
@@ -532,16 +536,25 @@
         "sukhu-speedway-next-art4",
         "sukhu-speedway-next-art5",
         "sukhu-speedway-next-art6",
-        "godot-win"
+        "godot-win",
+        "godot-mac"
       ],
       "package": {
-        "path": "packages/sukhu-speedway-next-0.5.zip",
-        "sha256": "2ebb08908c245218b1640d0ed4cf80bbdbc9084393ee3f2338cd046300d3c343",
-        "size": 5722694
+        "path": "packages/sukhu-speedway-next-0.6.zip",
+        "sha256": "a164808865d94b77ef452f471234ef52827a66ab8fb60a18d4119b59cb3f1621",
+        "size": 6142251
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "0.6",
+          "date": "2026-12-27",
+          "items": [
+            "Now for Mac too, Apple and Intel.",
+            "The option for older computers looks like the real thing now."
+          ]
+        },
         {
           "version": "0.5",
           "date": "2026-12-27",
@@ -563,6 +576,61 @@
         "code": "^[A-Z]{5}$",
         "hint": "Codes have five letters."
       }
+    },
+    {
+      "id": "rubber-regime-next",
+      "name": "Rubber Regime: New Engine",
+      "tagline": "The whole island, rebuilt.",
+      "about": "Rubber Regime rebuilt in a full game engine, with everything the first version does: the war, Rumble, the Highway, raids, and rooms for up to eight. Real light and shadow, a proper sea, and graphics settings from Lowest to Ultra.\n\nRooms are shared with the first version, so anyone can join anyone. Press F3 to see the frame rate and F11 to switch between a window and the full screen.",
+      "players": "1 to 8 players online, 2 on one keyboard",
+      "color": "#ff8a3c",
+      "ink": "#2a1836",
+      "room": {
+        "link": "?room={code}",
+        "code": "^[A-Z]{5}$",
+        "hint": "Codes have five letters."
+      },
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/rubber-regime-next/",
+      "art": {
+        "path": "art/rubber-regime-next.jpg",
+        "sha256": "fe4926f053f62c1655c635e6925ba7ef2b64beb9d41cab5d5ce31a7182bc12d2"
+      },
+      "version": "0.5",
+      "native": {
+        "win32": {
+          "engine": "godot-win",
+          "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
+        }
+      },
+      "packs": [
+        "rubber-regime-next-art1",
+        "rubber-regime-next-art2",
+        "rubber-regime-next-art3",
+        "rubber-regime-next-art4",
+        "godot-win",
+        "godot-mac"
+      ],
+      "package": {
+        "path": "packages/rubber-regime-next-0.5.zip",
+        "sha256": "ab9744fe3f6e9b62e8679bcb2448af0f819034c5eeddda1782f4f67b0bd8ffa3",
+        "size": 6221728
+      },
+      "updated": "2026-12-27",
+      "added": "2026-12-27",
+      "notes": [
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "The whole game on the new engine: war, Rumble, Highway, raids and online rooms.",
+            "Graphics settings from Lowest to Ultra, or automatic."
+          ]
+        }
+      ]
     }
   ],
   "packs": {
@@ -652,6 +720,37 @@
       "path": "packages/native-sukhu-speedway-next-art6-2b96c599.zip",
       "sha256": "2b96c59960653cf879a4e58cbdaa3e6e73759a38a3301de7f778986011285f98",
       "size": 57602571,
+      "native": 1
+    },
+    "godot-mac": {
+      "path": "packages/native-godot-mac-b0becab0.zip",
+      "sha256": "b0becab011a86b1263db1d2224a33022d6d0d233e42dd7682bf556a36b859be3",
+      "size": 58900145,
+      "native": 1,
+      "os": "darwin"
+    },
+    "rubber-regime-next-art1": {
+      "path": "packages/native-rubber-regime-next-art1-57e724da.zip",
+      "sha256": "57e724da07028a333cc675790063f915b69f209dad87bfdcc073d24600f43feb",
+      "size": 74940204,
+      "native": 1
+    },
+    "rubber-regime-next-art2": {
+      "path": "packages/native-rubber-regime-next-art2-80a60485.zip",
+      "sha256": "80a60485bf6fda1b9d45831ad8d7ff91904ffad6c82bbf58979a7c4c8c11ca0e",
+      "size": 61040573,
+      "native": 1
+    },
+    "rubber-regime-next-art3": {
+      "path": "packages/native-rubber-regime-next-art3-3ec48ced.zip",
+      "sha256": "3ec48ced120c02e20cb2622f61001e3d16fe61ec03c84fb9e60b55d6accddb6b",
+      "size": 63130004,
+      "native": 1
+    },
+    "rubber-regime-next-art4": {
+      "path": "packages/native-rubber-regime-next-art4-f4575ad6.zip",
+      "sha256": "f4575ad60552d7d4496216d2d37df63230e42b994ec9bbf5bce1101aadd34ec4",
+      "size": 31275739,
       "native": 1
     }
   }

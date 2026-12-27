@@ -1,6 +1,6 @@
 #!/bin/bash
 # puts the shared parts into a game's project: sync.sh speedway
-cd /home/claude/godot; P=$1; mkdir -p $P/core $P/lib; cp core/bridge.js $P/core/; mkdir -p $P/src; rm -f $P/core/*.uid; for f in core/*.gd; do python3 tools/gd.py $f $P/$f || exit 1; done; for f in code/$P/*.gd; do python3 tools/gd.py $f $P/src/$(basename $f) || exit 1; done; cp lib/jsvm.so lib/jsvm.dll lib/jsvm-x86_64.dylib lib/jsvm-aarch64.dylib $P/lib/; cp src/wr/addons/webrtc_native/lib/libwebrtc_native.macos.template_release.universal.framework/*.dylib $P/lib/webrtc.dylib; cp src/wr/addons/webrtc_native/lib/libwebrtc_native.linux.template_release.x86_64.so $P/lib/webrtc.so; cp src/wr/addons/webrtc_native/lib/libwebrtc_native.windows.template_release.x86_64.dll $P/lib/webrtc.dll
+cd /home/claude/godot; P=$1; mkdir -p $P/core $P/lib; cp core/*.js $P/core/; mkdir -p $P/src; rm -f $P/core/*.uid; for f in core/*.gd; do python3 tools/gd.py $f $P/$f || exit 1; done; for f in code/$P/*.gd; do python3 tools/gd.py $f $P/src/$(basename $f) || exit 1; done; cp lib/jsvm.so lib/jsvm.dll lib/jsvm-x86_64.dylib lib/jsvm-aarch64.dylib $P/lib/; cp src/wr/addons/webrtc_native/lib/libwebrtc_native.macos.template_release.universal.framework/*.dylib $P/lib/webrtc.dylib; cp src/wr/addons/webrtc_native/lib/libwebrtc_native.linux.template_release.x86_64.so $P/lib/webrtc.so; cp src/wr/addons/webrtc_native/lib/libwebrtc_native.windows.template_release.x86_64.dll $P/lib/webrtc.dll
 cat > $P/lib/jsvm.gdextension <<'X'
 [configuration]
 entry_symbol = "jsvm_init"

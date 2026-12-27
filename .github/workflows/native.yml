@@ -1,24 +1,16 @@
 name: Native games on Windows and Mac
 on:
   workflow_dispatch:
-  push: { branches: [main, trial], paths: ['.github/workflows/native.yml', 'packages/native-*'] }
+  push: { branches: [main, trial, mac-trial], paths: ['.github/workflows/native.yml', 'tests/native.sh', 'packages/**'] }
 permissions: { contents: read }
 jobs:
   play:
-    strategy: { fail-fast: false, matrix: { os: [windows-latest] } }
+    strategy: { fail-fast: false, matrix: { os: "${{ fromJSON(github.ref_name == 'mac-trial' && '[\"macos-15-intel\",\"macos-15\"]' || '[\"windows-latest\"]') }}" } }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - shell: bash
-        run: |
-          set -x; mkdir t; if [ "$RUNNER_OS" = Windows ]; then export MSYS2_ARG_CONV_EXCL='*'; W=win32; else W=darwin; fi
-          for id in $(node -p "JSON.parse(require('fs').readFileSync('catalog.json')).games.filter(g=>g.native&&g.native['$W']).map(g=>g.id).join(' ')"); do
-            mkdir t/$id; node -e "const c=JSON.parse(require('fs').readFileSync('catalog.json')),g=c.games.find(g=>g.id==='$id');console.log([g.package.path,...g.packs.map(p=>c.packs[p]).filter(p=>!p.os||p.os==='$W').map(p=>p.path)].join('\n'))" | while read f; do 7z x -y -ot/$id "$f" > /dev/null; done; cd t/$id
-            if [ $W = win32 ]; then mv engine.exe game.exe; A=$(for f in *.zip; do cygpath -w "$PWD/$f"; done | paste -sd'|' -); D="--rendering-driver d3d12"; P="$(cygpath -w "$PWD")\\"; else cp engine-arm64 game; chmod +x game; A=$(for f in *.zip; do echo "$PWD/$f"; done | paste -sd'|' -); D=""; P="$PWD/"; fi; ls -la
-            ( ./game --headless --log-file laps.log -- "--art=$A" --laps '--js="quick",{"track":"jungle","laps":1},true' & K=$!; for i in $(seq 200); do sleep 1; grep -q "^finished" laps.log 2>/dev/null && break; done; kill $K || true ); cat laps.log | cut -c1-300; grep -q "^finished" laps.log || echo "$id" >> ../failed
-            ( ./game $D --windowed --resolution 960x540 --log-file shot.log -- "--art=$A" "--shot=${P}$RUNNER_OS-$id.png,600" --size=960x540 --gfx=1 '--js="quick",{"track":"jungle","laps":2},true' & K=$!; for i in $(seq 420); do sleep 1; grep -q "^saved" shot.log 2>/dev/null && break; done; sleep 3; kill $K || true ); head -c 5000 shot.log; cp *.png .. || true; cd ../..
-          done; ls t; [ ! -f t/failed ]
+      - { shell: bash, run: bash tests/native.sh }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'native-${{ matrix.os }}', path: 't/*.png', if-no-files-found: ignore }

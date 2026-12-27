@@ -1,0 +1,71 @@
+extends Node3D
+var host := Host.new(); var ui := UIKit.new(); var gfx := Gfx.new(); var snd := Sound.new(); var cam := Camera3D.new(); var page := Page.new(); var ground := Ground.new(); var stat := Shapes.new(); var live := Shapes.new(); var statv := -1.0; var ticks := 0; var F: Array = []; var cost: Array = []; var open_ := false; var steps: Array = []; var said := 0.0; var shots: Array = []; var part := [0, 0, 0, 0]
+func arg(n: String) -> String:
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--" + n + "="): return a.substr(n.length() + 3)
+	return ""
+func _ready() -> void:
+	get_tree().auto_accept_quit = false; var t0 := Time.get_ticks_msec(); add_child(host); add_child(page); add_child(ui); host.ui = ui; ui.host = host; ui.layer = 20; host.command.connect(act); add_child(snd); add_child(cam); cam.far = 6000; cam.near = .15; cam.current = true
+	ui.look.merge({ font = "res://art/font/rubik600.ttf", head = "res://art/font/dela.ttf", ink = Color("#fff1d6"), dim = Color(1, .945, .84, .75), main = Color("#f0432c"), card = Color("#2a1836f4"), btn = Color("#47305a"), on = Color("#ffc52e"), on_ink = Color("#2a1836"), size = 24 }, true)
+	host.boot(["res://core/canvas.js", "res://core/dom.js"]); gfx.still = true; add_child(gfx); gfx.start(host); add_child(ground); ground.start(host, gfx); gfx.bind(ground.env, ground.sun)
+	for k in DirAccess.get_files_at("res://art/icon"): var n := k.trim_suffix(".import").trim_suffix(".remap"); if n.ends_with(".png"): page.pictures["icon/" + n.get_basename()] = load("res://art/icon/" + n)
+	host.more(["res://js/three.js.txt"]); page.key = func(f: String, b: int) -> String: return "dela" if "Dela" in f else "rubik700" if b else "rubik400"
+	page.start(host, { rubik400 = "res://art/font/rubik400.ttf", rubik600 = "res://art/font/rubik600.ttf", rubik700 = "res://art/font/rubik700.ttf", dela = "res://art/font/dela.ttf" }); host.js("page", [FileAccess.get_file_as_string("res://js/page.html.txt")]); host.js("setup", [arg("name"), arg("room")]); host.more(["res://js/game.js.txt"])
+	add_child(stat); stat.start(host, 0, false); add_child(live); live.start(host, 6, true); if arg("js"): var j: Array = JSON.parse_string("[" + arg("js") + "]"); host.js("hook", j); host.take()
+	if arg("do"): steps = JSON.parse_string(FileAccess.get_file_as_string(arg("do")))
+	if arg("shot"): shots = Array(arg("shot").split(","))
+	if testing(): drawing(false)
+	print("built in ", Time.get_ticks_msec() - t0, " ms"); if arg("tab") == "gfx": settings()
+func testing() -> bool: return arg("shot") != "" or "--laps" in OS.get_cmdline_user_args()
+func act(c: Array) -> void:
+	if page.act(c): return
+	match c[0]:
+		"clear": ground.clear()
+		"air": ground.air(c[1]); if ground.env.has_meta("no_gi"): gfx.bind(ground.env, ground.sun)
+		"mesh": ground.mesh(c[1])
+		"plants": ground.plants(c[1], int(c[2]), c[3], c[4])
+		"water": ground.water(c[1], c[2], c[3])
+		"snd": snd.play(c[1], c[2])
+		"vol": snd.levels(c[1], c[2])
+		"engine": snd.engine(c[1], bool(int(c[2])))
+		"tune": snd.tune(c[1], c[2])
+		"graphics": settings()
+		"meter": gfx.fps.visible = not gfx.fps.visible
+func settings() -> void:
+	open_ = true; ui.show_layer("settings", { t = "layer", shade = "#2a1836aa", block = 1, z = 25, k = [{ t = "abs", at = "c", k = [{ t = "card", pad = 34, k = [{ t = "col", gap = 18, k = [{ t = "h2", text = "Graphics" }, { t = "scroll", id = "setsc", w = 1180, h = 640, k = [{ t = "col", gap = 13, k = gfx.page(settings) }] }, { t = "btn", text = "Done", kind = "main", id = "sdone", own = "start", w = 200, on = close_set }] }] }] }] })
+func close_set() -> void: open_ = false; ui.show_layer("settings", null)
+func _input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and e.keycode == KEY_F11: gfx.s.window = 0 if int(gfx.s.window) else 1; gfx.save(); gfx.window(); return
+	if open_: if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE: close_set(); get_viewport().set_input_as_handled()
+		return
+	if page.feed(e): get_viewport().set_input_as_handled()
+func _notification(w: int) -> void:
+	if w == NOTIFICATION_WM_CLOSE_REQUEST: host.flush(); get_tree().quit()
+	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and host.vm and not testing(): host.js("blurred", [])
+func pads() -> void:
+	var L := []; for d in Input.get_connected_joypads(): var B := []; for b: int in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, -4, -5, JOY_BUTTON_BACK, JOY_BUTTON_START, JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]: B.append(1 if (Input.is_joy_button_pressed(d, b) if b >= 0 else Input.get_joy_axis(d, -b) > .4) else 0)
+		L.append([B, Input.get_joy_axis(d, 0), Input.get_joy_axis(d, 1), Input.get_joy_axis(d, 2), Input.get_joy_axis(d, 3)])
+	if L.size() or part[3]: part[3] = L.size(); host.js("setpads", L)
+func _process(dt: float) -> void:
+	var a := Time.get_ticks_usec(); ticks += 1; pads(); if testing(): host.fake += 1000.0 / 60; host.step(1.0 / 60)
+	else: host.step(dt)
+	host.js("raf", [host.now()]); var b := Time.get_ticks_usec(); host.take(); var f: Variant = host.js("frame9"); if not f is Array: return
+	F = f; cam.position = Vector3(F[0], F[1], F[2]); cam.quaternion = Quaternion(F[3], F[4], F[5], F[6]).normalized(); cam.fov = F[7]; if F[24] != statv: statv = F[24]; stat.fill(1)
+	var c := Time.get_ticks_usec(); live.fill(F[8]); ground.frame(F); ground.follow(cam.position); var reach: float = clampf((cam.position - Vector3(F[9], F[10], F[11])).length() + F[12] * 1.4, 40.0, 260.0); if absf(reach - ground.sun.get_meta("reach_", 0.0)) > 12.0: ground.sun.set_meta("reach_", reach); ground.sun.directional_shadow_max_distance = reach * [.5, .7, .9, 1.0, 1.2][int(gfx.v.shadow)]
+	if testing() or arg("do"): cost.append(Time.get_ticks_usec() - a); part[0] += b - a; part[1] += c - b; part[2] += Time.get_ticks_usec() - c; check()
+## --shot=file,tick,file,tick…; --laps only plays for a while; --do=file: [[second, "what", ...], ...]
+func check() -> void:
+	if steps.size() or arg("do"):
+		var t := ticks / 60.0 if testing() else host.now() / 1000.0
+		while steps.size() and t >= float(steps[0][0]):
+			var q: Array = steps.pop_front(); print("do ", q); if q[1] == "quit": report(); get_tree().quit()
+			elif q[1] == "key": host.js("keyev", [int(q[3]), q[2], q[2], 0, 0])
+			elif q[1] == "mouse": host.js("mouse", q.slice(2))
+			elif q[1] == "click": for k in ["move", "down", "up"]: host.js("mouse", [k, q[2], q[3], q[4] if q.size() > 4 else 0, 0, 0, 0])
+			else: print("js ", JSON.stringify(host.js("hook", q.slice(1)))); host.take()
+	if shots.size() >= 2:
+		if ticks == int(shots[1]) - 1: drawing(true)
+		elif ticks == int(shots[1]): var n: String = shots[0]; shots = shots.slice(2); await keep(n); drawing(false); if shots.is_empty(): report(); get_tree().quit()
+	elif "--laps" in OS.get_cmdline_user_args() and ticks >= (int(arg("ticks")) if arg("ticks") else 1800): report(); print("finished ", JSON.stringify(host.js("hook", ["info"]))); get_tree().quit()
+func report() -> void: var k := cost.slice(30); k.sort(); if k.size(): print("tick typical ", k[k.size() / 2] / 1000.0, " ms, slowest hundredth ", k[k.size() * 99 / 100] / 1000.0, " worst ", k[-1] / 1000.0, "   rules ", part[0] / 1000.0 / ticks, " page ", part[1] / 1000.0 / ticks, " shapes ", part[2] / 1000.0 / ticks)
+func keep(f: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(f); print("saved ", f, " draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+func drawing(on: bool) -> void: RenderingServer.render_loop_enabled = on; get_viewport().disable_3d = not on

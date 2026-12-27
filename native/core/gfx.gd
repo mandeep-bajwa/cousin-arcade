@@ -1,7 +1,7 @@
 class_name Gfx extends Node
 ## Graphics settings: presets, single options, and an automatic mode that finds what the computer can manage.
 signal changed
-var host: Host; var env: Environment; var sun: DirectionalLight3D; var cam_far := 1.0; var gl := false; var auto_level := 3; var low_since := 0; var pace: PackedFloat32Array = []; var fps: Label; var last := 0; var scene_warm := 0.0; var auto_scale := 1.0; var gpu := 0.0; var worst := 0.0; var glow_base := .5; var no_gi := false
+var host: Host; var env: Environment; var sun: DirectionalLight3D; var cam_far := 1.0; var gl := false; var auto_level := 3; var low_since := 0; var pace: PackedFloat32Array = []; var fps: Label; var last := 0; var scene_warm := 0.0; var auto_scale := 1.0; var gpu := 0.0; var worst := 0.0; var glow_base := .5; var no_gi := false; var still := false ## still: best edges without looking at earlier pictures, for games whose shapes change places in their lists
 const NAMES := ["Lowest", "Low", "Medium", "High", "Ultra"]
 ## scale of the picture, edges, shadows, bounced light, contact shadows, reflections, glow, plants, distance, particles
 const P := [
@@ -34,8 +34,8 @@ func window() -> void:
 func level() -> int: return auto_level if s.mode == "auto" else int(s.preset)
 func apply() -> void:
 	v = (P[level()] as Dictionary).duplicate(); if s.mode == "custom": v.merge(s.opt, true)
-	var vp := get_viewport(); var sc: float = v.scale * (auto_scale if s.mode == "auto" else 1.0); vp.scaling_3d_scale = clampf(sc, .4, 1.0); vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if gl or sc > .99 else Viewport.SCALING_3D_MODE_FSR2 if int(v.aa) == 2 else Viewport.SCALING_3D_MODE_FSR
-	vp.use_taa = int(v.aa) == 2 and not gl and sc > .99; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if int(v.aa) == 1 and not gl else Viewport.SCREEN_SPACE_AA_DISABLED; vp.msaa_3d = Viewport.MSAA_4X if int(v.aa) == 3 or gl and int(v.aa) > 0 else Viewport.MSAA_DISABLED; vp.mesh_lod_threshold = [4.0, 2.5, 1.5, 1.0, .7][clampi(int(v.shadow), 0, 4)]
+	var vp := get_viewport(); var sc: float = v.scale * (auto_scale if s.mode == "auto" else 1.0); vp.scaling_3d_scale = clampf(sc, .4, 1.0); vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if gl or sc > .99 else Viewport.SCALING_3D_MODE_FSR2 if int(v.aa) == 2 and not still else Viewport.SCALING_3D_MODE_FSR
+	vp.use_taa = int(v.aa) == 2 and not gl and sc > .99 and not still; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if int(v.aa) == 1 and not gl else Viewport.SCREEN_SPACE_AA_DISABLED; vp.msaa_3d = Viewport.MSAA_4X if int(v.aa) == 3 or still and int(v.aa) == 2 or gl and int(v.aa) > 0 else Viewport.MSAA_DISABLED; vp.mesh_lod_threshold = [4.0, 2.5, 1.5, 1.0, .7][clampi(int(v.shadow), 0, 4)]
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096, 4096, 8192][int(v.shadow)], true); RenderingServer.directional_soft_shadow_filter_set_quality([0, 1, 2, 3, 4][int(v.shadow)])
 	if sun and is_instance_valid(sun): sun.shadow_enabled = int(v.shadow) > 0; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(v.shadow) < 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; sun.directional_shadow_max_distance = [40.0, 70.0, 110.0, 160.0, 220.0][int(v.shadow)] * sun.get_meta("reach", 1.0); sun.light_angular_distance = .5 if int(v.shadow) > 2 else 0.0
 	if env:

@@ -12,6 +12,11 @@ func boot(files: Array, prefix := "") -> void:
 		if a.begins_with("--name="): js_name = a.substr(7)
 	if FileAccess.file_exists(save_file): var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_file)); if j is Dictionary: saves = j
 	vm = JSVM.new(); add_child(vm); check(vm.run(FileAccess.get_file_as_string("res://core/bridge.js"))); clock(); js("loadStore", [saves]); if prefix: check(vm.run(prefix))
+	more(files)
+## in tests time runs by the frame, not by the clock
+var fake := 0.0
+func now() -> float: return fake if fake > 0.0 else (Time.get_ticks_usec() - t0) / 1000.0
+func more(files: Array) -> void:
 	for f in files: check(vm.run(FileAccess.get_file_as_string(f)))
 	take()
 func check(s: String) -> String:
@@ -19,7 +24,7 @@ func check(s: String) -> String:
 	return s
 func js(f: String, a: Array = []) -> Variant:
 	var s := check(vm.call_js(f, JSON.stringify(a))); return JSON.parse_string(s) if s else null
-func clock() -> void: vm.call_js("advance", "[%f,%d]" % [(Time.get_ticks_usec() - t0) / 1000.0, int(Time.get_unix_time_from_system() * 1000.0)])
+func clock() -> void: vm.call_js("advance", "[%f,%d]" % [now(), int(Time.get_unix_time_from_system() * 1000.0)])
 func take() -> void:
 	var s := vm.call_js("pull", "[]"); if s == "[]": return
 	var q: Variant = JSON.parse_string(check(s)); if q is Array: for c: Array in q: act(c)
@@ -36,7 +41,7 @@ func act(c: Array) -> void:
 		"clip": DisplayServer.clipboard_set(c[1])
 		"open": OS.shell_open(c[1])
 		"quit": flush(); get_tree().quit()
-		"ws", "wst", "wsx", "rtc", "rtcx", "sdp", "ice", "dc": net(c)
+		"ws", "wst", "wsx", "rtc", "rtcx", "sdp", "ice", "dc", "dcb": net(c)
 		_: command.emit(c)
 func flush() -> void:
 	dirty = 0.0; var f := FileAccess.open(save_file + ".new", FileAccess.WRITE); if f: f.store_string(JSON.stringify(saves)); f.close(); DirAccess.rename_absolute(ProjectSettings.globalize_path(save_file + ".new"), ProjectSettings.globalize_path(save_file))
@@ -57,7 +62,7 @@ func net(c: Array) -> void:
 			else: ws[n].q.append(c[2])
 		"wsx": if ws.has(n): ws[n].s.close(); ws.erase(n)
 		"rtc":
-			var p := WebRTCPeerConnection.new(); p.initialize({ "iceServers": ICE }); var o := { p = p, ch = null, was = 0, dead = false, t = Time.get_ticks_msec(), full = 0 }; rtc[n] = o
+			var p := WebRTCPeerConnection.new(); p.initialize({ "iceServers": ICE }); var o := { p = p, ch = null, was = 0, dead = false, t = Time.get_ticks_msec(), full = 0, raw = c.size() > 5 and bool(int(c[5])) }; rtc[n] = o
 			p.session_description_created.connect(func(type: String, sdp: String) -> void: p.set_local_description(type, sdp); news(["sdp", n, type, sdp]))
 			p.ice_candidate_created.connect(func(m: String, i: int, name: String) -> void: news(["ice", n, m, i, name]))
 			p.data_channel_received.connect(func(ch: WebRTCDataChannel) -> void: ch.write_mode = WebRTCDataChannel.WRITE_MODE_TEXT; o.ch = ch)
@@ -65,6 +70,7 @@ func net(c: Array) -> void:
 		"sdp": if rtc.has(n): rtc[n].p.set_remote_description(c[2], c[3])
 		"ice": if rtc.has(n): rtc[n].p.add_ice_candidate(c[2], int(c[3]), c[4])
 		"dc": if rtc.has(n) and rtc[n].ch and rtc[n].ch.get_ready_state() == WebRTCDataChannel.STATE_OPEN: rtc[n].ch.put_packet(str(c[2]).to_utf8_buffer())
+		"dcb": if rtc.has(n) and rtc[n].ch and rtc[n].ch.get_ready_state() == WebRTCDataChannel.STATE_OPEN: rtc[n].ch.write_mode = WebRTCDataChannel.WRITE_MODE_BINARY; rtc[n].ch.put_packet(Marshalls.base64_to_raw(c[2])); rtc[n].ch.write_mode = WebRTCDataChannel.WRITE_MODE_TEXT
 		"rtcx": if rtc.has(n): rtc[n].dead = true; rtc[n].t = Time.get_ticks_msec()
 func poll() -> void:
 	for n: int in ws.keys():
@@ -82,7 +88,7 @@ func poll() -> void:
 			ch.poll(); var st := ch.get_ready_state()
 			if st == WebRTCDataChannel.STATE_OPEN:
 				if o.was == 0: o.was = 1; news(["open", n])
-				while ch.get_available_packet_count() and not o.dead: news(["data", n, ch.get_packet().get_string_from_utf8()])
+				while ch.get_available_packet_count() and not o.dead: var k := ch.get_packet(); news(["data", n, k.get_string_from_utf8()] if not o.raw or ch.was_string_packet() else ["datab", n, Marshalls.raw_to_base64(k)])
 				var b := ch.get_buffered_amount(); if b or o.full: o.full = b; news(["buf", n, b])
 				else: news(["buf", n, 0])
 			elif o.was == 1 and st == WebRTCDataChannel.STATE_CLOSED: o.was = 2; news(["close", n]); continue
