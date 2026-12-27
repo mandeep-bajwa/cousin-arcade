@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - shell: bash
         run: |
-          mkdir t && cd t; for f in ../packages/native-*.zip ../packages/sukhu-speedway-next-*.zip; do unzip -qo "$f"; done; mv engine.exe game.exe; ls -la
+          mkdir t && cd t; for f in ../packages/native-*.zip ../packages/sukhu-speedway-next-*.zip; do 7z x -y "$f" > /dev/null; done; mv engine.exe game.exe; ls -la
           A=$(ls "$PWD"/*.zip | while read f; do cygpath -w "$f"; done | paste -sd'|')
           timeout 240 ./game.exe --headless --log-file laps.log -- "--art=$A" --laps || true; cat laps.log; grep -q "lap length" laps.log
           timeout 500 ./game.exe --rendering-driver d3d12 --windowed --resolution 960x540 --log-file shot.log -- "--art=$A" "--shot=$(cygpath -w "$PWD")\\shot.png,330" --no-gi || true; cat shot.log | head -60; ls -la *.png || true
