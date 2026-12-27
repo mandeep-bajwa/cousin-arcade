@@ -1,17 +1,16 @@
 {
   "schema": 1,
-  "rev": 65,
+  "rev": 68,
   "launcher": {
-    "version": "1.7.0",
+    "version": "1.8.0",
     "shell": 1,
     "notes": [
-      "Games can come with big art packs: real scanned scenery, models and recorded sound",
-      "Art downloads once and stays put, so later game updates are still small"
+      "Can run games built with their own engine, starting with the new Sukhu Speedway"
     ],
     "package": {
-      "path": "packages/launcher-1.7.0.zip",
-      "sha256": "2916b6f9337a821fbf4d366ba7333c8a6ef116949e57d4ad5d9fca51909deb51",
-      "size": 218587
+      "path": "packages/launcher-1.8.0.zip",
+      "sha256": "83ddf941d7e31cb8488d6abeaec3dfc68f3e372ecd6cf15d8db3e6e9fa6fe038",
+      "size": 219482
     }
   },
   "games": [
@@ -505,6 +504,48 @@
         "skies",
         "speedway"
       ]
+    },
+    {
+      "id": "sukhu-speedway-next",
+      "name": "Sukhu Speedway: First Look",
+      "tagline": "The new version, one beach at a time.",
+      "about": "An early look at Sukhu Speedway rebuilt in a full game engine. One track, Sunburn Bay, against seven computer drivers.\n\nDrive with W A S D or a controller. Shift drifts, Space jumps, V changes the view, R puts you back on the road, F3 shows the frame rate.\n\nThe complete game with every track, weapons and online play is still Sukhu Speedway. Windows only for now.",
+      "players": "1 player",
+      "color": "#ffb648",
+      "ink": "#3a1d08",
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/sukhu-speedway-next/",
+      "art": {
+        "path": "art/sukhu-speedway-next.jpg",
+        "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
+      },
+      "version": "0.1",
+      "native": {
+        "win32": {
+          "engine": "godot-win",
+          "exe": "engine.exe"
+        }
+      },
+      "packs": [
+        "sukhu-speedway-next-art1",
+        "sukhu-speedway-next-art2",
+        "godot-win"
+      ],
+      "package": {
+        "path": "packages/sukhu-speedway-next-0.1.zip",
+        "sha256": "c5f6a111c50891f7480aff7a41b375ae28327565a5b5de17b21a1c35227e3d99",
+        "size": 49833
+      },
+      "updated": "2026-12-27",
+      "added": "2026-12-27",
+      "notes": [
+        {
+          "version": "0.1",
+          "date": "2026-12-27",
+          "items": [
+            "First look at the new version: Sunburn Bay, seven rivals, seven vehicles and eleven drivers"
+          ]
+        }
+      ]
     }
   ],
   "packs": {
@@ -552,6 +593,25 @@
       "path": "packages/art-crossfire-3663f866.zip",
       "sha256": "3663f866c07bd5c3d3076203656fd1db7a7ea8961dc338c225833b5c69c03e44",
       "size": 5645116
+    },
+    "godot-win": {
+      "path": "packages/native-godot-win-183ba65d.zip",
+      "sha256": "183ba65d3c368d348ba6271e702c9c2b9c0df8da75fb971d1c0ff54f6916cf1c",
+      "size": 38289154,
+      "native": 1,
+      "os": "win32"
+    },
+    "sukhu-speedway-next-art1": {
+      "path": "packages/native-sukhu-speedway-next-art1-062b7ce5.zip",
+      "sha256": "062b7ce580c27c410f44b8ba13a38d06c006e26ad62115179ecace49c5ec977b",
+      "size": 70603316,
+      "native": 1
+    },
+    "sukhu-speedway-next-art2": {
+      "path": "packages/native-sukhu-speedway-next-art2-4a779d83.zip",
+      "sha256": "4a779d8357366ce59917b4b14e58690202ba9cd06031b5dfd741ecb5919b3bad",
+      "size": 54788184,
+      "native": 1
     }
   }
 }

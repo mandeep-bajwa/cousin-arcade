@@ -110,12 +110,26 @@ function gameSession(id) {
 }
 // Hands the player's name to the game before it starts.
 function nameTag(g) { const k = g.nameKey && typeof g.nameKey.key === 'string' ? g.nameKey : cfg.names[g.id]; return k ? { preload: path.join(__dirname, 'game-preload.js'), additionalArguments: ['--arcade-name=' + encodeURIComponent(JSON.stringify({ key: k.key, json: !!k.json, name: (store.state.settings.name || '').slice(0, k.max || 14).trim() }))] } : {}; }
+// A game made with its own engine: the engine is a pack shared by all such games, the game itself is a small file beside it, and its art comes from packs.
+async function native(g) {
+  if (open.has(g.id)) { return {}; } if (store.short(g).length) return { error: store.errors[g.id] || 'The download did not finish. Press Play to try again.' };
+  const N = g.native[process.platform], i = store.state.installed[g.id], root = store.folder(g.id, i.sha256), exe = path.join(root, 'game' + (process.platform === 'win32' ? '.exe' : '')), from = path.join(store.packDir(store.cat.packs[N.engine]), N.exe);
+  try { if (!fs.existsSync(exe) || fs.statSync(exe).size !== fs.statSync(from).size) { fs.rmSync(exe, { force: true }); try { fs.linkSync(from, exe); } catch { fs.copyFileSync(from, exe); } if (process.platform !== 'win32') fs.chmodSync(exe, 0o755); } } catch { return { error: 'The game could not be made ready. Remove it, then get it again.' }; }
+  const art = store.packs(g).map(p => store.packDir(p)).flatMap(d => fs.readdirSync(d).filter(f => f.endsWith('.zip')).map(f => path.join(d, f))), log = path.join(store.dir, g.id + '.log');
+  const run = require('child_process').spawn(exe, ['--log-file', log, '--', '--art=' + art.join('|'), '--name=' + (store.state.settings.name || ''), ...(process.env.ARCADE_TEST_ARGS && !app.isPackaged ? process.env.ARCADE_TEST_ARGS.split(' ') : [])], { cwd: root, stdio: 'ignore' });
+  // Enough of a window for the rest of the launcher to treat it like the other games.
+  const awake = powerSaveBlocker.start('prevent-display-sleep'), t0 = Date.now(), st = store.state.stats[g.id] ||= {}; st.last = t0; let gone = false; open.set(g.id, { isMinimized: () => false, focus() { }, restore() { }, isDestroyed: () => gone, destroy: () => run.kill(), webContents: null });
+  const end = bad => { if (gone) return; gone = true; powerSaveBlocker.stop(awake); st.ms = (st.ms || 0) + Date.now() - t0; open.delete(g.id); store.save(); push(); if (bad && ui) ui.webContents.send('say', `${g.name} stopped unexpectedly. It needs an up to date graphics driver. Press Play to try again.`); if (!open.size && ui) showUi(); };
+  run.on('error', () => end(true)); run.on('exit', c => end(c !== 0)); store.save(); push(); return {};
+}
 async function play(id, code) {
   const g = store.game(id); if (!g) return { error: 'That game is not in the arcade.' };
   const was = open.get(id); if (was && !code) { if (was.isMinimized()) was.restore(); was.focus(); return {}; }
   // Everyone in a room should have the same version, so look for an update before starting.
   if (Date.now() - store.checked > 60e3) await Promise.race([store.refresh(), new Promise(r => setTimeout(r, 5000))]);
-  if (!store.state.installed[id] || store.stale(store.game(id))) try { await store.install(id); } catch { if (!store.state.installed[id]) return { error: store.errors[id] }; }
+  if (g.native && !g.native[process.platform]) return { error: `${g.name} is only for Windows so far.` };
+  if (!store.state.installed[id] || store.stale(store.game(id)) || (g.native && store.short(store.game(id)).length)) try { await store.install(id); } catch { if (!store.state.installed[id]) return { error: store.errors[id] }; }
+  if (store.game(id).native) return native(store.game(id));
   const now = store.game(id), i = store.state.installed[id], again = open.get(id); if (again) { if (!code) { again.focus(); return {}; } again.arcadeSwap = true; again.destroy(); }
   const root = store.folder(id, i.sha256); let vendor = {}; try { vendor = JSON.parse(fs.readFileSync(path.join(root, 'arcade.json'), 'utf8')).vendor || {}; } catch { }
   roots.set(id, { root, vendor, base: i.base, packs: store.packs(now).map(p => store.packDir(p)) }); const area = screen.getPrimaryDisplay().workAreaSize;

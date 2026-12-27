@@ -1,0 +1,20 @@
+name: Native games on Windows
+on:
+  workflow_dispatch:
+  push: { branches: [main, trial], paths: ['.github/workflows/native.yml', 'packages/native-*'] }
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          mkdir t && cd t; for f in ../packages/native-*.zip ../packages/sukhu-speedway-next-*.zip; do unzip -qo "$f"; done; mv engine.exe game.exe; ls -la
+          A=$(ls "$PWD"/*.zip | while read f; do cygpath -w "$f"; done | paste -sd'|')
+          timeout 240 ./game.exe --headless --log-file laps.log -- "--art=$A" --laps || true; cat laps.log; grep -q "lap length" laps.log
+          timeout 500 ./game.exe --rendering-driver d3d12 --windowed --resolution 960x540 --log-file shot.log -- "--art=$A" "--shot=$(cygpath -w "$PWD")\\shot.png,330" --no-gi || true; cat shot.log | head -60; ls -la *.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: native-shot, path: 't/*.png', if-no-files-found: ignore }

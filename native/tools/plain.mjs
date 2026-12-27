@@ -1,0 +1,5 @@
+// unpack compressed models so that Godot can read them: node plain.mjs in out
+import { createRequire } from 'node:module';
+const req=createRequire('/home/claude/assets/conv/x.js'),imp=n=>import(req.resolve(n)); const {NodeIO}=await imp('@gltf-transform/core'),F=await imp('@gltf-transform/functions'),{ALL_EXTENSIONS}=await imp('@gltf-transform/extensions'),M=await imp('meshoptimizer'); await M.MeshoptDecoder.ready;
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':M.MeshoptDecoder});
+for(let i=2;i<process.argv.length;i+=2){const d=await io.read(process.argv[i]); await d.transform(F.dequantize()); for(const e of d.getRoot().listExtensionsUsed())if(/meshopt|quantiz/i.test(e.extensionName))e.dispose(); let t=0; for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives())t+=(p.getIndices()||p.getAttribute('POSITION')).getCount()/3; await io.write(process.argv[i+1],d); console.log(process.argv[i+1].split('/').pop(),t|0,'tris',d.getRoot().listMaterials().map(m=>m.getName()+':'+m.getAlphaMode()).join(' '));}

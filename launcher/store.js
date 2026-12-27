@@ -29,7 +29,8 @@ class Store extends EventEmitter {
   folder(id, s) { return path.join(this.dir, 'games', id, s.slice(0, 16)); }
   game(id) { return this.cat.games.find(g => g.id === id); }
   packDir(p) { return path.join(this.dir, 'packs', p.sha256.slice(0, 16)); }
-  packs(g) { return (g && g.packs || []).map(k => this.cat.packs[k]); }
+  // Some packs are only for one kind of computer.
+  packs(g) { return (g && g.packs || []).map(k => this.cat.packs[k]).filter(p => !p.os || p.os === process.platform); }
   short(g) { return this.packs(g).filter(p => !fs.existsSync(this.packDir(p))); }
   size(g) { return g.package.size + this.packs(g).reduce((n, p) => n + p.size, 0); }
   // Clear out old versions left behind by updates, and half finished downloads.
@@ -88,7 +89,7 @@ class Store extends EventEmitter {
     const b = await this.get(a.path + '?v=' + a.sha256.slice(0, 12), onPart, limit); if (sha(b) !== a.sha256) throw new Error('The download was damaged'); return b;
   }
   install(id) {
-    if (this.jobs.has(id)) return this.jobs.get(id); const g = this.game(id); if (!g) return Promise.reject(new Error('That game is not in the arcade')); if (this.state.installed[id] && !this.stale(g) && !this.short(g).length) return Promise.resolve();
+    if (this.jobs.has(id)) return this.jobs.get(id); const g = this.game(id); if (!g) return Promise.reject(new Error('That game is not in the arcade')); if (g.native && !g.native[process.platform]) { this.errors[id] = g.name + ' is only for Windows so far.'; this.emit('change'); return Promise.reject(new Error(this.errors[id])); } if (this.state.installed[id] && !this.stale(g) && !this.short(g).length) return Promise.resolve();
     const job = (async () => {
       delete this.errors[id]; this.busy.set(id, 0); this.emit('change');
       try {
