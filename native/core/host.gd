@@ -47,7 +47,7 @@ func act(c: Array) -> void:
 func leave() -> void:
 	flush(); for n: int in rtc.keys(): if not rtc[n].dead: rtc[n].p.close()
 	for n: int in ws.keys(): ws[n].s.close()
-	if online: var t := Thread.new(); t.start(func() -> void: OS.delay_msec(2000); OS.kill(OS.get_process_id())); set_meta("watch", t)
+	vm.floats("!")
 	print("leaving"); get_tree().quit()
 var online := false
 func flush() -> void:

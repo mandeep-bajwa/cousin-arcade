@@ -152,7 +152,7 @@ func _input(e: InputEvent) -> void:
 	if race and not ui.layers.has("sheet") and not ui.layers.has("settings"): get_viewport().set_input_as_handled()
 	host.js("key", [n, e.pressed]); host.take()
 func _notification(w: int) -> void:
-	if w == NOTIFICATION_WM_CLOSE_REQUEST: host.flush(); get_tree().quit()
+	if w == NOTIFICATION_WM_CLOSE_REQUEST: host.leave()
 func close_set() -> void: ui.show_layer("settings", null); host.js("settingsClosed"); host.take()
 func settings() -> void:
 	S = host.js("getSet"); if race: race.S = S
@@ -171,7 +171,7 @@ func settings() -> void:
 # ----- tests -----
 var steps: Array = []; var said := 0.0 # --do=file: [[second, "what", ...], ...]
 func script_(t: float) -> void:
-	while steps.size() and t >= float(steps[0][0]): var q: Array = steps.pop_front(); print("do ", q); if q[1] == "quit": get_tree().quit()
+	while steps.size() and t >= float(steps[0][0]): var q: Array = steps.pop_front(); print("do ", q); if q[1] == "quit": host.leave()
 		else: host.js("T", q.slice(1)); host.take()
 	if t - said > 2.0: said = t; print(JSON.stringify(host.js("T", ["state"])))
 ## --tour=beach:300:700,snow-versus:200 keeps pictures of several tracks at these moments; --shot=file,moment keeps one; --laps only watches the match finish
@@ -183,22 +183,22 @@ func testing() -> void:
 		if tour_at < 0: tour = Array(test.shot.substr(5).split(",")); tour_at = 0; leg(); return
 		if busy or race == null: ticks = 0; return
 		var a: PackedStringArray = tour[tour_at].split(":"); for i in range(1, a.size()): if ticks == int(a[i]) - 1: drawing(true)
-			elif ticks == int(a[i]): await keep("/tmp/t_%s_%s.png" % [a[0], a[i]]); drawing(false); if i == a.size() - 1: tour_at += 1; if tour_at >= tour.size(): get_tree().quit()
+			elif ticks == int(a[i]): await keep("/tmp/t_%s_%s.png" % [a[0], a[i]]); drawing(false); if i == a.size() - 1: tour_at += 1; if tour_at >= tour.size(): host.leave()
 				else: leg()
 				return
 	elif test.shot:
 		var a: PackedStringArray = test.shot.split(","); if busy or place == null or ("quick" in test.js and race == null): ticks = 0; return
 		if ticks == int(a[1]) - 1: drawing(true)
-		if ticks == int(a[1]): await keep(a[0]); get_tree().quit()
+		if ticks == int(a[1]): await keep(a[0]); host.leave()
 	else:
 		if ticks % 600 == 0: print(JSON.stringify(host.js("T", ["state"])))
-		var s: Variant = host.js("T", ["state"]) if ticks % 60 == 0 else null; if s and s.results: cost.sort(); print("finished ", ticks, " typical ", cost[cost.size() / 2] / 1000.0, " ms, slowest hundredth ", cost[cost.size() * 99 / 100] / 1000.0, " worst ", cost[-1] / 1000.0); get_tree().quit()
-		if ticks > 30000: print("too slow"); get_tree().quit(1)
+		var s: Variant = host.js("T", ["state"]) if ticks % 60 == 0 else null; if s and s.results: cost.sort(); print("finished ", ticks, " typical ", cost[cost.size() / 2] / 1000.0, " ms, slowest hundredth ", cost[cost.size() * 99 / 100] / 1000.0, " worst ", cost[-1] / 1000.0); host.leave()
+		if ticks > 30000: print("too slow"); host.vm.floats("!"); get_tree().quit(1)
 ## --shot=faces: a portrait of everybody for the garage
 func faces() -> void:
 	test.shot = ""; var v := SubViewport.new(); v.size = Vector2i(360, 360); v.transparent_bg = true; v.own_world_3d = true; v.msaa_3d = Viewport.MSAA_8X; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(v); var c := Camera3D.new(); v.add_child(c); c.fov = 30; c.position = Vector3(.55, 1.25, 2.6); c.look_at_from_position(c.position, Vector3(0, .98, 0)); var l := DirectionalLight3D.new(); v.add_child(l); l.rotation = Vector3(-.8, .5, 0); l.light_energy = 1.6; var e := Environment.new(); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.8, .88, 1); e.ambient_light_energy = .7; e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = 1.3; c.environment = e; drawing(true); get_viewport().disable_3d = true
 	for id: String in ["monk"] if false else host.js("folkIds"): var p := Rider.person(host, host.js("plainLook", [id])); v.add_child(p); await get_tree().process_frame; await get_tree().process_frame; await RenderingServer.frame_post_draw; v.get_texture().get_image().save_png("/tmp/face_%s.png" % id); p.queue_free(); print("saved ", id)
-	get_tree().quit()
+	host.leave()
 func leg() -> void: var n: PackedStringArray = tour[tour_at].split(":")[0].split("-"); if race: race.queue_free(); race = null
 	ticks = 0; host.js("T", ["quick", { track = n[0], mode = n[1] if n.size() > 1 else "race", bots = 5, laps = 3, lives = 9 }, true]); host.take()
 func keep(f: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(f); print("saved ", f, " ", Time.get_ticks_msec() / 1000, " s, draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))

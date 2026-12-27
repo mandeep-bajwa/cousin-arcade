@@ -56,12 +56,13 @@ func check() -> void:
 			var q: Array = steps.pop_front(); print("do ", q); if q[1] == "quit": report(); host.leave(); return
 			elif q[1] == "key": host.js("keyev", [int(q[3]), q[2], q[2], 0, 0])
 			elif q[1] == "mouse": host.js("mouse", q.slice(2))
+			elif q[1] == "aim": var m: Array = host.js("hook", ["ev", q[2]]); print("aim ", m); for k: String in q[3]: host.js("mouse", [k, m[0], m[1], q[4] if q.size() > 4 else 0, 0, 0, 0])
 			elif q[1] == "click": for k in ["move", "down", "up"]: host.js("mouse", [k, q[2], q[3], q[4] if q.size() > 4 else 0, 0, 0, 0])
 			else: print("js ", JSON.stringify(host.js("hook", q.slice(1)))); host.take()
 	if shots.size() >= 2:
 		if ticks == int(shots[1]) - (int(arg("warm")) if arg("warm") else 2): drawing(true)
-		elif ticks == int(shots[1]): var n: String = shots[0]; shots = shots.slice(2); await keep(n); drawing(false); if shots.is_empty(): report(); get_tree().quit()
-	elif "--laps" in OS.get_cmdline_user_args() and ticks >= (int(arg("ticks")) if arg("ticks") else 1800): report(); print("finished ", JSON.stringify(host.js("hook", ["info"]))); get_tree().quit()
+		elif ticks == int(shots[1]): var n: String = shots[0]; shots = shots.slice(2); await keep(n); drawing(false); if shots.is_empty(): report(); host.leave()
+	elif "--laps" in OS.get_cmdline_user_args() and ticks >= (int(arg("ticks")) if arg("ticks") else 1800): report(); print("finished ", JSON.stringify(host.js("hook", ["info"]))); host.leave()
 func report() -> void:
 	if "--heavy" in OS.get_cmdline_user_args(): heavy()
 	var k := cost.slice(30); k.sort(); if k.size(): print("tick typical ", k[k.size() / 2] / 1000.0, " ms, slowest hundredth ", k[k.size() * 99 / 100] / 1000.0, " worst ", k[-1] / 1000.0, "   rules ", part[0] / 1000.0 / ticks, " page ", part[1] / 1000.0 / ticks, " shapes ", part[2] / 1000.0 / ticks)

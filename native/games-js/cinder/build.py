@@ -33,16 +33,42 @@ g = swap(g, 'const pic = (f, k, w, h) => { if (top3 && V4 && V4.env && E9.ok && 
 # shade over what nobody has seen, and the small bars over units
 i = g.index('for (let i = 0; i < N * N; i++) { const w = vis[i] ? 0 : G.exp[i] ? .46 : 1; fogA[i]'); j = g.index('fogX.putImageData', i); g = g[:i] + 'if (!fogstep(fogA, vis, G.exp, k, fogI.data)) { ' + g[i:j] + '} ' + g[j:]
 i = g.index('function bar(X, Y, w, v, o) {'); j = g.index('\n', i); g = g[:i] + "function bar(X, Y, w, v, o) { cx.bar(X, Y, w, Math.max(0, v), ally(o) ? '#7cc8ff' : o !== G.me ? '#ff5a5a' : v > .55 ? '#7be07b' : v > .28 ? '#ffd25e' : '#ff7a4a'); }" + g[j:]
+# the heavy sums of a new battlefield are done by the machine itself
+i = g.index('function noise(seed) {'); g = g[:i] + 'function noise(seed) { const f = noise0(seed), R = rngOf(seed), id = nzset(new Float32Array(65 * 65).map(() => R())); if (id < 0) return f; const q = (x, y) => nzat(id, x, y); q.id = id; return q; }\n' + g[i:].replace('function noise(seed) {', 'function noise0(seed) {', 1)
+g = swap(g, 'const fb4 = (nz, x, y, o = 4) => {', 'const fb4 = (nz, x, y, o = 4) => { if (nz.id !== undefined) return nzat(nz.id, x, y, o);')
+g = swap(g, "  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i / 2 - 14, y = j / 2 - 14, X = Math.floor(x - .5)", "  if (nz.id === undefined || !land9(T, Hi, N, nz.id, n, H4, RK)) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i / 2 - 14, y = j / 2 - 14, X = Math.floor(x - .5)")
+g = swap(g, "I5 = []; let o = 0;\n    for (let j = 0; j <= e; j++)", "I5 = []; let o = 0;\n    if (tile9(u, v, w, e, n, H4, RK, P, Nn, C, g9, COL9, map === 1 || map === 9 ? .45 : 0, cold ? 1 : 0, G.demo ? .93 : .3, u || v ? 0 : G.ore)) { for (let j = 0; j < e; j++) for (let i = 0; i < w; i++) { const z = j * (w + 1) + i, r = z + w + 1; I5.push(z, r, z + 1, z + 1, r, r + 1); } } else for (let j = 0; j <= e; j++)")
+g = swap(g, "V4.gt = [];", "V4.gt = []; const COL9 = new Float32Array([a, b, d, rc, lin4('#7fa8a6')].flatMap(q => [q.r, q.g, q.b]));")
+# a model is worked out once for each side; other armies get the same one in their own paint
+g = swap(g, "this.l.push([p.array, n.array, C, U, F]); return this;", "(this.col ||= []).push(col, N4); this.l.push([p.array, n.array, C, U, F]); return this;")
+g = swap(g, "g.setAttribute(k, new THREE.BufferAttribute(a, w)); }); return g; }\n}", "g.setAttribute(k, new THREE.BufferAttribute(a, w)); }); g.col = this.col || []; return g; }\n}")
+g = swap(g, "function geo4(sk, k, part) {\n  const key = sk + '|' + k + '|' + part; let g = V4.geos.get(key); if (g !== undefined) return g;", '''const PLAIN9 = new Set(['b', 'g', 'man', 'leg', 'spin', 'h', 't', 'leg6l', 'leg6r', 'prop']), paint9k = (sk, g0) => {
+  if (!g0) return g0; const A = SKIN[sk & 1], Z = SKIN[sk], M = {}; for (const n in A) M[A[n]] = Z[n]; const g = new THREE.BufferGeometry(); for (const k in g0.attributes) if (k !== 'color') g.setAttribute(k, g0.attributes[k]); const c = g0.attributes.color.array.slice(); let v = 0; for (let i = 0; i < g0.col.length; i += 2) { const to = M[g0.col[i]], n = g0.col[i + 1]; if (to) { const a = lin4(g0.col[i]), b = lin4(to), r = b.r / Math.max(a.r, 1e-4), q = b.g / Math.max(a.g, 1e-4), w = b.b / Math.max(a.b, 1e-4); for (let j = v * 3; j < (v + n) * 3; j += 3) { c[j] *= r; c[j + 1] *= q; c[j + 2] *= w; } } v += n; }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.w = g0.w; g.sm = g0.sm; g.boundingBox = g0.boundingBox; return g; };
+/* the models of both sides are made ready while the menus are open */
+let soon9 = null; function soon() { if (!soon9) { soon9 = []; for (const f of [0, 1]) { for (const k in BLD) { soon9.push([f, k, 'b']); if (BLD[k].w1) soon9.push([f, k, 'g']); } for (const k in UNITS) if (isInf(k)) { soon9.push([f, k, 'man']); if (!f) soon9.push([f, k === 'eng' ? 'eng' : 'man', 'leg']); } else { const m = (f ? SV : CV)[k]; if (!m) continue; soon9.push([f, k, 'h']); if (m[2]) soon9.push([f, k, 't']); if (m[5]) soon9.push([f, k, 'leg6r'], [f, k, 'leg6l']); } for (const q in SPIN4) if (+q[1] === f) for (const [p] of SPIN4[q]) soon9.push([f, p, 'spin']); } } const t = clock9(); while (soon9.length && clock9() - t < 3) try { geo4(...soon9.shift()); } catch (e) { } }
+function geo4(sk, k, part) {
+  const key = sk + '|' + k + '|' + part; let g = V4.geos.get(key); if (g !== undefined) return g; if (sk > 1 && sk < 16 && PLAIN9.has(part)) { g = paint9k(sk, geo4(sk & 1, k, part)); V4.geos.set(key, g); return g; }''')
+g = re.sub(r"\$\('gfxC'\)\.textContent = 'Graphics check\..*?gone9\.e : ''\);", "$('gfxC').textContent = '';", g, count=1)
+# the small map: what grows and breaks is only looked through a little at a time, and Godot puts the pictures together
+i = g.index("mx.drawImage(miniBase, 0, 0);\n"); j = g.index("if (!G.demo) mx.drawImage(fogC, 0, 0);", i); g = g[:i] + '''mx.drawImage(mini9(), 0, 0);
+  ''' + g[j:]
+g = swap(g, 'function mini() {', '''let m9 = null; function mini9() { // one picture of the ground, corrected bit by bit
+  const all = !m9 || m9.of !== miniBase; if (all) { m9 = mkc(N, N); m9.of = miniBase; m9.was = new Uint8Array(N * N); m9.at = 0; m9.getContext('2d').drawImage(miniBase, 0, 0); m9.px = miniBase.getContext('2d').getImageData(0, 0, N, N).data; }
+  const q = m9.getContext('2d'), n = all ? N * N : Math.min(N * N, 1800); for (let k = 0; k < n; k++) { const i = m9.at = (m9.at + 1) % (N * N), v = T[i] === 3 ? 2 : G.ore[i] > 0 ? 1 : 0; if (v === m9.was[i]) continue; m9.was[i] = v; q.fillStyle = v === 2 ? '#cbb9ea' : v ? '#7fe3ee' : `rgb(${m9.px[i * 4]},${m9.px[i * 4 + 1]},${m9.px[i * 4 + 2]})`; q.fillRect(i % N, i / N | 0, 1, 1); } return m9;
+}
+function mini() {''')
+g = swap(g, "if (!fogstep(fogA, vis, G.exp, k, fogI.data))", "if (fog9.g !== G.exp || ++fog9.n % 40 === 0) { fog9.g = G.exp; fog9.e = Uint8Array.from(G.exp); } if (!fogstep(fogA, vis, fog9.e, k, fogI.data))"); g = swap(g, 'function fog(dt) {', 'const fog9 = { n: 0 }; function fog(dt) {')
 # starting up: nothing to download, nothing that can fail
-g = swap(g, "why9 = '', name9 = ''", "why9 = '', name9 = 'Godot'"); i = g.index('function pace4(raw) {'); j = g.index('\n', i); g = g[:i] + 'function pace4() { shots(); }' + g[j:]
+g = swap(g, "why9 = '', name9 = ''", "why9 = '', name9 = 'Godot'"); i = g.index('function pace4(raw) {'); j = g.index('\n', i); g = g[:i] + 'function pace4() { if (V4 && V4.gt) { if (wait9.length) shots(); else if (!playing) soon(); } }' + g[j:]
 g = swap(g, "['view', 'Battlefield', 'New 3D,Classic'], ", ''); g = swap(g, "['q', '3D quality', 'Automatic,High,Low'], ", '')
 g = cut(g, "const met9 = {", 'function frame(now) {', "const met9 = { c: 0, a: 0 }, meter9 = () => { };\n")
-g = swap(g, "const cv = $('field'), cx" if "const cv = $('field'), cx" in g else "cv = $('field'), cx = cv.getContext('2d')", "cv = $('field'); for (const k of ['field', 'hud3', 'gMap']) $(k).live = 2; const cx = cv.getContext('2d')")
+g = swap(g, "const cv = $('field'), cx" if "const cv = $('field'), cx" in g else "cv = $('field'), cx = cv.getContext('2d')", "cv = $('field'); for (const k of ['field', 'hud3', 'gMap', 'mini']) $(k).live = 2; const cx = cv.getContext('2d')")
 g = swap(g, "for (const id of ['setB', 'setB2']) $(id).onclick", "$('gfxB9').onclick = () => { sfx('click'); tell9('graphics'); }; for (const id of ['setB', 'setB2']) $(id).onclick")
 # plants and small stones follow the graphics settings
 g = swap(g, "K4.L.forEach((q, i) => { if (s &&", "K4.L.forEach((q, i) => { if (s && i % 20 >= lush9 * 20) return; if (s &&"); g = swap(g, "for (const q of b.L) { if (off[q[2]] || B[q[2]]) continue;", "for (const q of b.L) { if (b.i9++ % 20 >= lush9 * 20 || off[q[2]] || B[q[2]]) continue;"); g = swap(g, "b.n = 0; const all = V4.dive && wide9();", "b.n = b.i9 = 0; const all = V4.dive && wide9();"); g = swap(g, "let fx9 = 1;", "let fx9 = 1; globalThis.lush = v => { lush9 = v; if (V4) { V4.at = null; V4.foK = ''; } };"); g = swap(g, "let fr9 = 1;", "let fr9 = 1, lush9 = 1;")
 # the painted ground is only needed for the small map now
-g = swap(g, "GS = N > 64 ? 6 : 10; const S = N * GS", "GS = 2; const S = N * GS"); i = g.index("  const gq = N > 64 ? 64 / N : 1; ground = mkc("); j = g.index("\nconst oreS = []", i); g = g[:i] + "}" + g[j:]
+g = swap(g, "GS = N > 64 ? 6 : 10; const S = N * GS", "GS = 1; const S = N * GS"); i = g.index("  const gq = N > 64 ? 64 / N : 1; ground = mkc("); j = g.index("\nconst oreS = []", i); g = g[:i] + "}" + g[j:]
 i = g.index('function thumb(i) {'); g = g[:i] + "const thumb = i => { const c = document.createElement('img'); c.src = 'pic/thumb' + i; c.natW = THUMB9[0]; c.natH = THUMB9[1]; return c; };\n" + g[i:].replace('function thumb(i) {', 'function thumbO(i) {', 1)
 g = swap(g, 'size4(); world4(); why9', 'size4(); world4(); dirty4 = false; why9')
 # the galaxy
@@ -56,5 +82,7 @@ room = open(S + 'room.js').read()
 open(O + 'pre.js.txt', 'w').write(me('pre.js') + room.replace('var LOCALROOM =', 'globalThis.LOCALROOM =', 1) + '\nglobalThis.ART9 = ' + json.dumps(art, separators=(',', ':')) + '; globalThis.THUMB9 = ' + json.dumps(Image.open('/home/claude/godot/cinder/art/pic/thumb0.png').size) + ';')
 open(O + 'game.js.txt', 'w').write("(()=>{'use strict';\n" + g + '\n' + me('hooks.js') + '\n})();')
 h = re.sub(r'<script[\s\S]*?</script>', '', page); h = re.sub(r'<link[^>]*>', '', h)
+h += '<style>input[type=range]{accent-color:#f4b93c}</style>'
 h = swap(h, '<div id="optL"', '<button id="gfxB9" style="width:100%;margin:0 0 10px">Graphics and window</button><div id="optL"')
+h = h.replace('</style>', '@media(min-width:900px){.front5 #log{top:176px!important}}</style>', 1) if False else h + '<style>@media(min-width:900px){.front5 #log{top:176px}}</style>'
 open(O + 'page.html.txt', 'w').write(h); print('built', len(h))

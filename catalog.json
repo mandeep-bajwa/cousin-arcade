@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 81,
+  "rev": 86,
   "launcher": {
     "version": "1.8.1",
     "shell": 1,
@@ -509,7 +509,7 @@
       "id": "sukhu-speedway-next",
       "name": "Sukhu Speedway: New Engine",
       "tagline": "The whole game, rebuilt.",
-      "about": "Sukhu Speedway rebuilt in a full game engine, with everything the first version does: seven tracks, seven arenas, eleven drivers to dress up, seven vehicles, every weapon, cups, versus, two to a car, and online rooms for up to eight with chat and GIFs.\n\nThe Graphics page in Settings goes from Lowest to Ultra. Automatic finds what your computer can keep up with. F3 shows the frame rate.\n\nPeople in this version and in the first one can share a room.\n\nWindows only for now.",
+      "about": "Sukhu Speedway rebuilt in a full game engine, with everything the first version does: seven tracks, seven arenas, eleven drivers to dress up, seven vehicles, every weapon, cups, versus, two to a car, and online rooms for up to eight with chat and GIFs.\n\nThe Graphics page in Settings goes from Lowest to Ultra. Automatic finds what your computer can keep up with. F3 shows the frame rate.\n\nFor Windows and Mac. People in this version and in the first one can share a room, whichever computer they have.",
       "players": "1 to 8 players online, plus computer drivers",
       "color": "#ffb648",
       "ink": "#3a1d08",
@@ -541,12 +541,19 @@
       ],
       "package": {
         "path": "packages/sukhu-speedway-next-0.6.zip",
-        "sha256": "8ffe26b4451d6b83dd1708446f689515432db731e338eddd923eea49cb830a2c",
-        "size": 6172138
+        "sha256": "be321729efd510b7fe9cbd4a8ea8175c6a68fa3edf6c281f5fb8eafbafe460cd",
+        "size": 6211138
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "0.6",
+          "date": "2026-12-27",
+          "items": [
+            "Now on the Mac too, with a clearer picture on weak graphics cards."
+          ]
+        },
         {
           "version": "0.6",
           "date": "2026-12-27",
@@ -630,12 +637,19 @@
       ],
       "package": {
         "path": "packages/rubber-regime-next-0.5.zip",
-        "sha256": "d19395d91e38f124c5999899b66daf674cba7b0a5e69f5d4f04009455d852604",
-        "size": 6246674
+        "sha256": "ff0ea1f196cb7c14eb6f5ab9830f57d10b6f82618227e8f8be0002d736294c7c",
+        "size": 6286712
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Rubber Regime rebuilt in a full game engine, for Windows and Mac."
+          ]
+        },
         {
           "version": "0.5",
           "date": "2026-12-27",
@@ -697,12 +711,19 @@
       ],
       "package": {
         "path": "packages/thawbreakers-next-0.5.zip",
-        "sha256": "967ddde28410361f703e3df3149ee410b2d19001f0a68b9d1879f81e925f9f52",
-        "size": 6068321
+        "sha256": "40bead2a45be3d6dec960a6a81145b67e92342265d2dda216a05f8707f38f9c8",
+        "size": 6109316
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Thawbreakers rebuilt in a full game engine, for Windows and Mac."
+          ]
+        },
         {
           "version": "0.5",
           "date": "2026-12-27",
@@ -758,8 +779,8 @@
       ],
       "package": {
         "path": "packages/cousin-crossfire-next-0.5.zip",
-        "sha256": "4cd866543a79dc4a0d6b1ebd13e3f9f2bfe8782669e7b5ca65a58f111c81c5fb",
-        "size": 6092163
+        "sha256": "ba5f4c70f8de469df0ec3483e3c4de200276610f08c722c13655d72602b42520",
+        "size": 6133011
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
@@ -769,6 +790,65 @@
           "date": "2026-12-27",
           "items": [
             "Cousin Crossfire rebuilt in a full game engine, for Windows and Mac."
+          ]
+        },
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Cousin Crossfire rebuilt in a full game engine, for Windows and Mac."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cinderwake-next",
+      "name": "Cinderwake: New Engine",
+      "tagline": "The same burned planet, now with real light on it.",
+      "about": "Cinderwake rebuilt in a full game engine, with everything the first version does: the lessons, the campaign, skirmish, Galaxy Conquest, ground battles, and taking over any unit yourself in first or third person. Graphics settings run from Lowest to Ultra.\n\nRooms are shared with the first version, so anyone can join anyone. Saved battles stay with the version that made them, so finish the ones you have in the first version there. Press F3 to see the frame rate and F11 to switch between a window and the full screen.",
+      "players": "1 to 8 players online",
+      "color": "#e8743b",
+      "ink": "#2b1016",
+      "room": {
+        "link": "?room={code}",
+        "code": "^[A-Z0-9]{4}$",
+        "hint": "Codes have four characters."
+      },
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/cinderwake-next/",
+      "art": {
+        "path": "art/cinderwake-next.jpg",
+        "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
+      },
+      "version": "0.5",
+      "native": {
+        "win32": {
+          "engine": "godot-win",
+          "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
+        }
+      },
+      "packs": [
+        "cinderwake-next-art1",
+        "cinderwake-next-art2",
+        "godot-win",
+        "godot-mac"
+      ],
+      "package": {
+        "path": "packages/cinderwake-next-0.5.zip",
+        "sha256": "9401913c9ad9ec444775921cf7f891a4a0434f77f2f5f8d7e5e055a00b46afda",
+        "size": 6524431
+      },
+      "updated": "2026-12-27",
+      "added": "2026-12-27",
+      "notes": [
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Cinderwake rebuilt in a full game engine, for Windows and Mac."
           ]
         }
       ]
@@ -833,6 +913,18 @@
       "size": 58900145,
       "native": 1,
       "os": "darwin"
+    },
+    "cinderwake-next-art1": {
+      "path": "packages/native-cinderwake-next-art1-5062f205.zip",
+      "sha256": "5062f205e1f9c924662501793f7f0f7c8e1bc2420d441b21ae986fa505bad65e",
+      "size": 76540351,
+      "native": 1
+    },
+    "cinderwake-next-art2": {
+      "path": "packages/native-cinderwake-next-art2-12ee46f1.zip",
+      "sha256": "12ee46f18ac7de5414727b30d259e1c5d94bade09d12b4cb575868891e7a88b0",
+      "size": 31437109,
+      "native": 1
     },
     "cousin-crossfire-next-art1": {
       "path": "packages/native-cousin-crossfire-next-art1-8ebf68b0.zip",

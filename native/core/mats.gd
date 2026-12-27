@@ -17,16 +17,43 @@ static func avg(n: String) -> Vector3:
 	if mean.is_empty(): mean = JSON.parse_string(FileAccess.get_file_as_string("res://art/tex/mean.json"))
 	var a: Array = mean[n]; return Vector3(a[0], a[1], a[2])
 ## the old renderer forgets that a picture holds colours when it is handed to a function: say it again
+static func close(code: String, k: int, o: String, e: String) -> int:
+	var d := 1
+	while d > 0 and k < code.length():
+		if code[k] == o: d += 1
+		elif code[k] == e: d -= 1
+		k += 1
+	return k
+## The plain OpenGL mode reads colours as stored and wants them back the same way, so pictures and colours are straightened going in and bent again coming out.
 static func old(code: String) -> String:
-	if not gl: return code
-	var r := RegEx.new(); r.compile("\\b(two|away|tri|flat9)\\([a-z]C,"); var out := ""; var at := 0
+	if not gl or not code.strip_edges().begins_with("shader_type spatial"): return code
+	var u := RegEx.new(); u.compile("uniform (sampler2D|vec3|vec4) (\\w+) *:[^;]*source_color[^;]*;"); var pics: Array[String] = []; var last := 0
+	var cols: Array[String] = []
+	for m in u.search_all(code):
+		last = m.get_end()
+		if m.get_string(1) == "sampler2D": pics.append(m.get_string(2))
+		else: cols.append(m.get_string(2) + "|" + m.get_string(1))
+	var r := RegEx.new(); r.compile("\\b(two|away|tri|flat9)\\([a-z]C," + ("|\\b(texture|textureLod|textureGrad)\\((" + "|".join(pics) + ")," if pics.size() else "")); var out := ""; var at := 0
 	for m in r.search_all(code):
-		var i := m.get_start(); if i < at: continue
-		var k := m.get_end(); var d := 1
-		while d > 0: var c := code[k]; k += 1; if c == "(": d += 1
-			elif c == ")": d -= 1
+		var i := m.get_start()
+		if i < at: continue
+		var k := close(code, m.get_end(), "(", ")")
 		out += code.substr(at, i - at) + "dec9(" + code.substr(i, k - i) + ")"; at = k
-	out += code.substr(at); var j := out.find("void vertex()"); return out.substr(0, j) + "vec4 dec9(vec4 z9) { return vec4(mix(z9.rgb / 12.92, pow((z9.rgb + .055) / 1.055, vec3(2.4)), step(.04045, z9.rgb)), z9.a); }\n" + out.substr(j)
+	out += code.substr(at)
+	for q in cols:
+		var n := q.get_slice("|", 0); var x := RegEx.new(); x.compile("(?<![.\\w])(?<!vec4 )(?<!vec3 )" + n + "\\b(?! *:)"); out = x.sub(out, "dec9(%s)" % n if q.ends_with("4") else "dec9(vec4(%s, 1.0)).rgb" % n, true)
+	var f := out.find("void fragment()"); var e := close(out, out.find("{", f) + 1, "{", "}") - 1; var body := out.substr(f, e - f)
+	if "ALBEDO" in body: out = out.insert(e, " ALBEDO = enc9(ALBEDO);" + (" EMISSION = enc9(EMISSION);" if "EMISSION" in body else "") + " ")
+	var j := out.find(";") + 1; if "render_mode" in out.substr(j, 20): j = out.find(";", j) + 1
+	return out.substr(0, j) + "\nvec4 dec9(vec4 z9) { return vec4(mix(z9.rgb / 12.92, pow((z9.rgb + .055) / 1.055, vec3(2.4)), step(.04045, z9.rgb)), z9.a); } vec3 enc9(vec3 z9) { return mix(z9 * 12.92, 1.055 * pow(max(z9, vec3(0.0)), vec3(.4166667)) - .055, step(.0031308, z9)); }\n" + out.substr(j)
+## meshes that were kept together with their paint
+static func grown(m: ArrayMesh) -> ArrayMesh:
+	if not gl or m.has_meta("old"): return m
+	m.set_meta("old", true)
+	for i in m.get_surface_count():
+		var k := m.surface_get_material(i) as ShaderMaterial
+		if k: var s := Shader.new(); s.code = old(k.shader.code); k.shader = s
+	return m
 static func shader(key: String, code: String) -> Shader:
 	if not _s.has(key): var s := Shader.new(); s.code = old(code); _s[key] = s
 	return _s[key]

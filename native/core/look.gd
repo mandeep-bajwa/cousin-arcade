@@ -12,9 +12,9 @@ static func puff() -> Texture2D:
 	im.generate_mipmaps(); _t.puff = ImageTexture.create_from_image(im); return _t.puff
 
 ## leaves of the scanned trees, as many small cards that carry the light of the whole crown
-static func crown(n: String) -> ArrayMesh: return load("res://art/gen/%s.res" % n)
-static func palm(i: int) -> ArrayMesh: return load("res://art/gen/palm%d.res" % i)
-static func tuft(i: int) -> ArrayMesh: return load("res://art/gen/tuft%d.res" % i)
+static func crown(n: String) -> ArrayMesh: return Mats.grown(load("res://art/gen/%s.res" % n))
+static func palm(i: int) -> ArrayMesh: return Mats.grown(load("res://art/gen/palm%d.res" % i))
+static func tuft(i: int) -> ArrayMesh: return Mats.grown(load("res://art/gen/tuft%d.res" % i))
 ## these three are grown once, by tools/gen.gd, and kept
 static func grow_crown(n: String) -> ArrayMesh:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/tree/%s.json" % n)); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var mid := Vector3(d.mid[0], d.mid[1], d.mid[2]); var b := 0
@@ -27,10 +27,10 @@ static func grow_crown(n: String) -> ArrayMesh:
 	var m := st.commit(); m.surface_set_material(0, leaf(load("res://art/tree/%s.webp" % n), Color(.95, 1.0, .85))); return m
 
 static func leaf(t: Texture2D, c := Color.WHITE, sway := .06) -> ShaderMaterial:
-	var s := Shader.new(); s.code = """shader_type spatial; render_mode cull_disabled;
+	var s := Shader.new(); s.code = Mats.old("""shader_type spatial; render_mode cull_disabled;
 uniform sampler2D t : source_color, filter_linear_mipmap_anisotropic; uniform vec4 c : source_color; uniform float sway; uniform bool has_t;
 void vertex() { vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; float k = max(0.0, VERTEX.y) * sway; VERTEX.x += (sin(TIME * 1.3 + w.x * .15 + w.z * .1) + .4 * sin(TIME * 3.7 + w.z)) * k * .35; VERTEX.z += cos(TIME * 1.1 + w.z * .2) * k * .25; }
-void fragment() { vec4 q = has_t ? texture(t, UV) : vec4(1.0); if (q.a < .4) discard; ALBEDO = q.rgb * c.rgb * COLOR.rgb; ROUGHNESS = .62; SPECULAR = .35; BACKLIGHT = ALBEDO * vec3(.3, .36, .1); if (!FRONT_FACING) NORMAL = -NORMAL; }"""
+void fragment() { vec4 q = has_t ? texture(t, UV) : vec4(1.0); if (q.a < .4) discard; ALBEDO = q.rgb * c.rgb * COLOR.rgb; ROUGHNESS = .62; SPECULAR = .35; BACKLIGHT = ALBEDO * vec3(.3, .36, .1); if (!FRONT_FACING) NORMAL = -NORMAL; }""")
 	var m := ShaderMaterial.new(); m.shader = s; m.set_shader_parameter("t", t); m.set_shader_parameter("c", c); m.set_shader_parameter("sway", sway); m.set_shader_parameter("has_t", t != null); return m
 
 ## a coconut palm with real leaflets

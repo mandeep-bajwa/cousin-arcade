@@ -39,7 +39,7 @@ func _input(e: InputEvent) -> void:
 		return
 	if page.feed(e): get_viewport().set_input_as_handled()
 func _notification(w: int) -> void:
-	if w == NOTIFICATION_WM_CLOSE_REQUEST: host.flush(); get_tree().quit()
+	if w == NOTIFICATION_WM_CLOSE_REQUEST: host.leave()
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and host.vm and not testing(): host.js("blurred", [])
 func pads() -> void:
 	var L := []; for d in Input.get_connected_joypads(): var B := []; for b: int in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, -4, -5, JOY_BUTTON_BACK, JOY_BUTTON_START, JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]: B.append(1 if (Input.is_joy_button_pressed(d, b) if b >= 0 else Input.get_joy_axis(d, -b) > .4) else 0)
@@ -57,15 +57,15 @@ func check() -> void:
 	if steps.size() or arg("do"):
 		var t := ticks / 60.0 if testing() else host.now() / 1000.0
 		while steps.size() and t >= float(steps[0][0]):
-			var q: Array = steps.pop_front(); print("do ", q); if q[1] == "quit": report(); get_tree().quit()
+			var q: Array = steps.pop_front(); print("do ", q); if q[1] == "quit": report(); host.leave()
 			elif q[1] == "key": host.js("keyev", [int(q[3]), q[2], q[2], 0, 0])
 			elif q[1] == "mouse": host.js("mouse", q.slice(2))
 			elif q[1] == "click": for k in ["move", "down", "up"]: host.js("mouse", [k, q[2], q[3], q[4] if q.size() > 4 else 0, 0, 0, 0])
 			else: print("js ", JSON.stringify(host.js("hook", q.slice(1)))); host.take()
 	if shots.size() >= 2:
 		if ticks == int(shots[1]) - 1: drawing(true)
-		elif ticks == int(shots[1]): var n: String = shots[0]; shots = shots.slice(2); await keep(n); drawing(false); if shots.is_empty(): report(); get_tree().quit()
-	elif "--laps" in OS.get_cmdline_user_args() and ticks >= (int(arg("ticks")) if arg("ticks") else 1800): report(); print("finished ", JSON.stringify(host.js("hook", ["info"]))); get_tree().quit()
+		elif ticks == int(shots[1]): var n: String = shots[0]; shots = shots.slice(2); await keep(n); drawing(false); if shots.is_empty(): report(); host.leave()
+	elif "--laps" in OS.get_cmdline_user_args() and ticks >= (int(arg("ticks")) if arg("ticks") else 1800): report(); print("finished ", JSON.stringify(host.js("hook", ["info"]))); host.leave()
 func report() -> void: var k := cost.slice(30); k.sort(); if k.size(): print("tick typical ", k[k.size() / 2] / 1000.0, " ms, slowest hundredth ", k[k.size() * 99 / 100] / 1000.0, " worst ", k[-1] / 1000.0, "   rules ", part[0] / 1000.0 / ticks, " page ", part[1] / 1000.0 / ticks, " shapes ", part[2] / 1000.0 / ticks)
 func keep(f: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(f); print("saved ", f, " draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 func drawing(on: bool) -> void: RenderingServer.render_loop_enabled = on; get_viewport().disable_3d = not on
