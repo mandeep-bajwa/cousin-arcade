@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 93,
+  "rev": 95,
   "launcher": {
     "version": "1.9.0",
     "shell": 1,
@@ -175,8 +175,8 @@
       ],
       "package": {
         "path": "packages/rubber-regime-next-1.0.zip",
-        "sha256": "d00f84fcf44afbb63873b2a5f1f54f83dbd4b6b225831294312bff3e25df5332",
-        "size": 6286188
+        "sha256": "92fc05974cb00885fb1148bd07589328a0a25802cc7fcc1d7549e670cfcd6997",
+        "size": 6286178
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
@@ -932,30 +932,6 @@
       "size": 33501828,
       "native": 1
     },
-    "rubber-regime-next-art1": {
-      "path": "packages/native-rubber-regime-next-art1-57e724da.zip",
-      "sha256": "57e724da07028a333cc675790063f915b69f209dad87bfdcc073d24600f43feb",
-      "size": 74940204,
-      "native": 1
-    },
-    "rubber-regime-next-art2": {
-      "path": "packages/native-rubber-regime-next-art2-80a60485.zip",
-      "sha256": "80a60485bf6fda1b9d45831ad8d7ff91904ffad6c82bbf58979a7c4c8c11ca0e",
-      "size": 61040573,
-      "native": 1
-    },
-    "rubber-regime-next-art3": {
-      "path": "packages/native-rubber-regime-next-art3-bd0e1448.zip",
-      "sha256": "bd0e14483c2c625b8128d651ca314cefe45c833157b6d396ed9558ea1d220163",
-      "size": 63005331,
-      "native": 1
-    },
-    "rubber-regime-next-art4": {
-      "path": "packages/native-rubber-regime-next-art4-7ebe84fc.zip",
-      "sha256": "7ebe84fc8557bd8fc8067b933ba505b5b3cf98551a6a1d4d2a0f1766b211c904",
-      "size": 30940826,
-      "native": 1
-    },
     "cinderwake-next-art1": {
       "path": "packages/native-cinderwake-next-art1-5062f205.zip",
       "sha256": "5062f205e1f9c924662501793f7f0f7c8e1bc2420d441b21ae986fa505bad65e",
@@ -1002,6 +978,30 @@
       "path": "packages/native-sukhu-speedway-next-art6-2b96c599.zip",
       "sha256": "2b96c59960653cf879a4e58cbdaa3e6e73759a38a3301de7f778986011285f98",
       "size": 57602571,
+      "native": 1
+    },
+    "rubber-regime-next-art1": {
+      "path": "packages/native-rubber-regime-next-art1-57e724da.zip",
+      "sha256": "57e724da07028a333cc675790063f915b69f209dad87bfdcc073d24600f43feb",
+      "size": 74940204,
+      "native": 1
+    },
+    "rubber-regime-next-art2": {
+      "path": "packages/native-rubber-regime-next-art2-80a60485.zip",
+      "sha256": "80a60485bf6fda1b9d45831ad8d7ff91904ffad6c82bbf58979a7c4c8c11ca0e",
+      "size": 61040573,
+      "native": 1
+    },
+    "rubber-regime-next-art3": {
+      "path": "packages/native-rubber-regime-next-art3-bd0e1448.zip",
+      "sha256": "bd0e14483c2c625b8128d651ca314cefe45c833157b6d396ed9558ea1d220163",
+      "size": 63005331,
+      "native": 1
+    },
+    "rubber-regime-next-art4": {
+      "path": "packages/native-rubber-regime-next-art4-7ebe84fc.zip",
+      "sha256": "7ebe84fc8557bd8fc8067b933ba505b5b3cf98551a6a1d4d2a0f1766b211c904",
+      "size": 30940826,
       "native": 1
     }
   }

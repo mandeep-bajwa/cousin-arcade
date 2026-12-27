@@ -62,7 +62,7 @@ rum = swap(r('js/rumble.js'), 'new Ring({ ground:', 'new Ring({ top: 0, ground:'
 P = json.load(open('/tmp/rubM.json')) if os.path.exists('/tmp/rubM.json') else None
 if P: json.dump({k: [[round(q['h'], 4), round(q['r'], 4)] for q in v] for k, v in P.items()}, open(H + 'pieces.json', 'w'))
 pieces = open(H + 'pieces.json').read()
-html = r('index.html').replace('Version 1.5', 'New engine'); html = re.sub(r'<script[\s\S]*?</script>', '', html); html = html.replace('#goals li::before{content:"";', '#goals li i{').replace('#goals li.ok::before{', '#goals li.ok i{')
+html = r('index.html').replace('Version 1.5', ''); html = re.sub(r'<script[\s\S]*?</script>', '', html); html = html.replace('#goals li::before{content:"";', '#goals li i{').replace('#goals li.ok::before{', '#goals li.ok i{')
 html = html.replace('.it canvas{', '.it img{')
 html = html.replace('<div class="seg" id="vG" role="group" aria-label="Graphics"></div>', '<button id="vG" style="background:var(--ink2);justify-self:start">Open graphics settings</button>')
 open(O + 'three.js.txt', 'w').write(r('js/three.min.js')); open(O + 'page.html.txt', 'w').write(html)
