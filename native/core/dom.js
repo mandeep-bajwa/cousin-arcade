@@ -155,3 +155,4 @@ globalThis.addfont = (k, b) => { const s = atob(b), u = new Uint8Array(s.length)
 globalThis.setup = (name, room) => { globalThis.START = { name, room }; };
 globalThis.setpads = (...L) => { globalThis.pads = L.map((p, i) => ({ index: i, connected: true, mapping: 'standard', id: 'pad', axes: p.slice(1), buttons: p[0].map(v => ({ pressed: !!v, value: v })) })); };
 globalThis.focus ||= () => { }; globalThis.blur ||= () => { };
+globalThis.leaving = () => { try { fire(globalThis, 'pagehide', { bubbles: false }); } catch (e) { } };

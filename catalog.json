@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 74,
+  "rev": 77,
   "launcher": {
     "version": "1.8.1",
     "shell": 1,
@@ -541,12 +541,19 @@
       ],
       "package": {
         "path": "packages/sukhu-speedway-next-0.6.zip",
-        "sha256": "a164808865d94b77ef452f471234ef52827a66ab8fb60a18d4119b59cb3f1621",
-        "size": 6142251
+        "sha256": "67a486105e38c9e4342adf2508dfc0979f8d6454c38fd251ad5f90d3e77b47a0",
+        "size": 8630841
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "0.6",
+          "date": "2026-12-27",
+          "items": [
+            "Now on the Mac too, with a clearer picture on weak graphics cards."
+          ]
+        },
         {
           "version": "0.6",
           "date": "2026-12-27",
@@ -616,8 +623,8 @@
       ],
       "package": {
         "path": "packages/rubber-regime-next-0.5.zip",
-        "sha256": "ab9744fe3f6e9b62e8679bcb2448af0f819034c5eeddda1782f4f67b0bd8ffa3",
-        "size": 6221728
+        "sha256": "119e1b5e085d868ec1e58c37e99a88ca4d4c64d15149acda584ac85eaaa4ee9d",
+        "size": 8705884
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
@@ -626,8 +633,67 @@
           "version": "0.5",
           "date": "2026-12-27",
           "items": [
+            "Rubber Regime rebuilt in a full game engine, for Windows and Mac."
+          ]
+        },
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
             "The whole game on the new engine: war, Rumble, Highway, raids and online rooms.",
             "Graphics settings from Lowest to Ultra, or automatic."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thawbreakers-next",
+      "name": "Thawbreakers: New Engine",
+      "tagline": "The caves, carved in real ice.",
+      "about": "Thawbreakers rebuilt in a full game engine, with everything the first version does: all the levels, Rush, Frost, bots, players on one keyboard, and rooms for up to eight. Lanterns light the ice, every cave has its own depth, and graphics settings run from Lowest to Ultra.\n\nRooms are shared with the first version, so anyone can join anyone. Press F3 to see the frame rate and F11 to switch between a window and the full screen.",
+      "players": "1 to 8 players, online or on this computer",
+      "color": "#ffb03a",
+      "ink": "#141a44",
+      "room": {
+        "link": "#{code}",
+        "code": "^[A-Z]{5}$",
+        "hint": "Codes have five letters."
+      },
+      "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/thawbreakers-next/",
+      "art": {
+        "path": "art/thawbreakers-next.jpg",
+        "sha256": "8dc0821c0b5536d100ebceb64315f8206ac6ca63fcca35f9d5a88ab93f206e19"
+      },
+      "version": "0.5",
+      "native": {
+        "win32": {
+          "engine": "godot-win",
+          "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
+        }
+      },
+      "packs": [
+        "thawbreakers-next-art1",
+        "thawbreakers-next-art2",
+        "godot-win",
+        "godot-mac"
+      ],
+      "package": {
+        "path": "packages/thawbreakers-next-0.5.zip",
+        "sha256": "dfb90593bf464d6816c2492030af114c2cbee17dd766106547d4aac875448c0b",
+        "size": 8527452
+      },
+      "updated": "2026-12-27",
+      "added": "2026-12-27",
+      "notes": [
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "Thawbreakers rebuilt in a full game engine, for Windows and Mac."
           ]
         }
       ]
@@ -686,6 +752,25 @@
       "native": 1,
       "os": "win32"
     },
+    "godot-mac": {
+      "path": "packages/native-godot-mac-b0becab0.zip",
+      "sha256": "b0becab011a86b1263db1d2224a33022d6d0d233e42dd7682bf556a36b859be3",
+      "size": 58900145,
+      "native": 1,
+      "os": "darwin"
+    },
+    "thawbreakers-next-art1": {
+      "path": "packages/native-thawbreakers-next-art1-ff786e38.zip",
+      "sha256": "ff786e38a6c4b311a9b3159999bea68aa4192c616a06aa6369a2ed93fe2226ee",
+      "size": 80530095,
+      "native": 1
+    },
+    "thawbreakers-next-art2": {
+      "path": "packages/native-thawbreakers-next-art2-bf465362.zip",
+      "sha256": "bf465362f23193ce2a0871f65fc75d850205d0638e1760ba01136532110d935c",
+      "size": 33501828,
+      "native": 1
+    },
     "sukhu-speedway-next-art1": {
       "path": "packages/native-sukhu-speedway-next-art1-6e7bfed5.zip",
       "sha256": "6e7bfed562afb7dd64b215016b2974300279a46b98806c12cebd35b911e21809",
@@ -722,13 +807,6 @@
       "size": 57602571,
       "native": 1
     },
-    "godot-mac": {
-      "path": "packages/native-godot-mac-b0becab0.zip",
-      "sha256": "b0becab011a86b1263db1d2224a33022d6d0d233e42dd7682bf556a36b859be3",
-      "size": 58900145,
-      "native": 1,
-      "os": "darwin"
-    },
     "rubber-regime-next-art1": {
       "path": "packages/native-rubber-regime-next-art1-57e724da.zip",
       "sha256": "57e724da07028a333cc675790063f915b69f209dad87bfdcc073d24600f43feb",
@@ -742,15 +820,15 @@
       "native": 1
     },
     "rubber-regime-next-art3": {
-      "path": "packages/native-rubber-regime-next-art3-3ec48ced.zip",
-      "sha256": "3ec48ced120c02e20cb2622f61001e3d16fe61ec03c84fb9e60b55d6accddb6b",
-      "size": 63130004,
+      "path": "packages/native-rubber-regime-next-art3-bd0e1448.zip",
+      "sha256": "bd0e14483c2c625b8128d651ca314cefe45c833157b6d396ed9558ea1d220163",
+      "size": 63005331,
       "native": 1
     },
     "rubber-regime-next-art4": {
-      "path": "packages/native-rubber-regime-next-art4-f4575ad6.zip",
-      "sha256": "f4575ad60552d7d4496216d2d37df63230e42b994ec9bbf5bce1101aadd34ec4",
-      "size": 31275739,
+      "path": "packages/native-rubber-regime-next-art4-7ebe84fc.zip",
+      "sha256": "7ebe84fc8557bd8fc8067b933ba505b5b3cf98551a6a1d4d2a0f1766b211c904",
+      "size": 30940826,
       "native": 1
     }
   }

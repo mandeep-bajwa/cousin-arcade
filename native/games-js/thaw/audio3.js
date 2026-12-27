@@ -1,0 +1,1 @@
+const Snd = (() => { let s = true, m = true, id = 'menu'; const up = () => cmd('tune', m ? id : ''); return { init() { }, song(n) { id = ['a', 'c', 'd'][Math.abs(n | 0) % 3]; up(); }, play(k) { if (s) cmd('snd', k); }, set(a, b) { s = a; m = b; cmd('vol', a ? 1 : 0, b ? 1 : 0); up(); }, stop() { id = 'menu'; up(); } }; })();

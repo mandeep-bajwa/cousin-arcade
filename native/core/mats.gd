@@ -26,7 +26,7 @@ static func old(code: String) -> String:
 		while d > 0: var c := code[k]; k += 1; if c == "(": d += 1
 			elif c == ")": d -= 1
 		out += code.substr(at, i - at) + "dec9(" + code.substr(i, k - i) + ")"; at = k
-	out += code.substr(at); var j := out.find("void vertex()"); return out.substr(0, j) + "vec4 dec9(vec4 c) { return vec4(mix(c.rgb / 12.92, pow((c.rgb + .055) / 1.055, vec3(2.4)), step(.04045, c.rgb)), c.a); }\n" + out.substr(j)
+	out += code.substr(at); var j := out.find("void vertex()"); return out.substr(0, j) + "vec4 dec9(vec4 z9) { return vec4(mix(z9.rgb / 12.92, pow((z9.rgb + .055) / 1.055, vec3(2.4)), step(.04045, z9.rgb)), z9.a); }\n" + out.substr(j)
 static func shader(key: String, code: String) -> Shader:
 	if not _s.has(key): var s := Shader.new(); s.code = old(code); _s[key] = s
 	return _s[key]

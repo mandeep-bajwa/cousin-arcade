@@ -43,7 +43,7 @@ func surface(m: Dictionary) -> Material:
 	var f: Dictionary = m; if f.f == "laid": return Mats.laid({ c = [1.0, 1.0, 1.0], map = m.map, ro = .95 }, { name = f.name, tile = f.tile, size = f.size, k = f.k, hue = .4 })
 	if f.f == "land":
 		var o := { aC = Mats.tex(f.a[0] + "_c"), aN = Mats.tex(f.a[0] + "_n"), bC = Mats.tex(f.b[0] + "_c"), bN = Mats.tex(f.b[0] + "_n"), cC = Mats.tex(f.c[0] + "_c"), cN = Mats.tex(f.c[0] + "_n"), aM = Mats.avg(f.a[0]), bM = Mats.avg(f.b[0]), cM = Mats.avg(f.c[0]), us = Vector3(1.0 / f.a[1], 1.0 / f.b[1], 1.0 / f.c[1]), hue = f.hue, pure = f.pure if f.a[0] != "grass" else .66, bump = f.bump, col = Color(m.cl) }; if m.map: o.map = Mats.pic(m.map)
-		var pick: String = f.pick.replace("smoothstep(.06,-.1,q.r-q.g)", "(1.-smoothstep(-.1,.06,q.r-q.g))")
+		var pick: String = f.pick.replace("(1.0 - smoothstep(-.1, .06,q.r-q.g))", "(1.-smoothstep(-.1,.06,q.r-q.g))")
 		var code := LAND
 		if gfx.gl: code = code.replace(" uniform sampler2D cN : filter_linear_mipmap_anisotropic, repeat_enable;", "").replace("away(cN, Px, 0.0, fr * .6)", "vec4(.5, .5, .85, 1.0)").replace("away(cN, Pz, 0.0, fr * .6)", "vec4(.5, .5, .85, 1.0)"); o.erase("cN")
 		if not m.map: code = code.replace(" uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic;", "")
