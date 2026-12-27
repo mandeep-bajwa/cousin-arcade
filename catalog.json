@@ -1,12 +1,11 @@
 {
   "schema": 1,
-  "rev": 71,
+  "rev": 72,
   "launcher": {
     "version": "1.8.1",
     "shell": 1,
     "notes": [
-      "Invites and room codes open the new engine's games too.",
-      "New engine games can run on Macs."
+      "Invites and room codes open the new engine's games too."
     ],
     "package": {
       "path": "packages/launcher-1.8.1.zip",
@@ -510,7 +509,7 @@
       "id": "sukhu-speedway-next",
       "name": "Sukhu Speedway: New Engine",
       "tagline": "The whole game, rebuilt.",
-      "about": "Sukhu Speedway rebuilt in a full game engine, with everything the first version does: seven tracks, seven arenas, eleven drivers to dress up, seven vehicles, every weapon, cups, versus, two to a car, and online rooms for up to eight with chat and GIFs.\n\nThe Graphics page in Settings goes from Lowest to Ultra. Automatic finds what your computer can keep up with. F3 shows the frame rate.\n\nPeople in this version and in the first one can share a room.",
+      "about": "Sukhu Speedway rebuilt in a full game engine, with everything the first version does: seven tracks, seven arenas, eleven drivers to dress up, seven vehicles, every weapon, cups, versus, two to a car, and online rooms for up to eight with chat and GIFs.\n\nThe Graphics page in Settings goes from Lowest to Ultra. Automatic finds what your computer can keep up with. F3 shows the frame rate.\n\nPeople in this version and in the first one can share a room.\n\nWindows only for now.",
       "players": "1 to 8 players online, plus computer drivers",
       "color": "#ffb648",
       "ink": "#3a1d08",
@@ -524,10 +523,6 @@
         "win32": {
           "engine": "godot-win",
           "exe": "engine.exe"
-        },
-        "darwin": {
-          "engine": "godot-mac",
-          "exe": "engine-{arch}"
         }
       },
       "packs": [
@@ -537,8 +532,7 @@
         "sukhu-speedway-next-art4",
         "sukhu-speedway-next-art5",
         "sukhu-speedway-next-art6",
-        "godot-win",
-        "godot-mac"
+        "godot-win"
       ],
       "package": {
         "path": "packages/sukhu-speedway-next-0.5.zip",
@@ -553,8 +547,7 @@
           "date": "2026-12-27",
           "items": [
             "The complete game: every track, arena, weapon, cup and vehicle, the garage, and online rooms for up to eight.",
-            "Graphics settings from Lowest to Ultra, single options, and an automatic mode.",
-            "Runs on Macs too."
+            "Graphics settings from Lowest to Ultra, single options, and an automatic mode."
           ]
         },
         {
@@ -624,13 +617,6 @@
       "size": 38289154,
       "native": 1,
       "os": "win32"
-    },
-    "godot-mac": {
-      "path": "packages/native-godot-mac-b0becab0.zip",
-      "sha256": "b0becab011a86b1263db1d2224a33022d6d0d233e42dd7682bf556a36b859be3",
-      "size": 58900145,
-      "native": 1,
-      "os": "darwin"
     },
     "sukhu-speedway-next-art1": {
       "path": "packages/native-sukhu-speedway-next-art1-6e7bfed5.zip",
