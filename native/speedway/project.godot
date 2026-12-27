@@ -2,7 +2,10 @@ config_version=5
 [application]
 config/name="Sukhu Speedway"
 run/main_scene="res://main.tscn"
-config/version="0.1"
+config/version="1.0"
+config/project_settings_override="user://graphics.cfg"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="SukhuSpeedway"
 config/features=PackedStringArray("4.8", "Forward Plus")
 [display]
 window/size/viewport_width=1920
@@ -21,3 +24,6 @@ textures/default_filters/anisotropic_filtering_level=4
 [physics]
 common/physics_ticks_per_second=60
 common/physics_interpolation=false
+
+[gui]
+theme/default_font_multichannel_signed_distance_field=false

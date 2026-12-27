@@ -1,16 +1,17 @@
 {
   "schema": 1,
-  "rev": 68,
+  "rev": 71,
   "launcher": {
-    "version": "1.8.0",
+    "version": "1.8.1",
     "shell": 1,
     "notes": [
-      "Can run games built with their own engine, starting with the new Sukhu Speedway"
+      "Invites and room codes open the new engine's games too.",
+      "New engine games can run on Macs."
     ],
     "package": {
-      "path": "packages/launcher-1.8.0.zip",
-      "sha256": "83ddf941d7e31cb8488d6abeaec3dfc68f3e372ecd6cf15d8db3e6e9fa6fe038",
-      "size": 219482
+      "path": "packages/launcher-1.8.1.zip",
+      "sha256": "e726d72ec6a7bb7792ff2277a65b24a94ee90567284713f5e09c8ae593655a56",
+      "size": 219575
     }
   },
   "games": [
@@ -507,10 +508,10 @@
     },
     {
       "id": "sukhu-speedway-next",
-      "name": "Sukhu Speedway: First Look",
-      "tagline": "The new version, one beach at a time.",
-      "about": "An early look at Sukhu Speedway rebuilt in a full game engine. One track, Sunburn Bay, against seven computer drivers.\n\nDrive with W A S D or a controller. Shift drifts, Space jumps, V changes the view, R puts you back on the road, F3 shows the frame rate.\n\nThe complete game with every track, weapons and online play is still Sukhu Speedway. Windows only for now.",
-      "players": "1 player",
+      "name": "Sukhu Speedway: New Engine",
+      "tagline": "The whole game, rebuilt.",
+      "about": "Sukhu Speedway rebuilt in a full game engine, with everything the first version does: seven tracks, seven arenas, eleven drivers to dress up, seven vehicles, every weapon, cups, versus, two to a car, and online rooms for up to eight with chat and GIFs.\n\nThe Graphics page in Settings goes from Lowest to Ultra. Automatic finds what your computer can keep up with. F3 shows the frame rate.\n\nPeople in this version and in the first one can share a room.",
+      "players": "1 to 8 players online, plus computer drivers",
       "color": "#ffb648",
       "ink": "#3a1d08",
       "base": "https://mandeep-bajwa.github.io/cousin-arcade/play/sukhu-speedway-next/",
@@ -518,26 +519,44 @@
         "path": "art/sukhu-speedway-next.jpg",
         "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
       },
-      "version": "0.1",
+      "version": "0.5",
       "native": {
         "win32": {
           "engine": "godot-win",
           "exe": "engine.exe"
+        },
+        "darwin": {
+          "engine": "godot-mac",
+          "exe": "engine-{arch}"
         }
       },
       "packs": [
         "sukhu-speedway-next-art1",
         "sukhu-speedway-next-art2",
-        "godot-win"
+        "sukhu-speedway-next-art3",
+        "sukhu-speedway-next-art4",
+        "sukhu-speedway-next-art5",
+        "sukhu-speedway-next-art6",
+        "godot-win",
+        "godot-mac"
       ],
       "package": {
-        "path": "packages/sukhu-speedway-next-0.1.zip",
-        "sha256": "c5f6a111c50891f7480aff7a41b375ae28327565a5b5de17b21a1c35227e3d99",
-        "size": 49833
+        "path": "packages/sukhu-speedway-next-0.5.zip",
+        "sha256": "2ebb08908c245218b1640d0ed4cf80bbdbc9084393ee3f2338cd046300d3c343",
+        "size": 5722694
       },
       "updated": "2026-12-27",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "0.5",
+          "date": "2026-12-27",
+          "items": [
+            "The complete game: every track, arena, weapon, cup and vehicle, the garage, and online rooms for up to eight.",
+            "Graphics settings from Lowest to Ultra, single options, and an automatic mode.",
+            "Runs on Macs too."
+          ]
+        },
         {
           "version": "0.1",
           "date": "2026-12-27",
@@ -545,7 +564,12 @@
             "First look at the new version: Sunburn Bay, seven rivals, seven vehicles and eleven drivers"
           ]
         }
-      ]
+      ],
+      "room": {
+        "link": "?room={code}",
+        "code": "^[A-Z]{5}$",
+        "hint": "Codes have five letters."
+      }
     }
   ],
   "packs": {
@@ -601,16 +625,47 @@
       "native": 1,
       "os": "win32"
     },
+    "godot-mac": {
+      "path": "packages/native-godot-mac-b0becab0.zip",
+      "sha256": "b0becab011a86b1263db1d2224a33022d6d0d233e42dd7682bf556a36b859be3",
+      "size": 58900145,
+      "native": 1,
+      "os": "darwin"
+    },
     "sukhu-speedway-next-art1": {
-      "path": "packages/native-sukhu-speedway-next-art1-062b7ce5.zip",
-      "sha256": "062b7ce580c27c410f44b8ba13a38d06c006e26ad62115179ecace49c5ec977b",
-      "size": 70603316,
+      "path": "packages/native-sukhu-speedway-next-art1-6e7bfed5.zip",
+      "sha256": "6e7bfed562afb7dd64b215016b2974300279a46b98806c12cebd35b911e21809",
+      "size": 62040450,
       "native": 1
     },
     "sukhu-speedway-next-art2": {
-      "path": "packages/native-sukhu-speedway-next-art2-4a779d83.zip",
-      "sha256": "4a779d8357366ce59917b4b14e58690202ba9cd06031b5dfd741ecb5919b3bad",
-      "size": 54788184,
+      "path": "packages/native-sukhu-speedway-next-art2-9988624d.zip",
+      "sha256": "9988624d4b8bfc114857a673236a3ec0016952996facb7d656f00c32db7f221b",
+      "size": 65477507,
+      "native": 1
+    },
+    "sukhu-speedway-next-art3": {
+      "path": "packages/native-sukhu-speedway-next-art3-39c85c76.zip",
+      "sha256": "39c85c76161bce4d2bccedb9bbdbd395788de01ddffc87a1b2a7c3b618b3e088",
+      "size": 59253917,
+      "native": 1
+    },
+    "sukhu-speedway-next-art4": {
+      "path": "packages/native-sukhu-speedway-next-art4-38de73af.zip",
+      "sha256": "38de73af96d5346dc2e72d98bf4d0d81301f39caf9577d03fa8a7a985e647939",
+      "size": 71817658,
+      "native": 1
+    },
+    "sukhu-speedway-next-art5": {
+      "path": "packages/native-sukhu-speedway-next-art5-bf1a9dc1.zip",
+      "sha256": "bf1a9dc120ed2855178fdd0cc1d58a099f3f655bfe58d683b03bdc0b3818d1d6",
+      "size": 71222650,
+      "native": 1
+    },
+    "sukhu-speedway-next-art6": {
+      "path": "packages/native-sukhu-speedway-next-art6-2b96c599.zip",
+      "sha256": "2b96c59960653cf879a4e58cbdaa3e6e73759a38a3301de7f778986011285f98",
+      "size": 57602571,
       "native": 1
     }
   }

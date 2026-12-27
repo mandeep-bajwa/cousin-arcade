@@ -1,0 +1,1 @@
+cd /home/claude/godot; ./sync.sh $1 2>&1 | tail -1; ./chk.sh $1 24; for f in $(cd /home/claude/godot/$1; ls src/*.gd core/*.gd); do timeout 40 bin/godot --headless --path $1 --check-only --script res://$f 2>&1 | grep -A1 "SCRIPT ERROR" | grep -v "^--" ; done | sort | uniq | head -${2:-40}

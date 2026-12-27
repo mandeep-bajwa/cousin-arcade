@@ -1,0 +1,1 @@
+node -e "require('/tmp/bake/node_modules/esbuild').buildSync({entryPoints:['/tmp/bake/src/bake.js'],bundle:true,alias:{postprocessing:'/tmp/bake/src/nopost.js'},format:'iife',outfile:'/tmp/bake/bake.js',absWorkingDir:'/tmp/bake',preserveSymlinks:true})"
