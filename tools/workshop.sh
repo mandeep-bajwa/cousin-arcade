@@ -10,5 +10,5 @@ if [ ! -x $W/bin/godot ]; then curl -fsSL -o /tmp/godot.zip https://github.com/g
 for d in code core games-js tools; do mkdir -p $W/$d; cp -r native/$d/. $W/$d/; done; cp native/*.sh $W/; cp native/kit/lib/* $W/lib/
 V=$W/src/wr/addons/webrtc_native/lib; mkdir -p $V/libwebrtc_native.macos.template_release.universal.framework
 cp native/kit/lib/webrtc.dylib $V/libwebrtc_native.macos.template_release.universal.framework/libwebrtc_native.dylib; cp native/kit/lib/webrtc.so $V/libwebrtc_native.linux.template_release.x86_64.so; cp native/kit/lib/webrtc.dll $V/libwebrtc_native.windows.template_release.x86_64.dll
-for g in cross cinder rubber thaw speedway; do mkdir -p $W/$g/js $W/$g/lib; cp native/kit/$g/* $W/$g/; cp native/kit/lib/*.uid $W/$g/lib/; if [ -f $W/$g/mean.json ]; then mkdir -p $W/$g/art/tex; mv $W/$g/mean.json $W/$g/art/tex/; fi; done
-bash "$W/tools/js.sh" all; for g in cross cinder rubber thaw speedway; do (cd $W; ./sync.sh $g; bin/godot --headless --path $g --import >/dev/null 2>&1 || true); done; echo "workshop ready in $W"
+for g in cross cinder rubber thaw speedway; do mkdir -p $W/$g/js $W/$g/lib; cp -r native/kit/$g/. $W/$g/; cp native/kit/lib/*.uid $W/$g/lib/; if [ -f $W/$g/mean.json ]; then mkdir -p $W/$g/art/tex; mv $W/$g/mean.json $W/$g/art/tex/; fi; done
+bash "$W/tools/js.sh" all; for g in cross cinder rubber thaw speedway; do ( cd $W; ./sync.sh $g; bin/godot --headless --path $g --import ) >/dev/null 2>&1 || true; done; echo "workshop ready in $W"

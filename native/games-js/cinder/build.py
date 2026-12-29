@@ -79,7 +79,7 @@ i = g.index("g.sc.activeCamera = g.cam; E9.en.beginFrame();"); j = g.index('E9.a
 g = swap(g, "const g = GX, r = cv.getBoundingClientRect()", "const g = GX, r = cv.getBoundingClientRect()") if "const g = GX, r = cv.getBoundingClientRect()" in g else g
 art = {'mean': json.load(open('/home/claude/godot/rubber/art/tex/mean.json')) if os.path.exists('/home/claude/godot/rubber/art/tex/mean.json') else {}, 'rocks': json.load(open(S + 'art/mesh/rocks.json'))}
 room = open(S + 'room.js').read()
-open(O + 'pre.js.txt', 'w').write(me('pre.js') + room.replace('var LOCALROOM =', 'globalThis.LOCALROOM =', 1) + '\nglobalThis.ART9 = ' + json.dumps(art, separators=(',', ':')) + '; globalThis.THUMB9 = ' + json.dumps(Image.open('/home/claude/godot/cinder/art/pic/thumb0.png').size) + ';')
+open(O + 'pre.js.txt', 'w').write(me('pre.js') + room.replace('var LOCALROOM =', 'globalThis.LOCALROOM =', 1) + '\nglobalThis.ART9 = ' + json.dumps(art, separators=(',', ':')) + '; globalThis.THUMB9 = ' + json.dumps(Image.open(next(p for p in ('/home/claude/godot/cinder/art/pic/thumb0.png', '/home/claude/cousin-arcade/native/kit/need/thumb0.png') if os.path.exists(p))).size) + ';')
 # a computer has a mouse, a keyboard and a wide screen
 import sys; sys.path.insert(0, '/home/claude/godot/games-js'); import pc
 g = swap(g, "['left', 'Buttons for', 'Right hand,Left hand'], ['auto', 'Fire by itself when lined up (touch)', 'Off,On'], ", ''); g = swap(g, ", ['size', 'Text size', 'Normal,Large,Largest']]", ']'); g = swap(g, "const setCls = () => { ", "const setCls = () => { opt.left = opt.auto = opt.size = 0; ")
