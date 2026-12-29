@@ -18,7 +18,7 @@
 <path d="M100 132V138M84 139Q92 145 100 138.500Q108 145 116 139" fill="none" stroke="#3a1a0b" stroke-width="2.800" stroke-linecap="round"/></g></svg></div><nav id="shelf" aria-label="Games"></nav><div id="dogB" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 86"><g transform="translate(0 6)"><path d="M46 8C30 22 10 40 8 56C8 68 28 70 38 62C54 50 72 34 80 20Z" fill="#9a5426"/><path d="M14 58V65M22 60V67M30 59V65" stroke="#5c2c12" stroke-width="2.600" stroke-linecap="round"/><path d="M254 8C270 22 290 40 292 56C292 68 272 70 262 62C246 50 228 34 220 20Z" fill="#9a5426"/><path d="M286 58V65M278 60V67M270 59V65" stroke="#5c2c12" stroke-width="2.600" stroke-linecap="round"/></g><path d="M18 0H282Q276 30 226 40Q150 52 74 40Q24 30 18 0Z" fill="#9a5426"/></svg></div></div>
   <div id="who"><label for="me">Your name</label><input id="me" maxlength="14" placeholder="Used in every game" autocomplete="off" spellcheck="false"></div>
   <form id="join"><label for="code">Join a room</label><div><input id="code" placeholder="Invite link or code" autocomplete="off" spellcheck="false"><button>Join</button></div></form>
-  <footer><button id="check"></button><label><input type="checkbox" id="full"> Open games full screen</label><span id="lv"></span></footer>
+  <footer><button id="check"></button><button id="repB">Report a problem</button><label><input type="checkbox" id="full"> Open games full screen</label><span id="lv"></span></footer>
 </aside>
 <main id="stage">
   <div id="art"></div>
@@ -30,6 +30,11 @@
     <p id="meta"></p>
   </section>
 </main>
+<dialog id="rep"><form method="dialog"><h2>Report a problem</h2>
+  <label for="repG">What is it about?</label><select id="repG"></select>
+  <label for="repT">What happened, and what were you doing just before?</label><textarea id="repT" rows="6" maxlength="2500"></textarea>
+  <p>Your version, computer type, graphics card and recent game errors are added. Reports are public on GitHub, under your GitHub username, so leave out anything private.</p><p id="repE" role="alert"></p>
+  <div class="go"><button type="button" id="repS">Send with GitHub</button><button type="button" id="repC">Copy instead</button><button type="button" id="repX">Cancel</button></div><p>Sending needs a free GitHub account. Without one, copy the report and message it to Mandeep.</p></form></dialog>
 <div id="toast" role="alert" hidden></div>
 <script src="app.js"></script>
 </body></html>

@@ -4,3 +4,4 @@ build/stage
 build/out
 launcher/seed
 games/*/art
+/package-lock.json

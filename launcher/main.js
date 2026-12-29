@@ -76,6 +76,12 @@ const cleanName = n => String(n || '').replace(/[^\p{L}\p{N} _.'!-]/gu, '').repl
 // A name typed in a game counts for all of them.
 ipcMain.on('game-name', (e, v) => { if (![...open.values()].some(w => !w.isDestroyed() && w.webContents === e.sender)) return; const n = cleanName(v); if (n && n !== store.state.settings.name) { store.state.settings.name = n; store.save(); push(); } });
 on('set', (k, v) => { if (k === 'name') { store.state.settings.name = cleanName(v); store.save(); push(); } if (k === 'fullscreen') { store.state.settings.fullscreen = !!v; store.save(); push(); } });
+// Opens the report in the browser, ready to send, or puts it on the clipboard for people without a GitHub account.
+on('report', (id, text, how) => {
+  const g = store.cat.games.find(g => g.id === id), t = String(text || ''); if (t.trim().length < 8) return { error: 'Write a few words about what happened first.' };
+  const i = g && store.state.installed[g.id], r = require('./report.js').write({ game: g && g.name, version: g && ((i && i.version) || g.version), launcher: ARCADE.version, text: t, file: g && g.native ? path.join(store.dir, g.id + '.log') : '', names: [store.state.settings.name] });
+  if (how === 'copy') { require('electron').clipboard.writeText(r.title + '\n\n' + r.body); return { said: 'Copied. Paste it into a message to Mandeep.' }; } shell.openExternal(r.url); return { said: 'Your browser has the report. Press Create there to send it.' };
+});
 on('get-launcher', () => { if (!store.next) return shell.openExternal(cfg.downloads); if (open.size) return { error: 'Close your game first, then restart the launcher.' }; app.relaunch(); app.exit(0); });
 
 /* ----- invites ----- */

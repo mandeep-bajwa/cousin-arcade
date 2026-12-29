@@ -39,6 +39,10 @@ async function go() { const g = cur(); if (!g || g.busy != null || starting) ret
 $('play').onclick = go; $('check').onclick = () => arcade.refresh(); $('full').onchange = e => arcade.set('fullscreen', e.target.checked); $('launcherUp').onclick = async () => { const r = await arcade.getLauncher(); if (r && r.error) say(r.error); };
 $('me').onchange = e => arcade.set('name', e.target.value); $('me').onkeydown = e => { if (e.key === 'Enter') $('me').blur(); };
 $('join').onsubmit = async e => { e.preventDefault(); const t = $('code').value; if (!t.trim()) return say('Paste an invite link, or pick a game and type its room code.'); const r = await arcade.join(t, sel); if (r && r.error) say(r.error); else $('code').value = ''; };
+/* problem reports */
+$('repB').onclick = () => { const s = $('repG'); s.textContent = ''; for (const g of V.games) { const o = mk('option', '', g.name); o.value = g.id; o.selected = g.id === sel; s.append(o); } const o = mk('option', '', 'The launcher'); o.value = ''; s.append(o); $('repE').textContent = ''; $('rep').showModal(); $('repT').focus(); };
+const report = async how => { const r = await arcade.report($('repG').value, $('repT').value, how); $('repE').textContent = r.error || ''; if (r.error) { return $('repT').focus(); } $('repT').value = ''; $('rep').close(); say(r.said); };
+$('repS').onclick = () => report('send'); $('repC').onclick = () => report('copy'); $('repX').onclick = () => $('rep').close();
 /* arrow keys walk the shelf, Enter plays */
 $('shelf').onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d && e.key !== 'Enter') return; e.preventDefault(); if (!d) return go(); const L = listed(), i = L.findIndex(g => g.id === sel), g = L[(i + d + L.length) % L.length]; sel = g.id; draw(); [...$('shelf').children].find(b => b.dataset.id === sel).focus(); arcade.seen(sel); };
 const compare = (a, b) => { if (!a) return; for (const g of b.games) { const o = a.games.find(x => x.id === g.id); if (o && o.installed && g.installed && o.installed !== g.installed) say(`${g.name} updated to ${g.version}`); } };

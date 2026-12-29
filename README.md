@@ -45,6 +45,10 @@ Commit and push the result to release it. A game is a folder with an `index.html
 
 Launchers up to 1.3 also read the old `arcade` branch of the rubber-regime repository. Leave it in place; the higher catalog number wins, so this repository is the one they follow.
 
+## Problem reports
+
+**Report a problem** in the launcher opens a GitHub issue with the version, computer, graphics card and recent errors filled in. `native/BUGS.md` explains how they are looked into, and how to build, test and release a fix to a game from an empty machine.
+
 ## Invites and names
 
 The page in `docs/` is published from the `gh-pages` branch at https://mandeep-bajwa.github.io/rajahs-arcade/. A link such as `https://mandeep-bajwa.github.io/rajahs-arcade/#sukhu-speedway/ABCDE` opens the launcher in that room, fetches the game if it is missing, and offers the launcher to anyone who does not have it. After changing the page, copy `docs/` to that branch and push it.

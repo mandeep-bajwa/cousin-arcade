@@ -1,18 +1,16 @@
 {
   "schema": 1,
-  "rev": 101,
+  "rev": 102,
   "launcher": {
-    "version": "1.9.0",
+    "version": "1.10.0",
     "shell": 1,
     "notes": [
-      "The rebuilt games are now the main ones. The first versions moved to an archive at the end of the shelf",
-      "The first time you open a rebuilt game, it brings over the saves and settings from the classic one",
-      "Old invite links open the new version"
+      "Report a problem: tell us what went wrong, and the version, computer and recent errors are filled in for you"
     ],
     "package": {
-      "path": "packages/launcher-1.9.0.zip",
-      "sha256": "35372f8b96ef5b260833c2d8ca1154f21e6b7981dce3b0eee03ecd04ad939777",
-      "size": 220676
+      "path": "packages/launcher-1.10.0.zip",
+      "sha256": "bfb5e37638994df52c15a9e149740b3af75c0e35c098d4b45b4caeca19e03757",
+      "size": 223551
     }
   },
   "games": [
