@@ -1,6 +1,6 @@
 class_name Mats
 ## Turns the description of a baked surface into a Godot material.
-const LAND := { beach = ["sand", 5.0, "grassrock", 7.0, "cliff", 9.0, .6, .45, 1.0], jungle = ["leaves", 5.0, "mud", 5.0, "mossrock", 7.0, .55, .5, 1.0], snow = ["snow", 7.0, "snowfield", 9.0, "cliff", 9.0, .2, .2, 1.3], planet = ["redsand", 6.0, "laterite", 6.0, "cliff2", 12.0, .6, .4, 1.0], world = ["grass", 2.6, "sand", 5.0, "cliff", 9.0, .6, .6, 1.4] }
+const LAND := { beach = ["sand", 5.0, "grassrock", 7.0, "cliff", 9.0, .6, .45, 1.0], jungle = ["leaves", 5.0, "mud", 5.0, "mossrock", 7.0, .55, .5, 1.0], snow = ["snow", 7.0, "snowfield", 9.0, "cliff", 9.0, .2, .2, 1.3], planet = ["redsand", 6.0, "laterite", 6.0, "cliff2", 12.0, .6, .4, 1.0], reef = ["sand", 5.0, "wetsand", 5.0, "mossrock", 8.0, .6, .35, 1.2], world = ["grass", 2.6, "sand", 5.0, "cliff", 9.0, .6, .6, 1.4] }
 static var gl := false; static var mean := {}; static var _s := {}; static var _t := {}
 const COM := """
 varying vec3 wp; varying vec3 wn; uniform sampler2D det : filter_linear_mipmap, repeat_enable; uniform float hue = .5; uniform float pure = 0.0; uniform float bump = 1.0;

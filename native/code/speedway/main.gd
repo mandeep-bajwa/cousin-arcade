@@ -97,7 +97,8 @@ func fill(id: String, k: Array) -> void:
 	if not ui.ids.has(id) or not is_instance_valid(ui.ids[id]): return
 	var n: Control = ui.ids[id]; for c in n.get_children(): n.remove_child(c); c.queue_free()
 	for o: Dictionary in k: var q := ui.make(o, "hud"); if q: n.add_child(q)
-func guns(L: Array) -> void: dyn.guns = L; fill("guns", L.map(func(g: Array) -> Dictionary: var z := 92 if g[3] else 70; return { t = "col", gap = 0, align = "end", selfy = "end", tint = "#ffffff66" if g[4] else "#ffffff", k = [{ t = "img", src = "res://art/icon/%s.webp" % g[0], w = z, h = z, own = "center" } if g[0] else { t = "space", w = z, h = z }, { t = "p", text = g[1], size = 20, edge = 8, own = "center" }, { t = "p", text = g[2], size = 18, edge = 8, dim = true, own = "center" }] }))
+func wet(k: String) -> String: return "torp-" + k if race and str(race.W.id) == "reef" and k in ["mis", "heat", "blue"] else k
+func guns(L: Array) -> void: dyn.guns = L; fill("guns", L.map(func(g: Array) -> Dictionary: var z := 92 if g[3] else 70; return { t = "col", gap = 0, align = "end", selfy = "end", tint = "#ffffff66" if g[4] else "#ffffff", k = [{ t = "img", src = "res://art/icon/%s.webp" % wet(g[0]), w = z, h = z, own = "center" } if g[0] else { t = "space", w = z, h = z }, { t = "p", text = g[1], size = 20, edge = 8, own = "center" }, { t = "p", text = g[2], size = 18, edge = 8, dim = true, own = "center" }] }))
 func icons(id: String, L: Array) -> void: fill(id, L.map(func(g: Array) -> Dictionary: return { t = "row", gap = 4, k = [{ t = "img", src = "res://art/icon/%s.webp" % g[0], w = 46, h = 46 }, { t = "p", text = str(int(g[1])), size = 26, edge = 8, selfy = "center" }] }))
 
 # ----- moving pictures -----

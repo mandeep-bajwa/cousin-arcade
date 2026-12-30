@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 108,
+  "rev": 110,
   "launcher": {
     "version": "1.10.0",
     "shell": 1,
@@ -314,7 +314,7 @@
       "id": "sukhu-speedway-next",
       "name": "Sukhu Speedway",
       "tagline": "Race it, wreck it, blame the monkeys.",
-      "about": "A kart race with weapons, dreamed up by Sukhu. Seven tracks and seven arenas, from a beach with short tempered crabs to a sky road over a neon city. Eleven drivers to dress up, Rajah included, and seven vehicles, from a motorcycle to a tank.\n\nRace for any number of laps, fight it out in versus, or go two against two with one driving and one on the guns. To play online, host a room and send the code. Chat with emojis and GIFs.\n\nF3 shows the frame rate.",
+      "about": "A kart race with weapons, dreamed up by Sukhu. Eight tracks and eight arenas, from a beach with short tempered crabs to a road along the sea floor, with loops and corkscrews on the way. Eleven drivers to dress up, Rajah included, and seven vehicles, from a motorcycle to a tank.\n\nChoose how many hazards you want and whether a big jump can carry you off the track. The top three stand on a podium, and the winner can be gracious or rub it in.\n\nRace for any number of laps, fight it out in versus, or go two against two with one driving and one on the guns. To play online, host a room and send the code. Chat with emojis and GIFs.\n\nF3 shows the frame rate.",
       "players": "1 to 8 players online, plus computer drivers",
       "color": "#ffb648",
       "ink": "#3a1d08",
@@ -323,7 +323,7 @@
         "path": "art/sukhu-speedway-next.jpg",
         "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
       },
-      "version": "1.2",
+      "version": "1.3",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -341,17 +341,25 @@
         "sukhu-speedway-next-art4",
         "sukhu-speedway-next-art5",
         "sukhu-speedway-next-art6",
+        "sukhu-speedway-next-art7",
         "godot-win",
         "godot-mac"
       ],
       "package": {
-        "path": "packages/sukhu-speedway-next-1.2.zip",
-        "sha256": "cf8162fe91a8c338a755a757b549284653d65ce85da05e26e3aeec5664cff0ca",
-        "size": 6221138
+        "path": "packages/sukhu-speedway-next-1.3.zip",
+        "sha256": "3f084061d95f2dbe70fd6ac694460bccd557bef42b97ac20c17d2e7ee4432f36",
+        "size": 6260868
       },
       "updated": "2026-12-30",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.3",
+          "date": "2026-12-30",
+          "items": [
+            "Sukhu's list: loops and corkscrews on every track, a new underwater track with bubbles and torpedoes, low, medium or high hazards, an option for jumps to carry you off the track, 10% higher jumps, big vehicles flatten small ones, a podium where the winner can be gracious or taunt, and music to suit each track."
+          ]
+        },
         {
           "version": "1.2",
           "date": "2026-12-30",
@@ -1037,9 +1045,9 @@
       "native": 1
     },
     "sukhu-speedway-next-art1": {
-      "path": "packages/native-sukhu-speedway-next-art1-6e7bfed5.zip",
-      "sha256": "6e7bfed562afb7dd64b215016b2974300279a46b98806c12cebd35b911e21809",
-      "size": 62040450,
+      "path": "packages/native-sukhu-speedway-next-art1-a8e4160f.zip",
+      "sha256": "a8e4160fe1611b8bfb220a510dd2433cbb78cec7cf3c2476b4f679baa19500af",
+      "size": 62144578,
       "native": 1
     },
     "sukhu-speedway-next-art2": {
@@ -1055,21 +1063,27 @@
       "native": 1
     },
     "sukhu-speedway-next-art4": {
-      "path": "packages/native-sukhu-speedway-next-art4-38de73af.zip",
-      "sha256": "38de73af96d5346dc2e72d98bf4d0d81301f39caf9577d03fa8a7a985e647939",
-      "size": 71817658,
+      "path": "packages/native-sukhu-speedway-next-art4-79ac05fa.zip",
+      "sha256": "79ac05fac2979d2de1179093143ae4aeb87549f3effec31bdbdcd3757eed76e3",
+      "size": 69674378,
       "native": 1
     },
     "sukhu-speedway-next-art5": {
-      "path": "packages/native-sukhu-speedway-next-art5-bf1a9dc1.zip",
-      "sha256": "bf1a9dc120ed2855178fdd0cc1d58a099f3f655bfe58d683b03bdc0b3818d1d6",
-      "size": 71222650,
+      "path": "packages/native-sukhu-speedway-next-art5-9ca586ca.zip",
+      "sha256": "9ca586cafcce7db455654c38fa3d63b43ab25ee41551b99920ddbb50c258dd3a",
+      "size": 61807389,
       "native": 1
     },
     "sukhu-speedway-next-art6": {
-      "path": "packages/native-sukhu-speedway-next-art6-2b96c599.zip",
-      "sha256": "2b96c59960653cf879a4e58cbdaa3e6e73759a38a3301de7f778986011285f98",
-      "size": 57602571,
+      "path": "packages/native-sukhu-speedway-next-art6-004712b8.zip",
+      "sha256": "004712b8dc11baf030a207adc61008188c51cbe3aa0d941ab2d8d9f614d9b95e",
+      "size": 59778212,
+      "native": 1
+    },
+    "sukhu-speedway-next-art7": {
+      "path": "packages/native-sukhu-speedway-next-art7-e625fabf.zip",
+      "sha256": "e625fabf45fa6a54fdb8209147f5cf7ddd2bd83a46e126582ee1539eee2ceb7b",
+      "size": 23319037,
       "native": 1
     }
   }

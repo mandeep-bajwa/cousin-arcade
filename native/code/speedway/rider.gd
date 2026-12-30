@@ -2,7 +2,7 @@ class_name Rider extends Node3D
 ## A vehicle with its people. Shape and numbers come from the game, movement of springs, wheels and heads is done here.
 static var kinds := {}; static var folk := {}
 var tilt := Node3D.new(); var body: Node3D; var guns: Node3D; var bar: Node3D; var rim: Node3D; var steerers := []; var wheels := []; var radii := []; var X: Dictionary; var id: String; var p1: Node3D; var p2: Node3D; var side: Node3D; var swh: Node3D; var paint: StandardMaterial3D; var metal: StandardMaterial3D; var bubble: MeshInstance3D; var tag: Label3D; var line: Node3D
-var sz := 1.0; var lean := 0.0; var pi_ := 0.0; var ro := 0.0; var sus := 0.0; var sv := 0.0; var py := 0.0; var lv := 0.0; var wh := 0.0; var hit := 0.0; var acc := 0.0; var lf := 0.0; var worn := -1.0; var hue := Color.WHITE; var wr := 0.0; var pivot := Vector3(); var dents: Array = []
+var sz := 1.0; var lean := 0.0; var pi_ := 0.0; var ro := 0.0; var sus := 0.0; var sv := 0.0; var py := 0.0; var lv := 0.0; var wh := 0.0; var hit := 0.0; var acc := 0.0; var lf := 0.0; var worn := -1.0; var hue := Color.WHITE; var wr := 0.0; var pivot := Vector3(); var dents: Array = []; var dome: MeshInstance3D; var flat := 0.0
 static func plain(n: String, c := Color.WHITE) -> StandardMaterial3D:
 	var k := StandardMaterial3D.new(); k.vertex_color_use_as_albedo = true; k.vertex_color_is_srgb = false
 	match n:
@@ -37,6 +37,10 @@ func setup(host: Host, c: Dictionary, me: bool) -> void:
 	bubble = MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = 2.1; sp.height = 4.2; bubble.mesh = sp; bubble.material_override = bub(); bubble.position.y = .9; bubble.visible = false; bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(bubble)
 	tag = Label3D.new(); tag.text = c.look.nm + (" & " + str(c.look2.nm) if c.get("look2") else ""); tag.font = load("res://art/font/sofia.ttf"); tag.font_size = 72; tag.outline_size = 18; tag.pixel_size = .0072; tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED; tag.modulate = Color(c.look.pc).lerp(Color.WHITE, .55); tag.no_depth_test = false; tag.top_level = true; tag.visible = false; add_child(tag)
 	line = Node3D.new(); tilt.add_child(line); var ms := MeshInstance3D.new(); ms.mesh = beam(); var s := Mats.shader("aim", "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled; uniform vec3 c : source_color; uniform float k; void fragment() { float x = max(1.0 - abs(UV.x * 2.0 - 1.0), 0.0), a = max(1.0 - UV.y, 0.0) * smoothstep(0.0, .06, UV.y); ALBEDO = c * (pow(x, 1.6) * a + pow(x, 8.0) * a) * k; }"); var sm := ShaderMaterial.new(); sm.shader = s; sm.set_shader_parameter("c", Color("#ff3b5c") if me else Color(c.look.pc)); sm.set_shader_parameter("k", 1.5 if me else .35); ms.material_override = sm; ms.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; line.add_child(ms)
+## under water everybody drives in a bubble of air
+func air() -> void:
+	dome = MeshInstance3D.new(); var sp := SphereMesh.new(); var r: float = { wasp = 1.75, trident = 1.85, dart = 1.9, rascal = 1.95, hopper = 2.05, bruiser = 2.2, mammoth = 2.5 }.get(id, 2.0); sp.radius = r; sp.height = r * 2; sp.radial_segments = 40; sp.rings = 24; dome.mesh = sp; dome.position.y = .85; dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var m := ShaderMaterial.new(); m.render_priority = 2
+	m.shader = Mats.shader("dome", "shader_type spatial; render_mode blend_mix, depth_draw_never, shadows_disabled, specular_schlick_ggx; varying vec3 p; void vertex() { p = VERTEX; } void fragment() { float f = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 2.6); vec3 oil = .5 + .5 * cos(6.283 * (f * 1.4 + p.y * .16 + sin(p.x * 1.7 + TIME) * .06 + vec3(0.0, .33, .67))); ALBEDO = vec3(.7, .95, 1.0); ROUGHNESS = .03; SPECULAR = .9; EMISSION = mix(vec3(.35, .8, .95), oil, .45) * f * .9; ALPHA = .05 + f * .55; }"); dome.material_override = m; add_child(dome)
 static func beam() -> ArrayMesh:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for d: Vector3 in [Vector3(.055, 0, 0), Vector3(0, .055, 0)]: for q: Array in [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]: st.set_uv(Vector2(q[0] * .5 + .5, q[1])); st.add_vertex(d * q[0] + Vector3(0, 0, 1.4 + 15.0 * q[1]))
@@ -51,7 +55,7 @@ static func v3(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 
 ## people are modelled by the game itself, so every skin, outfit, hair and color works
 static func person(host: Host, look: Dictionary) -> Node3D:
-	var key := JSON.stringify([look.ch, look.sk, look.of, look.oc, look.hs, look.hc])
+	var key := JSON.stringify([look.ch, look.sk, look.of, look.oc, look.hs, look.hc, look.get("stand", 0)])
 	if not folk.has(key):
 		if folk.size() > 40: folk.clear()
 		var T: Variant = host.js("model", [look]); if T == null: return Node3D.new()
@@ -88,7 +92,9 @@ func pose(F: PackedFloat32Array, o: int, t: float, dt: float, inside: bool) -> b
 		if F[o + 26] == 1.0: wr += dt; pos.y += sin(minf(1, wr / .9) * PI) * 2.6; b = b * Basis(Vector3.RIGHT, wr * 7) * Basis(Vector3.BACK, wr * 3); if wr > .9: vis = false
 	else: wr = 0.0
 	if F[o + 24] > 0.0 and F[o + 24] < 2.5 and F[o + 30] > 70.0: vis = vis and sin(t * 26) > -.4
-	visible = vis; sz = lerpf(sz, F[o + 12], 1.0 - exp(-7.0 * dt)); transform = Transform3D(b.scaled(Vector3.ONE * sz) if F[o + 25] <= 0.0 else b.scaled_local(Vector3.ONE * sz), pos); p1.visible = not inside
+	visible = vis; sz = lerpf(sz, F[o + 12], 1.0 - exp(-7.0 * dt)); transform = Transform3D(b.scaled(Vector3.ONE * sz) if F[o + 25] <= 0.0 else b.scaled_local(Vector3.ONE * sz), pos); flat = F[o + 40]; if F[o + 38] != 0.0 or F[o + 39] != 0.0: transform.basis = (Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -F[o + 38]) * Basis(Vector3.BACK, -F[o + 39])).scaled(Vector3.ONE * sz)
+	if flat > 0.0: transform.basis = transform.basis.scaled_local(Vector3(1 + .42 * flat, 1 - .84 * flat, 1 + .26 * flat))
+	p1.visible = not inside
 	lean = lerpf(lean, steer * float(X.lean) * clampf(spd / 20, 0, 1) * (1.5 if F[o + 19] else 1.0), 1.0 - exp(-9.0 * dt)); pi_ = lerpf(pi_, -clampf(-F[o + 10] * .025, -.3, .35) if air else F[o + 7], 1.0 - exp(-12.0 * dt)); ro = lerpf(ro, F[o + 8], 1.0 - exp(-12.0 * dt)); tilt.rotation = Vector3(-pi_, 0, -ro)
 	var vy := (pos.y - py) / maxf(dt, .001); py = pos.y; var ac := clampf((vy - lv) * .02, -.4, .4); lv = vy; sv += (-sus * 190 - sv * 15 - ac * 28) * dt; sus = clampf(sus + sv * dt, -.14, .14); var sh := (.6 if F[o + 15] == 1.0 else 0.0) + (.5 if F[o + 21] > 0 else 0.0) + hurt * .5
 	body.position.y = sus + (sin(t * 43) * .006 * (1 + sh * 6) if spd > 2 and not air else sin(t * 60) * .003); body.rotation = Vector3(clampf(acc * -.0035, -.07, .07), 0, lean * (1.0 if id2 else -.55) + sin(t * 37) * sh * .05)
@@ -99,4 +105,5 @@ func pose(F: PackedFloat32Array, o: int, t: float, dt: float, inside: bool) -> b
 	if swh: swh.rotation.x = fmod(wh / .36, TAU)
 	guns.rotation.y = lerp_angle(guns.rotation.y, F[o + 11], 1.0 - exp(-30.0 * dt)); live(p1, t, steer, spd); if p2: live(p2, t + 2, steer, spd); p2.rotation.y = guns.rotation.y * .8
 	hit = maxf(0, hit - dt * 2.5); if absf(hurt - worn) > .03: worn = hurt; var k := 1.0 - .55 * hurt; paint.albedo_color = Color(hue.r * k, hue.g * k, hue.b * k); paint.clearcoat = 1.0 - hurt; paint.roughness = .28 + hurt * .5; metal.albedo_color = Color(k, k, k); for i in 3: dents[i].visible = hurt > .18 + i * .25
+	if dome: dome.visible = vis and not inside; dome.scale = Vector3(1 + sin(t * 2.3) * .025, 1 + sin(t * 2.3 + 2.0) * .03, 1 + cos(t * 1.9) * .025)
 	bubble.visible = F[o + 24] > 0.0 and vis; return vis

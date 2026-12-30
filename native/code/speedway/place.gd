@@ -4,7 +4,7 @@ var J: Dictionary; var env: Environment; var sun: DirectionalLight3D; var lamps:
 static var models := {}
 ## how wet the road is, and what falls from the sky: kind, how much, wind, colour
 const WET := { neon = 1.0, world = .55, jungle = .5 }; const SKYFALL := { neon = [0, .8, Vector3(3, 0, 1.5), Color(.75, .7, 1.0)], jungle = [0, .35, Vector3(1.5, 0, .6), Color(.8, .9, .8)], snow = [1, 1.0, Vector3(3, 0, 1.6), Color(.93, .96, 1.0)] }
-const SKIP := ["shrub4", "gazania"]
+const SKIP := ["shrub4", "gazania", "chest"]
 func f32(a: Array) -> PackedFloat32Array: return bits.slice(int(a[0]), int(a[0]) + int(a[1]) * 4).to_float32_array()
 func geo(g: Dictionary, land: bool) -> ArrayMesh:
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = bits.slice(int(g.p[0]), int(g.p[0]) + int(g.p[1]) * 4).to_vector3_array()
@@ -63,15 +63,16 @@ func build(id: String, race: bool, g: Gfx) -> void:
 		var r := mesh.get_aabb().size.length() * (absf(x[0]) + absf(x[1]) + absf(x[2])) * local.basis.get_scale().x; if r < 4.0 and int(I.n) > 0 and not md.get("fx") is Dictionary: far_.append([node, 60.0 + r * 55.0])
 	if J.get("palms"):
 		var P := f32(J.palms); var S := [[], [], [], []]; var k := P.size() / 5; for i in k: S[i % 4].append(Transform3D(Basis(Vector3.UP, P[i * 5 + 3]).scaled(Vector3.ONE * P[i * 5 + 4]), Vector3(P[i * 5], P[i * 5 + 1], P[i * 5 + 2])))
-		for i in 4: many(Look.palm(i), S[i], 90.0, 0.0, true); await rest()
+		for i in 4: many(Look.palm(i) if id != "reef" else Reef.kelp(i), S[i], 90.0 if id != "reef" else 45.0, 0.0 if id != "reef" else 150.0, true); await rest()
 	if J.get("tufts"):
-		var P := f32(J.tufts); var S := [[], [], []]; var k := P.size() / 4; var R := RandomNumberGenerator.new(); R.seed = 3; var gc: Color = { beach = Color(1.9, 1.6, 1.1), jungle = Color(.8, 1.05, .7), world = Color(1.15, 1.25, .9) }.get(id, Color.WHITE)
+		var P := f32(J.tufts); var S := [[], [], []]; var k := P.size() / 4; var R := RandomNumberGenerator.new(); R.seed = 3; var gc: Color = { beach = Color(1.9, 1.6, 1.1), jungle = Color(.8, 1.05, .7), world = Color(1.15, 1.25, .9), reef = Color(.45, 1.05, .8) }.get(id, Color.WHITE)
 		for i in k: S[i % 3].append(Transform3D(Basis(Vector3.UP, R.randf() * TAU).scaled(Vector3.ONE * P[i * 4 + 3] * R.randf_range(1.0, 1.6)), Vector3(P[i * 4], P[i * 4 + 1], P[i * 4 + 2])))
 		for i in 3: var t := Look.tuft(i); (t.surface_get_material(0) as ShaderMaterial).set_shader_parameter("c", gc); grass.append_array(many(t, S[i], 40.0, 85.0, false)); await rest()
 	if J.get("water"): water()
 	var wt: float = WET.get(id, 0.0); if wt > 0.0: for i in J.mat.size(): if M[i] is ShaderMaterial and J.mat[i].get("fx") is Dictionary and J.mat[i].fx.f == "laid": M[i].set_shader_parameter("wet", wt); M[i].set_shader_parameter("dark", .95 if id == "neon" else .55); M[i].set_shader_parameter("rain", 1.0 if SKYFALL.has(id) and SKYFALL[id][0] == 0 else 0.0)
 	if SKYFALL.has(id): var S: Array = SKYFALL[id]; var r := Rain.new(); add_child(r); r.start(gfx, S[0], S[1], Vector3(46, 26, 46), S[2], S[3])
 	if id == "neon": traffic()
+	if id == "reef": add_child(Reef.new().start(gfx, sun, race))
 	bits = PackedByteArray(); detail(); gfx.changed.connect(detail); gfx.bind(env, sun)
 func _exit_tree() -> void: if gfx and gfx.changed.is_connected(detail): gfx.changed.disconnect(detail)
 func xf(x: PackedFloat32Array, i: int) -> Transform3D: var k := i * 12; return Transform3D(Vector3(x[k], x[k + 4], x[k + 8]), Vector3(x[k + 1], x[k + 5], x[k + 9]), Vector3(x[k + 2], x[k + 6], x[k + 10]), Vector3(x[k + 3], x[k + 7], x[k + 11]))
@@ -99,13 +100,14 @@ func detail() -> void:
 	if env: env.fog_density = mist * (1.0 if f >= 1.0 else 1.0 / f)
 
 func light(id: String, L: Dictionary) -> void:
-	var S := Vector3(L.sun[0], L.sun[1], L.sun[2]).normalized(); var photo := id in ["beach", "jungle", "snow", "world"]; sun = DirectionalLight3D.new(); sun.light_color = Color(L.sunC); sun.light_energy = L.sunI * { beach = .95, jungle = 1.0, snow = .8, world = .95, space = .8, planet = .95, neon = .8 }[id]; sun.light_angular_distance = .5; sun.shadow_enabled = true; sun.directional_shadow_split_1 = .06; sun.directional_shadow_split_2 = .18; sun.directional_shadow_split_3 = .45; sun.directional_shadow_blend_splits = true; sun.shadow_bias = .04; sun.shadow_normal_bias = 1.2; add_child(sun); sun.look_at_from_position(S * 100.0, Vector3.ZERO)
+	var S := Vector3(L.sun[0], L.sun[1], L.sun[2]).normalized(); var photo := id in ["beach", "jungle", "snow", "world"]; sun = DirectionalLight3D.new(); sun.light_color = Color(L.sunC); sun.light_energy = L.sunI * { beach = .95, jungle = 1.0, snow = .8, world = .95, space = .8, planet = .95, neon = .8, reef = 1.0 }[id]; sun.light_angular_distance = .5; sun.shadow_enabled = true; sun.directional_shadow_split_1 = .06; sun.directional_shadow_split_2 = .18; sun.directional_shadow_split_3 = .45; sun.directional_shadow_blend_splits = true; sun.shadow_bias = .04; sun.shadow_normal_bias = 1.2; add_child(sun); sun.look_at_from_position(S * 100.0, Vector3.ZERO)
 	var e := Environment.new(); var sk := Sky.new(); sk.sky_material = Mats.sky(id, L); sk.process_mode = Sky.PROCESS_MODE_QUALITY; sk.radiance_size = Sky.RADIANCE_SIZE_256; e.background_mode = Environment.BG_SKY; e.sky = sk; e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	var H: Array = L.hemi; if not photo: e.ambient_light_color = Color(H[0]).lerp(Color(H[1]), .35); e.ambient_light_sky_contribution = .45; e.ambient_light_energy = { space = .5, neon = .75, planet = .8 }[id]
-	e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = { beach = .8, jungle = 1.05, snow = .74, world = .8, space = 1.15, planet = 1.0, neon = 1.25 }[id]; e.ssao_radius = 1.6; e.ssao_intensity = 2.2; e.ssil_intensity = .7; e.glow_intensity = .5 + L.bloom * .7; e.glow_bloom = .04 if photo else .08; e.glow_hdr_threshold = 1.25; e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT if false else Environment.GLOW_BLEND_MODE_ADDITIVE
+	var H: Array = L.hemi; if not photo: e.ambient_light_color = Color(H[0]).lerp(Color(H[1]), .35); e.ambient_light_sky_contribution = .45; e.ambient_light_energy = { space = .5, neon = .75, planet = .8, reef = 1.0 }[id]
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = { beach = .8, jungle = 1.05, snow = .74, world = .8, space = 1.15, planet = 1.0, neon = 1.25, reef = 1.12 }[id]; e.ssao_radius = 1.6; e.ssao_intensity = 2.2; e.ssil_intensity = .7; e.glow_intensity = .5 + L.bloom * .7; e.glow_bloom = .04 if photo else .08; e.glow_hdr_threshold = 1.25; e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT if false else Environment.GLOW_BLEND_MODE_ADDITIVE
 	e.sdfgi_cascades = 4; e.sdfgi_min_cell_size = .4; e.sdfgi_use_occlusion = true; e.sdfgi_energy = 1.0; e.fog_enabled = true; e.fog_light_color = Color(L.fog); mist = L.dens * (.27 if photo else .4); e.fog_density = mist; e.fog_aerial_perspective = .55 if photo else 0.0; e.fog_sky_affect = 0.0; e.fog_sun_scatter = .12 if photo else 0.0; if id in ["space", "neon"]: e.set_meta("no_gi", true)
 	if id == "neon": e.set_meta("wet", true); e.ssr_max_steps = 40; e.ssr_fade_in = .1; e.ssr_fade_out = 1.5; e.ssr_depth_tolerance = .6
-	e.adjustment_enabled = true; e.adjustment_saturation = { beach = 1.3, jungle = 1.3, snow = 1.15, world = 1.3, space = 1.3, planet = 1.2, neon = 1.35 }[id]; e.adjustment_contrast = 1.14; if gfx.gl: sun.light_energy *= .8; e.ambient_light_energy *= 1.2; e.adjustment_contrast = 1.05 # the old renderer adds light on top of light
+	e.adjustment_enabled = true; e.adjustment_saturation = { beach = 1.3, jungle = 1.3, snow = 1.15, world = 1.3, space = 1.3, planet = 1.2, neon = 1.35, reef = 1.3 }[id]; e.adjustment_contrast = 1.14; if gfx.gl: sun.light_energy *= .8; e.ambient_light_energy *= 1.2; e.adjustment_contrast = 1.05 # the old renderer adds light on top of light
+	if id == "reef": e.fog_density = mist; e.fog_aerial_perspective = 0.0; e.fog_sky_affect = .55; e.fog_height = 0.0; e.set_meta("no_gi", true); e.glow_bloom = .06; if gfx.gl: e.tonemap_exposure = .66
 	env = e; var w := WorldEnvironment.new(); w.environment = e; add_child(w)
 
 func water() -> void:

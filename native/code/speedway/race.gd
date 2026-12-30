@@ -1,14 +1,15 @@
 class_name Race extends Node3D
 ## Draws a running match from the numbers in OUT and the messages that come with it.
-const CS := 38; const SK := ["mis", "heat", "blue", "bomb", "pel", "mini", "big", "anchor"]; const DK := ["banana", "fish", "snow", "slime", "zap", "wrap", "fire", "worm"]; const IK := ["laser", "heat", "blue", "bomb", "spread", "mini", "big", "anchor", "speed", "armor", "inv"]
-const BULLET := { beach = Color(1.9, .22, .05), jungle = Color(2.6, .55, .08), snow = Color(1.7, .16, .05), world = Color(2.4, .5, .06), planet = Color(.5, 2.0, 2.2), space = Color(2.9, 1.05, .12), neon = Color(2.9, 1.15, .1) }
+const CS := 41; const SK := ["mis", "heat", "blue", "bomb", "pel", "mini", "big", "anchor"]; const DK := ["banana", "fish", "snow", "slime", "zap", "wrap", "fire", "worm"]; const IK := ["laser", "heat", "blue", "bomb", "spread", "mini", "big", "anchor", "speed", "armor", "inv"]
+const BULLET := { beach = Color(1.9, .22, .05), jungle = Color(2.6, .55, .08), snow = Color(1.7, .16, .05), world = Color(2.4, .5, .06), planet = Color(.5, 2.0, 2.2), space = Color(2.9, 1.05, .12), neon = Color(2.9, 1.15, .1), reef = Color(2.9, .9, .08) }
 var W: Dictionary; var me := 0; var V: Array = []; var cam: Camera3D; var gfx: Gfx; var host: Host; var place: Place; var snd: Sound; var S := {}; var t := 0.0
 var movers := []; var beasts := []; var shots := {}; var drops := {}; var tr := []; var tm := []; var items := []; var ib: MultiMesh; var ir: MultiMesh; var kinds := ""; var skids: MultiMesh; var ski := 0; var zone: MeshInstance3D; var flash: OmniLight3D; var smoke: MultiMesh; var fire: MultiMesh; var anch := []
-var yaw := 0.0; var cy := 0.0; var snap := true; var bk := false; var shake := 0.0; var fv := 0.0; var dmg := 0.0; var F: PackedFloat32Array
+var yaw := 0.0; var cy := 0.0; var snap := true; var bk := false; var shake := 0.0; var fv := 0.0; var dmg := 0.0; var pod: Podium; var deck: Node3D; var ride := 0.0; var F: PackedFloat32Array
 static func thing(n: String) -> Node3D: var m := Rider.load_(n); Rider.dress(m); return m
 func setup(w: Dictionary, h: Host, p: Place, g: Gfx, c: Camera3D, sn: Sound) -> void:
 	W = w; host = h; place = p; gfx = g; cam = c; snd = sn; me = int(w.me)
-	for i in w.cars.size(): var r := Rider.new(); add_child(r); r.setup(host, w.cars[i], i == me); V.append(r); anch.append(anchor()); await get_tree().process_frame
+	for i in w.cars.size(): var r := Rider.new(); add_child(r); r.setup(host, w.cars[i], i == me); V.append(r); anch.append(anchor()); if w.id == "reef": r.air()
+		await get_tree().process_frame
 	for m: Array in w.move:
 		var n: Node3D
 		if m[0] == "gate": n = gate(m[5]); n.position = Vector3(m[6], m[7], m[8]); n.rotation.y = m[4]
@@ -16,7 +17,7 @@ func setup(w: Dictionary, h: Host, p: Place, g: Gfx, c: Camera3D, sn: Sound) -> 
 		else: n = thing("mv-" + str(m[1]))
 		add_child(n); var core: Node = n.find_child("core", true, false); movers.append([n, m, core, n.find_children("leg*", "", true, false), core.get_parent().get_children() if core and m[1] == "devil" else []])
 	for b: Array in w.beasts: var n := thing("bs-" + str(b[0])); var X := Rider.extras(n, "bs-" + str(b[0])); n.position = Vector3(b[1], b[2] + float(X.get("lift", 0)), b[3]); n.rotation.y = b[4]; add_child(n); beasts.append([n, b, X, n.find_child("arm", true, false)])
-	pickups(); marks(); smoke = cloud(1000, false); fire = cloud(1200, true)
+	deck = Stunts.make(w.get("stunts", []), str(w.id), gfx); add_child(deck); pickups(); marks(); smoke = cloud(1000, false); fire = cloud(1200, true)
 	if not w.race: zone = MeshInstance3D.new(); var cm := CylinderMesh.new(); cm.top_radius = 1; cm.bottom_radius = 1; cm.height = 14; cm.radial_segments = 90; cm.cap_top = false; cm.cap_bottom = false; zone.mesh = cm; var k := StandardMaterial3D.new(); k.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; k.albedo_color = Color(1.6, .3, .5, .24); k.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; k.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; k.cull_mode = BaseMaterial3D.CULL_DISABLED; zone.material_override = k; zone.position.y = 6; zone.visible = false; add_child(zone)
 	flash = OmniLight3D.new(); flash.omni_range = 34; flash.light_energy = 0; add_child(flash)
 	for i in 40: var q := MeshInstance3D.new(); var c2 := CylinderMesh.new(); c2.top_radius = 1; c2.bottom_radius = 1; c2.height = 1; c2.radial_segments = 6; q.mesh = c2; var k := StandardMaterial3D.new(); k.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; k.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; k.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; q.material_override = k; q.visible = false; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q); tm.append(q)
@@ -53,7 +54,15 @@ func shell(k: String) -> Node3D:
 		_:
 			var c := { mis = "#e33b4b", heat = "#ff8a2b", blue = "#3f8cff" }[k] as String; var z := 1.35 if k == "blue" else 1.0; var r := Vector3(PI / 2, 0, 0); g.add_child(solid(cy_(.16 * z, .16 * z, .95 * z, 14), col("#f3f1ea", .1, .3), Vector3(), r)); g.add_child(solid(cy_(0, .16 * z, .42 * z, 14), col(c, .1, .3), Vector3(0, 0, .68 * z), r)); g.add_child(solid(cy_(.17 * z, .17 * z, .14 * z, 14), col(c, .1, .3), Vector3(0, 0, -.25 * z), r))
 			for i in 4: g.add_child(solid(bx(.03, .3 * z, .3 * z), col(c, .1, .3), Vector3(sin(i * PI / 2) * .24 * z, cos(i * PI / 2) * .24 * z, -.42 * z), Vector3(0, 0, -i * PI / 2)))
+	if W.id == "reef" and k in ["mis", "heat", "blue"]: for q in g.get_children(): q.free()
+		torpedo(g, k)
 	return g
+## under water the missiles are torpedoes: long, dark, with a turning screw
+func torpedo(g: Node3D, k: String) -> void:
+	var z := 1.4 if k == "blue" else 1.1; var c: String = { mis = "#e33b4b", heat = "#ff8a2b", blue = "#3f8cff" }[k]; var r := Vector3(PI / 2, 0, 0); g.add_child(solid(cy_(.23 * z, .23 * z, 1.5 * z, 18), col("#4a5a50", .7, .35), Vector3(), r)); var s := SphereMesh.new(); s.radius = .23 * z; s.height = .5 * z; g.add_child(solid(s, col(c, .2, .3), Vector3(0, 0, .75 * z))); g.add_child(solid(cy_(.235 * z, .235 * z, .1 * z, 18), glow(Color(c) * 2.2), Vector3(0, 0, .45 * z), r)); g.add_child(solid(cy_(.23 * z, .08 * z, .5 * z, 18), col("#3a463f", .7, .35), Vector3(0, 0, -.98 * z), r))
+	for i in 4: g.add_child(solid(bx(.03, .34 * z, .26 * z), col(c, .2, .35), Vector3(sin(i * PI / 2) * .24 * z, cos(i * PI / 2) * .24 * z, -.9 * z), Vector3(0, 0, -i * PI / 2)))
+	var p := Node3D.new(); p.name = "screw"; p.position.z = -1.26 * z; g.add_child(p)
+	for i in 3: p.add_child(solid(bx(.1 * z, .4 * z, .03), col("#c9a24a", .95, .25), Vector3(sin(i * TAU / 3) * .16 * z, cos(i * TAU / 3) * .16 * z, 0), Vector3(0, .5, -i * TAU / 3)))
 
 func act(c: Array) -> void:
 	match c[0]:
@@ -61,14 +70,19 @@ func act(c: Array) -> void:
 		"skid": for i in range(0, c[1].size(), 14): mark(c[1], i)
 		"flash": flash.position = Vector3(c[1], c[2], c[3]); flash.light_color = Color(c[5]); flash.light_energy = 14.0 * float(c[4])
 		"shake": shake = maxf(shake, c[1])
+		"podium": pod = Podium.new(); add_child(pod); pod.start(host, W, c[1], c[2], cam); for r: Rider in V: r.visible = false; r.tag.visible = false
+		"cheer": if pod: pod.cheer(c[1], int(c[2]))
 		"dmg": dmg = maxf(dmg, c[1])
 		"hurt": V[int(c[1])].hit = 1.0
-		"items": var s: String = c[1]; for i in s.length(): if s[i] != "-" and (kinds == "" or kinds[i] != s[i]): items[i][0].texture = load("res://art/icon/%s-halo.webp" % IK[s.unicode_at(i) - 97]); items[i][1] = 0.0 if kinds == "" or kinds[i] == "-" else items[i][1]
+		"items": var s: String = c[1]; for i in s.length(): if s[i] != "-" and (kinds == "" or kinds[i] != s[i]): items[i][0].texture = load("res://art/icon/%s-halo.webp" % (("torp-" if str(W.id) == "reef" and IK[s.unicode_at(i) - 97] in ["mis", "heat", "blue"] else "") + IK[s.unicode_at(i) - 97])); items[i][1] = 0.0 if kinds == "" or kinds[i] == "-" else items[i][1]
 			kinds = s
 func mark(a: Array, i: int) -> void:
 	var l0 := Vector3(a[i], a[i + 1], a[i + 2]); var r0 := Vector3(a[i + 3], a[i + 4], a[i + 5]); var l1 := Vector3(a[i + 7], a[i + 8], a[i + 9]); var x := r0 - l0; var z := l1 - l0; skids.set_instance_transform(ski, Transform3D(x, Vector3.UP, z, l0)); skids.set_instance_color(ski, Color(.05, .045, .05, a[i + 13])); ski = (ski + 1) % 900
 
 func frame(o: PackedFloat32Array, dt: float) -> void:
+	if pod:
+		F = o; t += dt; pod.frame(t, dt); snd.engines([], dt); snd.ear = cam.global_transform; world(dt); shots_(dt); pick(dt); tracers(dt); place.tick(t, dt, F[9], int(F[10])); smoke.buffer = host.vm.floats("@0 %f" % dt); fire.buffer = host.vm.floats("@1 %f" % dt); flash.light_energy = 0.0; for q: Array in anch: q[0].visible = false; q[1].visible = false
+		return
 	F = o; t += dt; var mt := F[0]; var nc := int(F[2]); var focus := int(F[7]); var over := F[8] > .5; var back := F[12] > .5; var P := cam.position; var near := []
 	for i in nc:
 		var r: Rider = V[i]; var k := 16 + i * CS; var inside: bool = i == me and int(S.view) == 2 and not back and not over and r.side == null; var vis := r.pose(F, k, t, dt, inside); var d := Vector2(F[k] - P.x, F[k + 2] - P.z).length(); r.tag.visible = vis and i != me and d < 90 and d > 5; r.tag.pixel_size = .0068 * clampf(d / 16.0, .4, 1.7); r.tag.global_position = Vector3(F[k], F[k + 1] + 2.9 * maxf(.6, r.sz), F[k + 2])
@@ -95,7 +109,12 @@ func look(k: int, r: Rider, dt: float, back: bool) -> void:
 	else:
 		var p := pos - f * D; p.y = cy + H; var g: Variant = host.js("wprobe", [p.x, p.z]); if g != null and g > -40.0: p.y = maxf(p.y, float(g) + 1.2)
 		cam.position = p; at = Vector3(pos.x + f.x * 6, cy + 1.5, pos.z + f.z * 6)
-	cam.look_at(at); shake = maxf(0, shake - dt * 2.2); if shake > 0 and S.shake: var q := shake * shake * .5; var a := t * 38; cam.position += Vector3(sin(a * 1.1) * q, sin(a * 1.7) * q * .7, 0); cam.rotation.z += sin(a) * q * .05
+	cam.look_at(at); var up9 := F[k + 38] != 0.0 or F[k + 39] != 0.0; ride = move_toward(ride, 1.0 if up9 else 0.0, dt * (5.0 if up9 else 2.6))
+	if ride > 0.0 and not gunner: # on a loop the camera goes round with the car
+		var B := Basis(Vector3.UP, F[k + 3]) * Basis(Vector3.RIGHT, -F[k + 38]) * Basis(Vector3.BACK, -F[k + 39]); if back: B = B * Basis(Vector3.UP, PI)
+		var near_: bool = view == 2 and not r.side; var q := pos + B * (Vector3(0, float(r.X.seat[1]) * r.sz + 1.1, .1) if near_ else Vector3(0, 3.0, -4.9) * lerpf(1, big, .5)); var T := Transform3D(Basis(), q).looking_at(pos + B * Vector3(0, .9 if near_ else 1.3, 9.0), B.y); var e := smoothstep(0.0, 1.0, ride); cam.transform = Transform3D(cam.basis.orthonormalized().slerp(T.basis.orthonormalized(), e), cam.position.lerp(T.origin, e))
+	Stunts.clear9(deck, 0.0 if ride > .02 else 1.0)
+	shake = maxf(0, shake - dt * 2.2); if shake > 0 and S.shake: var q := shake * shake * .5; var a := t * 38; cam.position += Vector3(sin(a * 1.1) * q, sin(a * 1.7) * q * .7, 0); cam.rotation.z += sin(a) * q * .05
 	fv = lerpf(fv, sp * 10 + (9.0 if F[k + 16] > 0 or F[k + 23] > 0 else 0.0), 1.0 - exp(-4 * dt)); cam.fov = float(S.fov) + fv; snap = false
 var orb := 0.0
 func circle(i: int, dt: float) -> void:
@@ -110,6 +129,10 @@ func world(dt: float) -> void:
 		var k: String = m[1]; n.visible = on or k == "crab" or k == "camel"; n.position = o; n.rotation = Vector3(0, ya, 0); var rr: float = { snowball = 2.4, log = .8, ball = 1.6 }.get(k, 0.0); if rr > 0: n.position.y += rr - .1; if q[2]: q[2].rotation.x = u * float(m[3]) * (v if v else 6.0) / rr
 		if k == "asteroid": n.rotation = Vector3(mt * 1.3, mt, 0)
 		if k == "devil": var j := 0; for c: Node3D in q[4]: c.position.x = sin(t * 5 + j * .8) * .15 * j; c.position.z = cos(t * 5 + j * .8) * .15 * j; j += 1
+		if k == "jelly": n.position.y += .5 + sin(t * 1.8 + o.x) * .35; n.scale = Vector3(1 + sin(t * 3.6) * .09, 1 - sin(t * 3.6) * .11, 1 + sin(t * 3.6) * .09)
+		if k == "shark":
+			n.position.y += .25 + sin(t * 1.3) * .15; n.rotation.y += sin(t * 5.0) * .07; for l: Node3D in q[3]: l.rotation.y = sin(t * 5.0 - 1.0) * .5
+			continue
 		var i := 0; for l: Node3D in q[3]: if k in ["pigeons", "drone"]: l.position.y = absf(sin(t * 6 + i)) * .15
 			else: l.rotation.x = sin(t * (16 if k == "crab" else 9) + i * 2) * .5
 			i += 1
@@ -129,7 +152,7 @@ func shots_(dt: float) -> void:
 	for i in int(F[3]):
 		var id := int(F[p]); seen[id] = 1; var k: String = SK[int(F[p + 1])]; if not shots.has(id): shots[id] = shell(k); add_child(shots[id])
 		var n: Node3D = shots[id]; n.position = Vector3(F[p + 2], F[p + 3], F[p + 4]); if k == "bomb": n.rotation.x += dt * 9
-		else: n.rotation.y = atan2(F[p + 5], F[p + 6])
+		else: n.rotation.y = atan2(F[p + 5], F[p + 6]); if n.has_node("screw"): n.get_node("screw").rotation.z += dt * 26.0
 		p += 9
 	for id: int in shots.keys(): if not seen.has(id): shots[id].queue_free(); shots.erase(id)
 	seen = {}
@@ -137,7 +160,7 @@ func shots_(dt: float) -> void:
 		var id := int(F[p]); seen[id] = 1; var k: String = DK[int(F[p + 1])]; var d := Vector3(F[p + 2], F[p + 3], F[p + 4]); if not drops.has(id): var m := thing("th-" + k); add_child(m); var o := TorusMesh.new(); o.inner_radius = 1.5; o.outer_radius = 1.85; var r := solid(o, glow(Color(2, .4, .6), .8), d + Vector3(0, .12, 0)); r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; r.scale.y = .05; add_child(r); drops[id] = [m, r]
 		var v: Node3D = drops[id][0]; var r: Node3D = drops[id][1]; var f := clampf((F[0] - F[p + 5]) / maxf(.01, F[p + 6] - F[p + 5]), 0, 1); var b := Vector3(F[p + 8], F[p + 9] + 3.4, F[p + 10]); if k == "worm": v.visible = false
 		elif f < 1: v.position = Vector3(lerpf(b.x, d.x, f), lerpf(b.y, d.y + .2, f) + sin(f * PI) * 4.5, lerpf(b.z, d.z, f)); v.rotation = Vector3(t * 9, t * 5, 0)
-		else: v.position = d; v.rotation = Vector3(0, id * 2.0, 0); if k == "slime": v.scale = Vector3(3.4, .25, 3.4)
+		else: v.position = d; v.rotation = Vector3(0, id * 2.0, 0); if k == "slime": v.scale = Vector3(3.4, .25, 3.4); if W.id == "reef" and not v.has_meta("ink"): v.set_meta("ink", 1); for a: MeshInstance3D in v.find_children("*", "MeshInstance3D", true, false): a.material_override = col("#14101f", .1, .12)
 		if f >= 1: v.visible = k in ["banana", "fish", "slime"]
 		r.visible = f < 1; var z := (.8 if k in ["banana", "fish"] else 1.7) * (1.5 - f * .5); r.scale = Vector3(z, .05, z); p += 11
 	for id: int in drops.keys(): if not seen.has(id): drops[id][0].queue_free(); drops[id][1].queue_free(); drops.erase(id)

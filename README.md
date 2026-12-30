@@ -61,6 +61,8 @@ Big files (scanned surfaces, models, skies, sound) live in packs that are downlo
 
 ## Thanks
 
+Some of the music in Sukhu Speedway was given to everyone (CC0) on OpenGameArt: "reggae" by Pro Sensory, "Tribal" by Of Far Different Nature, "Midnight Drive" by congusbongus, "Space City" by MintoDog and "Underwater" by Cleyton Kauffman.
+
 The smoke in the Godot games is based on the smoke in [Tire Money](https://github.com/danteboiz420/tire-money) by Oversight Supply, used under the MIT License:
 
 ```
