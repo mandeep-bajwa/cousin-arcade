@@ -11,6 +11,28 @@ static func puff() -> Texture2D:
 			var d := Vector2(x - 64, y - 64).length() / 64.0; var a := clampf((1.0 - d) * 1.5 + f.get_noise_2d(x, y) * .9 - .15, 0, 1) * clampf((1.0 - d) * 3.0, 0, 1); im.set_pixel(x, y, Color(1, 1, 1, a * a * (3.0 - 2.0 * a)))
 	im.generate_mipmaps(); _t.puff = ImageTexture.create_from_image(im); return _t.puff
 
+## what smoke is made of: r g the slope, b the lumps, a fine grain. Repeats without a seam.
+static func lumps() -> Texture2D:
+	if _t.has("lumps"): return _t.lumps
+	var N := 128; var C := FastNoiseLite.new(); C.noise_type = FastNoiseLite.TYPE_CELLULAR; C.frequency = .045; C.fractal_octaves = 2; C.fractal_gain = .45; C.cellular_return_type = FastNoiseLite.RETURN_DISTANCE; C.seed = 4; var F := FastNoiseLite.new(); F.frequency = .05; F.fractal_octaves = 3; F.seed = 9
+	var a := C.get_seamless_image(N, N, true); var b := F.get_seamless_image(N, N); a.convert(Image.FORMAT_L8); b.convert(Image.FORMAT_L8); var A := a.get_data(); var B := b.get_data(); var H := PackedFloat32Array(); H.resize(N * N); for i in N * N: H[i] = A[i] / 255.0 * .75 + B[i] / 255.0 * .25
+	var o := PackedByteArray(); o.resize(N * N * 4)
+	for y in N:
+		for x in N: var k := y * N + x; var gx: float = H[y * N + (x + 1) % N] - H[y * N + (x + N - 1) % N]; var gy: float = H[((y + 1) % N) * N + x] - H[((y + N - 1) % N) * N + x]; o[k * 4] = clampi(roundi(127.5 + gx * 560.0), 0, 255); o[k * 4 + 1] = clampi(roundi(127.5 + gy * 560.0), 0, 255); o[k * 4 + 2] = roundi(H[k] * 255.0); o[k * 4 + 3] = B[k]
+	var im := Image.create_from_data(N, N, false, Image.FORMAT_RGBA8, o); im.generate_mipmaps(); _t.lumps = ImageTexture.create_from_image(im); return _t.lumps
+## Smoke and fire for a MultiMesh of squares. Every puff is a lumpy ball with its own light and shade that tears into wisps as it ages.
+## The idea of the lumpy ball and of the tearing comes from Tire Money, copyright (c) 2026 Oversight Supply, MIT licence (see credits.txt).
+static func cloud(hot: bool, gl: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); var z := "texture(dp, SCREEN_UV).r * 2.0 - 1.0" if gl else "texture(dp, SCREEN_UV).r"
+	m.shader = Mats.shader("cloud%s%s" % [hot, gl], ("shader_type spatial; render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, fog_disabled, cull_disabled;" if hot else "shader_type spatial; render_mode depth_draw_never, shadows_disabled, cull_disabled, diffuse_lambert_wrap, specular_disabled;") + """
+uniform sampler2D t : repeat_enable, filter_linear_mipmap; uniform sampler2D dp : hint_depth_texture, repeat_disable, filter_nearest; varying vec4 c; varying vec2 q; varying flat vec4 k; varying flat float sz; varying flat vec3 up; varying flat vec3 rt;
+void vertex() { c = COLOR; k = INSTANCE_CUSTOM; float s = MODEL_MATRIX[0][0]; sz = s; q = VERTEX.xy; vec2 v = q * s * %s; VERTEX = (INV_VIEW_MATRIX[0].xyz * v.x + INV_VIEW_MATRIX[1].xyz * v.y) / max(s, 1e-4); up = VIEW_MATRIX[1].xyz; NORMAL = vec3(0.0, 1.0, 0.0); }
+void fragment() { float d = length(q); if (d > 1.0) discard; vec2 r = mat2(vec2(k.x, k.y), vec2(-k.y, k.x)) * q; vec2 o = vec2(fract(k.w * 7.31), fract(k.w * 3.17)); float age = clamp(k.z, 0.0, 1.0); vec4 n = texture(t, r * mix(.30, .22, age) + o - vec2(0.0, age * .06)); vec4 n2 = texture(t, r * .74 + o.yx + age * .05); float lump = n.b * .7 + n2.b * .3;
+""" % ("1.0" if hot else "1.22") + ("""	float big = smoothstep(.16, .5, sz); float a = pow(max(0.0, 1.0 - d), 1.6); float tear = smoothstep(age * .75 - .12, age * .75 + .2, lump * (1.25 - d * .7)); float body = a * mix(1.0, tear * 1.7, big); vec3 hotc = mix(c.rgb, c.rgb * vec3(1.0, .62, .32), clamp(age * 1.3 + d * .5 - .15, 0.0, 1.0) * big); ALBEDO = hotc * body * c.a * 1.2 * smoothstep(.2, 1.6, -VERTEX.z); }""" if hot else """	float big = smoothstep(.12, .45, sz); float rr = d * 1.12 - (lump - .5) * mix(.2, mix(.6, .85, age), big); float m = smoothstep(1.0, .62, rr); float er = smoothstep(.35, 1.0, age); m *= mix(1.0, smoothstep(er * .8 - .2, er * .8 + .14, lump), big); if (m < .004) discard;
+	vec2 sl = (n.rg - .5) * 1.5 + (n2.rg - .5) * .7; sl = sl * mat2(vec2(k.x, k.y), vec2(-k.y, k.x)); float zz = sqrt(max(0.0, 1.0 - min(rr * rr, 1.0))); vec3 N = normalize(vec3(q - sl * big * 1.25, zz * .75 + .22)); NORMAL = normalize(N + up * .25); float shade = mix(.62, 1.12, clamp(.5 + dot(N, up) * .42 + (lump - .5) * .7, 0.0, 1.0)); ALBEDO = c.rgb * mix(1.0, shade, big); BACKLIGHT = c.rgb * .22 * (1.0 - zz * .6);
+	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, ZZ, 1.0); float dd = VERTEX.z - v.z / v.w; ALPHA = clamp(m * c.a * mix(1.0, 1.25, big), 0.0, 1.0) * clamp(dd * 1.4 + .1 + zz * .2, 0.0, 1.0) * smoothstep(.8, 7.5, -VERTEX.z); }""".replace("ZZ", z)))
+	m.set_shader_parameter("t", lumps()); m.render_priority = 3; return m
+
 ## leaves of the scanned trees, as many small cards that carry the light of the whole crown
 static func crown(n: String) -> ArrayMesh: return Mats.grown(load("res://art/gen/%s.res" % n))
 static func palm(i: int) -> ArrayMesh: return Mats.grown(load("res://art/gen/palm%d.res" % i))

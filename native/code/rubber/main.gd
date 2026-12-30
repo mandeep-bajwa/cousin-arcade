@@ -1,5 +1,5 @@
 extends Node3D
-var host := Host.new(); var ui := UIKit.new(); var gfx := Gfx.new(); var snd := Sound.new(); var cam := Camera3D.new(); var page := Page.new(); var ground := Ground.new(); var stat := Shapes.new(); var live := Shapes.new(); var statv := -1.0; var ticks := 0; var F: Array = []; var cost: Array = []; var open_ := false; var steps: Array = []; var said := 0.0; var shots: Array = []; var part := [0, 0, 0, 0]
+var host := Host.new(); var ui := UIKit.new(); var gfx := Gfx.new(); var snd := Sound.new(); var cam := Camera3D.new(); var page := Page.new(); var ground := Ground.new(); var stat := Shapes.new(); var live := Shapes.new(); var statv := -1.0; var ticks := 0; var F: Array = []; var cost: Array = []; var open_ := false; var steps: Array = []; var said := 0.0; var shots: Array = []; var part := [0, 0, 0, 0]; var puffs := Puffs.new(); var flash := OmniLight3D.new()
 func arg(n: String) -> String:
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--" + n + "="): return a.substr(n.length() + 3)
 	return ""
@@ -11,15 +11,17 @@ func _ready() -> void:
 	for k in DirAccess.get_files_at("res://art/icon"): var n := k.trim_suffix(".import").trim_suffix(".remap"); if n.ends_with(".png"): page.pictures["icon/" + n.get_basename()] = load("res://art/icon/" + n)
 	host.more(["res://js/three.js.txt"]); page.key = func(f: String, b: int) -> String: return "dela" if "Dela" in f else "rubik700" if b else "rubik400"
 	page.start(host, { rubik400 = "res://art/font/rubik400.ttf", rubik600 = "res://art/font/rubik600.ttf", rubik700 = "res://art/font/rubik700.ttf", dela = "res://art/font/dela.ttf" }); host.js("page", [FileAccess.get_file_as_string("res://js/page.html.txt")]); host.js("setup", [arg("name"), arg("room")]); host.more(["res://js/game.js.txt"])
-	add_child(stat); stat.start(host, 0, false); add_child(live); live.start(host, 6, true); if arg("js"): var j: Array = JSON.parse_string("[" + arg("js") + "]"); host.js("hook", j); host.take()
+	add_child(puffs); puffs.start(host); flash.omni_range = 16; flash.light_energy = 0; flash.light_color = Color("#ffb765"); add_child(flash); many(); gfx.changed.connect(many); add_child(stat); stat.start(host, 0, false); add_child(live); live.start(host, 6, true); if arg("js"): var j: Array = JSON.parse_string("[" + arg("js") + "]"); host.js("hook", j); host.take()
 	if arg("do"): steps = JSON.parse_string(FileAccess.get_file_as_string(arg("do")))
 	if arg("shot"): shots = Array(arg("shot").split(","))
 	if testing(): drawing(false)
 	print("built in ", Time.get_ticks_msec() - t0, " ms"); if arg("tab") == "gfx": settings()
+func many() -> void: host.js("setmany9", [gfx.v.fx])
 func testing() -> bool: return arg("shot") != "" or "--laps" in OS.get_cmdline_user_args()
 func act(c: Array) -> void:
 	if page.act(c): return
 	match c[0]:
+		"flash": flash.position = Vector3(c[1], c[2], c[3]); flash.omni_range = 12.0 + 8.0 * float(c[4]); flash.light_energy = 9.0 * float(c[4])
 		"clear": ground.clear()
 		"air": ground.air(c[1]); if ground.env.has_meta("no_gi"): gfx.bind(ground.env, ground.sun)
 		"mesh": ground.mesh(c[1])
@@ -51,7 +53,7 @@ func _process(dt: float) -> void:
 	else: host.step(dt)
 	host.js("raf", [host.now()]); var b := Time.get_ticks_usec(); host.take(); var f: Variant = host.js("frame9"); if not f is Array: return
 	F = f; cam.position = Vector3(F[0], F[1], F[2]); cam.quaternion = Quaternion(F[3], F[4], F[5], F[6]).normalized(); cam.fov = F[7]; if F[24] != statv: statv = F[24]; stat.fill(1)
-	var c := Time.get_ticks_usec(); live.fill(F[8]); ground.frame(F); ground.follow(cam.position); var reach: float = clampf((cam.position - Vector3(F[9], F[10], F[11])).length() + F[12] * 1.4, 40.0, 260.0); if absf(reach - ground.sun.get_meta("reach_", 0.0)) > 12.0: ground.sun.set_meta("reach_", reach); ground.sun.directional_shadow_max_distance = reach * [.5, .7, .9, 1.0, 1.2][int(gfx.v.shadow)]
+	var c := Time.get_ticks_usec(); live.fill(F[8]); var st := 1.0 / 60 if testing() else dt; puffs.fill(st); flash.light_energy = maxf(0.0, flash.light_energy - st * 40.0); flash.visible = flash.light_energy > .02; ground.frame(F); ground.follow(cam.position); var reach: float = clampf((cam.position - Vector3(F[9], F[10], F[11])).length() + F[12] * 1.4, 40.0, 260.0); if absf(reach - ground.sun.get_meta("reach_", 0.0)) > 12.0: ground.sun.set_meta("reach_", reach); ground.sun.directional_shadow_max_distance = reach * [.5, .7, .9, 1.0, 1.2][int(gfx.v.shadow)]
 	if testing() or arg("do"):
 		cost.append(Time.get_ticks_usec() - a)
 		if arg("slow") and cost[-1] > 120000: print("SLOW ", ticks / 60.0, " ", cost[-1] / 1000, " rules ", (b - a) / 1000, " page ", (c - b) / 1000)

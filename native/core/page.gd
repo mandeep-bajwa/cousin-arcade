@@ -27,7 +27,7 @@ func box(n: int, L: Variant, z: Variant) -> void:
 		var p := Control.new(); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; var its := cur.duplicate(); p.position = -st[-1][1]; p.draw.connect(paint.bind(p, its)); st[-1][0].add_child(p); cur.clear()
 	for o: Array in L:
 		match o[0]:
-			"(": cut.call(); var c := Control.new(); c.clip_contents = true; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.position = Vector2(o[1], o[2]) - st[-1][1]; c.size = Vector2(o[3], o[4]); st[-1][0].add_child(c); st.append([c, Vector2(o[1], o[2])])
+			"(": cut.call(); var c := Control.new(); c.clip_contents = true; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; var px := top.get_screen_transform().get_scale(); var c0 := (Vector2(o[1], o[2]) * px + Vector2(.01, .01)).floor() / px; c.position = c0 - st[-1][1]; c.size = ((Vector2(o[1], o[2]) + Vector2(o[3], o[4])) * px).ceil() / px - c0; st[-1][0].add_child(c); st.append([c, c0])
 			")": cut.call(); st.pop_back()
 			"v": cut.call(); inlay(o, st[-1][0], st[-1][1])
 			"e": cut.call(); edit(o, st[-1][0], st[-1][1])

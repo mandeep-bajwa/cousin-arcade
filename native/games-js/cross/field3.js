@@ -25,6 +25,9 @@ function fx(k,x,y,v){const px=X3(x),py=Y3(y);
   if(mud)heard9('splat',1.12)||tone(200,80,.3,'sine');else if(!heard9(big?'bigboom':'boom',Math.min(.72,.32+v/170),v<26?1.25:1)){noise(.4+v/90,900+v*8,.4);tone(130+900/v,38,.45,'sawtooth',.2)}
   if(!mud){singe(x,v,1);spark(px,py,.4,0,0,0,r*.9,r*1.9,0xfff0c8,.14,1);for(let i=0,n=8+v*.22;i<n;i++){const a=Math.random()*6.3,s=Math.random()*r*2.6;spark(px+Math.cos(a)*r*.3,py+Math.sin(a)*r*.3,rnd()*r*.8,Math.cos(a)*s,Math.sin(a)*s+r*.7,rnd()*s,r*.22,r*(.45+Math.random()*.4),[0xff7a1f,0xffb03a,0xff5a14][i%3],.22+Math.random()*.4,.95,-1,2.6)}
    for(let i=0,n=10+v*.22;i<n;i++){const a=Math.random()*6.3,s=Math.random()*r*1.3;smoke(px+Math.cos(a)*r*.4,py+Math.sin(a)*r*.35,rnd()*r,Math.cos(a)*s,Math.abs(Math.sin(a))*s+r*.9,rnd()*s*.7,r*.28,r*(.7+Math.random()*.7),i%3?0x2e2824:0x57493e,1.5+Math.random()*2.4,.62,-.25,1.3)}
+   for(let i=0,n=6+v*.16;i<n;i++)spark(px+rnd()*r*.9,py+Math.random()*r*.5,rnd()*r*.6,rnd()*.7,.8+Math.random()*1.8,rnd()*.5,.055,.012,i%3?0xff8a2a:0xffc65a,1.6+Math.random()*2.2,1,-.35,.5);
+   for(let i=0,n=3+v*.07;i<n;i++)smoke(px+rnd()*r*.5,py+r*.2,rnd()*r*.4,rnd()*.4,1+Math.random()*1.3,rnd()*.3,r*.3,r*(1.1+Math.random()*.8),0x4a423c,3+Math.random()*2.4,.34,-.12,.35);
+   if(v>18)flashes.push({x:px,y:py+.2,z:.7,r:r*2.2,e:1.8,c:0xff6a22,t:0,l:2.4});
    for(let i=0,n=20+v*.6;i<n;i++){const a=Math.random()*3.14,s=(4+Math.random()*9)*(.6+r*.28);spark(px,py+.1,rnd()*.4,Math.cos(a)*s,Math.sin(a)*s,rnd()*s*.6,.05+Math.random()*.05,.015,i%3?0xff9a3a:0xffe0a0,.6+Math.random()*1.1,1,9.8,.5)}
    flashes.push({x:px,y:py+.3,z:1.2,r:6+r*4.5,e:9+r*2,c:0xffa04a,t:0,l:.4});fxs.push({k:'ring',x,y,r:v,t:0,l:.32});if(!calm.matches)shake=Math.min(14,Math.max(shake,v/5))}
   for(let i=0,n=(mud?26:14)+v*.3;i<n;i++){const a=.35+Math.random()*2.44,s=(3+Math.random()*7)*(.55+r*.3);smoke(px+rnd()*r*.8,py,rnd()*r*.8,Math.cos(a)*s,Math.sin(a)*s,rnd()*s*.8,r*.09+.05,r*.4+.2,i%2?sc:dc,.7+Math.random()*.7,.85,8,.8)}

@@ -16,7 +16,7 @@ func start(g: Gfx, h: Host) -> void:
 	img = Image.create_from_data(501, 1, false, Image.FORMAT_RGBAF, PackedByteArray(range(0, 501 * 16).map(func(_i: int) -> int: return 0))); hm = ImageTexture.create_from_image(img)
 	var q := PlaneMesh.new(); q.size = Vector2(150, 10); q.subdivide_width = 260; q.subdivide_depth = 12; liquid.mesh = q; liquid.position = Vector3(0, -100, -2.9); liquid.custom_aabb = AABB(Vector3(-75, -3, -5), Vector3(150, 6, 10)); liquid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(liquid); gfx.changed.connect(detail)
 func detail() -> void:
-	env.volumetric_fog_enabled = false; for i in lamps.size(): lamps[i].shadow_enabled = i < [0, 0, 0, 1, 2][int(gfx.v.shadow)] and not gfx.gl
+	env.volumetric_fog_enabled = int(gfx.v.ao) > 1 and not gfx.gl; env.volumetric_fog_density = .0035; env.volumetric_fog_length = 90.0; env.volumetric_fog_anisotropy = .55; env.volumetric_fog_ambient_inject = .0; env.volumetric_fog_sky_affect = 0.0; for i in lamps.size(): lamps[i].shadow_enabled = i < [0, 0, 0, 1, 2][int(gfx.v.shadow)] and not gfx.gl
 	if weather: weather.amount_ratio = gfx.v.fx
 func keep(n: Node) -> Node: things.append(n); add_child(n); return n
 ## the ground changed: send the new heights to the picture card
@@ -26,7 +26,7 @@ func ground(m: String, s: int) -> void:
 func lights(b: PackedFloat32Array, n: int) -> void:
 	for i in 24:
 		var l := lamps[i]; l.visible = i < n; if i >= n: continue
-		var o := i * 7; l.position = Vector3(b[o], b[o + 1], b[o + 2]); l.omni_range = b[o + 3]; var gb := b[o + 5]; var bl := floorf(gb / 2.0); l.light_color = Color(b[o + 4], gb - bl * 2.0, bl / 255.0); l.light_energy = b[o + 6]
+		var o := i * 7; l.position = Vector3(b[o], b[o + 1], b[o + 2]); l.omni_range = b[o + 3]; var gb := b[o + 5]; var bl := floorf(gb / 2.0); l.light_color = Color(b[o + 4], gb - bl * 2.0, bl / 255.0); l.light_energy = b[o + 6]; l.light_volumetric_fog_energy = 2.2
 func tick(dt: float, wind: float, lev: float, lava: bool, far: float) -> void:
 	sun.directional_shadow_max_distance = far + 30.0; env.fog_depth_begin = far + 9.0; env.fog_depth_end = far + 330.0
 	var y := 30.0 - lev * .05 if lev > 0 else -100.0; level = y if level < -50 or y < -50 else lerpf(level, y, 1.0 - exp(-2.0 * dt)); liquid.position.y = level; liquid.visible = lev > 0

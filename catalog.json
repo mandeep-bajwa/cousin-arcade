@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 102,
+  "rev": 108,
   "launcher": {
     "version": "1.10.0",
     "shell": 1,
@@ -32,7 +32,7 @@
         "path": "art/cousin-crossfire-next.jpg",
         "sha256": "c78c4f625ca9d941d1323eb51145e4455ca1e7b676d2cb803cc79d280b08c84b"
       },
-      "version": "1.1",
+      "version": "1.2",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -52,13 +52,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cousin-crossfire-next-1.1.zip",
-        "sha256": "bddaab94c138665852ddc0340da3ccd100f62cb748e03ea47032059fab7a4ff4",
-        "size": 6136463
+        "path": "packages/cousin-crossfire-next-1.2.zip",
+        "sha256": "553a8467d278ca734db5694bbba74f5a02b171989a9a2580b4292edde2d8b099",
+        "size": 6142540
       },
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.2",
+          "date": "2026-12-30",
+          "items": [
+            "Thicker smoke, floating embers, craters that glow after a big hit, and light that shows through haze."
+          ]
+        },
         {
           "version": "1.1",
           "date": "2026-12-27",
@@ -100,7 +107,7 @@
         "path": "art/cinderwake-next.jpg",
         "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
       },
-      "version": "1.1",
+      "version": "1.2",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -118,13 +125,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cinderwake-next-1.1.zip",
-        "sha256": "7ece9c328bc2b652a700f0fad97ccf6bb50b06a4a7b22eecf6e16d4d0929168b",
-        "size": 6527780
+        "path": "packages/cinderwake-next-1.2.zip",
+        "sha256": "ab089a2c76913fb97a9ad6fd214db9e4f5cbadfbb4451c8f402ad18599b68b3b",
+        "size": 6534579
       },
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.2",
+          "date": "2026-12-30",
+          "items": [
+            "Bigger explosions with lingering smoke, glowing lava, better water, and snow or ash while you drive. Fixed: doubled pictures on build buttons from the second battle on, and empty tab buttons at some window sizes."
+          ]
+        },
         {
           "version": "1.1",
           "date": "2026-12-27",
@@ -166,7 +180,7 @@
         "path": "art/rubber-regime-next.jpg",
         "sha256": "fe4926f053f62c1655c635e6925ba7ef2b64beb9d41cab5d5ce31a7182bc12d2"
       },
-      "version": "1.1",
+      "version": "1.2",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -186,13 +200,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/rubber-regime-next-1.1.zip",
-        "sha256": "fa8524beb0a08e3a4499ebf82868a9ff1ebd360e7c88357002d0b313e45857a9",
-        "size": 6288767
+        "path": "packages/rubber-regime-next-1.2.zip",
+        "sha256": "a5b1ce3b8a1d13ebe6247fa38c2b1a8cb8c5cddd67ddabd57cef4741e211e1cf",
+        "size": 6300843
       },
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.2",
+          "date": "2026-12-30",
+          "items": [
+            "Real fire, smoke and splashes instead of little balls. Better sea, rain and a wet road on Neon Mile, snow on Pine Pass."
+          ]
+        },
         {
           "version": "1.1",
           "date": "2026-12-27",
@@ -234,7 +255,7 @@
         "path": "art/thawbreakers-next.jpg",
         "sha256": "8dc0821c0b5536d100ebceb64315f8206ac6ca63fcca35f9d5a88ab93f206e19"
       },
-      "version": "1.1",
+      "version": "1.2",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -252,13 +273,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/thawbreakers-next-1.1.zip",
-        "sha256": "a898210acfc579d11bd96c35afcc30713ae74f01035db929f6ad35b84d4128d1",
-        "size": 6109448
+        "path": "packages/thawbreakers-next-1.2.zip",
+        "sha256": "fae87a4dce330179d9811d26df7d990d50cadb1283f5b28908afc8a35f70b167",
+        "size": 6114385
       },
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.2",
+          "date": "2026-12-30",
+          "items": [
+            "Thicker smoke, steam when ice melts and glitter when it freezes back."
+          ]
+        },
         {
           "version": "1.1",
           "date": "2026-12-27",
@@ -295,7 +323,7 @@
         "path": "art/sukhu-speedway-next.jpg",
         "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
       },
-      "version": "1.1",
+      "version": "1.2",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -317,13 +345,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/sukhu-speedway-next-1.1.zip",
-        "sha256": "4c87a3757f692272d2d738107bfc0840b12c7ae231ef6e4c0425f119ba30b94d",
-        "size": 6213729
+        "path": "packages/sukhu-speedway-next-1.2.zip",
+        "sha256": "cf8162fe91a8c338a755a757b549284653d65ce85da05e26e3aeec5664cff0ca",
+        "size": 6221138
       },
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.2",
+          "date": "2026-12-30",
+          "items": [
+            "Thick tire smoke, wet roads with puddles, rain and snow, a better sea, and bullets you can see. Trial: Settings, Game, Sliding, Loose lets you hold long drifts."
+          ]
+        },
         {
           "version": "1.1",
           "date": "2026-12-27",

@@ -1,6 +1,6 @@
 class_name Harrow extends Node3D
 ## Shows what the game's code builds: every shape and material arrives once, places arrive in every picture.
-var host: Host; var gfx: Gfx; var page: Page; var cam: Camera3D; var M := {}; var K := {}; var S := {}; var envs := {}; var sun := DirectionalLight3D.new(); var sun2 := DirectionalLight3D.new(); var we := WorldEnvironment.new(); var omni: Array[OmniLight3D] = []; var pf := MultiMeshInstance3D.new(); var pm := ShaderMaterial.new(); var veil := ColorRect.new(); var mode := -1; var land_ := {}; var shd := {}; var box := SubViewport.new(); var bcam := Camera3D.new(); var broot := Node3D.new(); var jobs: Array = []; var busy := 0; var shade := .0; var vm_: ShaderMaterial; var tod := 0; var exposure := 1.0; var base_sat := 1.07
+var host: Host; var gfx: Gfx; var page: Page; var cam: Camera3D; var M := {}; var K := {}; var S := {}; var envs := {}; var sun := DirectionalLight3D.new(); var sun2 := DirectionalLight3D.new(); var we := WorldEnvironment.new(); var omni: Array[OmniLight3D] = []; var pf := MultiMeshInstance3D.new(); var pm := ShaderMaterial.new(); var veil := ColorRect.new(); var mode := -1; var land_ := {}; var shd := {}; var box := SubViewport.new(); var bcam := Camera3D.new(); var broot := Node3D.new(); var jobs: Array = []; var busy := 0; var shade := .0; var vm_: ShaderMaterial; var tod := 0; var exposure := 1.0; var base_sat := 1.07; var rain: Rain; var falls := 0
 const BAKE := { "gndT": "gnd", "rockT": "rock", "panT": "pan", "skinT": "skin", "wavT": "wav" }; const GLOB := ["air9", "sun9", "sky9", "clk9", "dst9", "ph1", "ph2", "hemS", "hemG"]; const BIG := AABB(Vector3(-900, -900, -900), Vector3(1800, 1800, 1800))
 static func bake(n: String) -> Texture2D: return load("res://art/bake/%s.png" % n)
 func start(h: Host, g: Gfx, p: Page, c: Camera3D) -> void:
@@ -93,6 +93,8 @@ func frame(f: Array, _dt: float) -> void:
 		var b := host.vm.floats("&"); var n := b.size() / 20; var u := pf.multimesh; u.visible_instance_count = n; if n: b.resize(u.instance_count * 20); u.buffer = b
 		pm.set_shader_parameter("pp", 1.0 if m == 2 else 0.0); var lv := cam.basis.inverse() * -Vector3(L[0], L[1], L[2]).normalized(); pm.set_shader_parameter("lv", lv); var k := float(L[6]) * .42; pm.set_shader_parameter("lc", Vector3(L[3] * k, L[4] * k, L[5] * k)); var am: float = f[7][2]; pm.set_shader_parameter("la", Vector3(am, am, am * 1.15))
 	var z: Array = f[4]; veil.visible = m < 3; if veil.visible: vm_.set_shader_parameter("hz", Vector4(pow(z[0], .6), pow(z[1], .6), pow(z[2], .6), z[3])); vm_.set_shader_parameter("t", A[12])
+	var w9 := int(z[4]) if m == 2 and z.size() > 4 else 0; if w9 != falls: falls = w9; if rain: rain.queue_free(); rain = null
+		if w9 > 1: rain = Rain.new(); add_child(rain); rain.start(gfx, w9 - 1, 1.0, Vector3(18, 10, 18), Vector3(3, 0, 1.2), Color(.95, .97, 1.0) if w9 == 2 else Color(4.0, 1.3, .25), .42)
 	photo()
 func reach(d: float) -> void:
 	sun.set_meta("flat", d); if absf(sun.directional_shadow_max_distance - d) > .5: sun.directional_shadow_max_distance = d

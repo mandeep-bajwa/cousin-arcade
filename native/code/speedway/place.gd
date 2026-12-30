@@ -2,6 +2,8 @@ class_name Place extends Node3D
 ## One track or arena, put together from its baked description.
 var J: Dictionary; var env: Environment; var sun: DirectionalLight3D; var lamps: Array = []; var sea: Node3D; var spin: Array = []; var bob: Array = []; var flow: Array = []; var grass: Array = []; var far_: Array = []; var glows: Array = []; var gfx: Gfx; var bits: PackedByteArray; var points: MultiMesh; var pts: Array = []; var mist := 0.0
 static var models := {}
+## how wet the road is, and what falls from the sky: kind, how much, wind, colour
+const WET := { neon = 1.0, world = .55, jungle = .5 }; const SKYFALL := { neon = [0, .8, Vector3(3, 0, 1.5), Color(.75, .7, 1.0)], jungle = [0, .35, Vector3(1.5, 0, .6), Color(.8, .9, .8)], snow = [1, 1.0, Vector3(3, 0, 1.6), Color(.93, .96, 1.0)] }
 const SKIP := ["shrub4", "gazania"]
 func f32(a: Array) -> PackedFloat32Array: return bits.slice(int(a[0]), int(a[0]) + int(a[1]) * 4).to_float32_array()
 func geo(g: Dictionary, land: bool) -> ArrayMesh:
@@ -67,6 +69,8 @@ func build(id: String, race: bool, g: Gfx) -> void:
 		for i in k: S[i % 3].append(Transform3D(Basis(Vector3.UP, R.randf() * TAU).scaled(Vector3.ONE * P[i * 4 + 3] * R.randf_range(1.0, 1.6)), Vector3(P[i * 4], P[i * 4 + 1], P[i * 4 + 2])))
 		for i in 3: var t := Look.tuft(i); (t.surface_get_material(0) as ShaderMaterial).set_shader_parameter("c", gc); grass.append_array(many(t, S[i], 40.0, 85.0, false)); await rest()
 	if J.get("water"): water()
+	var wt: float = WET.get(id, 0.0); if wt > 0.0: for i in J.mat.size(): if M[i] is ShaderMaterial and J.mat[i].get("fx") is Dictionary and J.mat[i].fx.f == "laid": M[i].set_shader_parameter("wet", wt); M[i].set_shader_parameter("dark", .95 if id == "neon" else .55); M[i].set_shader_parameter("rain", 1.0 if SKYFALL.has(id) and SKYFALL[id][0] == 0 else 0.0)
+	if SKYFALL.has(id): var S: Array = SKYFALL[id]; var r := Rain.new(); add_child(r); r.start(gfx, S[0], S[1], Vector3(46, 26, 46), S[2], S[3])
 	if id == "neon": traffic()
 	bits = PackedByteArray(); detail(); gfx.changed.connect(detail); gfx.bind(env, sun)
 func _exit_tree() -> void: if gfx and gfx.changed.is_connected(detail): gfx.changed.disconnect(detail)
@@ -100,6 +104,7 @@ func light(id: String, L: Dictionary) -> void:
 	var H: Array = L.hemi; if not photo: e.ambient_light_color = Color(H[0]).lerp(Color(H[1]), .35); e.ambient_light_sky_contribution = .45; e.ambient_light_energy = { space = .5, neon = .75, planet = .8 }[id]
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = { beach = .8, jungle = 1.05, snow = .74, world = .8, space = 1.15, planet = 1.0, neon = 1.25 }[id]; e.ssao_radius = 1.6; e.ssao_intensity = 2.2; e.ssil_intensity = .7; e.glow_intensity = .5 + L.bloom * .7; e.glow_bloom = .04 if photo else .08; e.glow_hdr_threshold = 1.25; e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT if false else Environment.GLOW_BLEND_MODE_ADDITIVE
 	e.sdfgi_cascades = 4; e.sdfgi_min_cell_size = .4; e.sdfgi_use_occlusion = true; e.sdfgi_energy = 1.0; e.fog_enabled = true; e.fog_light_color = Color(L.fog); mist = L.dens * (.27 if photo else .4); e.fog_density = mist; e.fog_aerial_perspective = .55 if photo else 0.0; e.fog_sky_affect = 0.0; e.fog_sun_scatter = .12 if photo else 0.0; if id in ["space", "neon"]: e.set_meta("no_gi", true)
+	if id == "neon": e.set_meta("wet", true); e.ssr_max_steps = 40; e.ssr_fade_in = .1; e.ssr_fade_out = 1.5; e.ssr_depth_tolerance = .6
 	e.adjustment_enabled = true; e.adjustment_saturation = { beach = 1.3, jungle = 1.3, snow = 1.15, world = 1.3, space = 1.3, planet = 1.2, neon = 1.35 }[id]; e.adjustment_contrast = 1.14; if gfx.gl: sun.light_energy *= .8; e.ambient_light_energy *= 1.2; e.adjustment_contrast = 1.05 # the old renderer adds light on top of light
 	env = e; var w := WorldEnvironment.new(); w.environment = e; add_child(w)
 
@@ -107,14 +112,14 @@ func water() -> void:
 	var f := FastNoiseLite.new(); f.frequency = .012; f.fractal_octaves = 4; var t := NoiseTexture2D.new(); t.width = 512; t.height = 512; t.seamless = true; t.as_normal_map = true; t.bump_strength = 7.0; t.noise = f; var s := Mats.shader("sea%s" % gfx.gl, SEA.replace("ZFIX", "zb * 2.0 - 1.0" if gfx.gl else "zb")); var m := ShaderMaterial.new(); m.shader = s; m.set_shader_parameter("nz", t); m.set_shader_parameter("fog_c", Color(J.L.fog)); sea = Node3D.new(); add_child(sea); sea.position.y = J.sea
 	for a: Array in [[900.0, 260, 0.0], [16000.0, 1, -.35]]: var p := PlaneMesh.new(); p.size = Vector2(a[0], a[0]); p.subdivide_width = a[1]; p.subdivide_depth = a[1]; var q := MeshInstance3D.new(); q.mesh = p; q.position.y = a[2]; q.material_override = m; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; sea.add_child(q)
 const SEA := """shader_type spatial; render_mode cull_disabled, specular_schlick_ggx;
-uniform sampler2D depth_t : hint_depth_texture, repeat_disable, filter_nearest; uniform sampler2D scr : hint_screen_texture, repeat_disable, filter_linear_mipmap; uniform sampler2D nz : repeat_enable, filter_linear_mipmap_anisotropic; varying vec3 wp;
+uniform sampler2D depth_t : hint_depth_texture, repeat_disable, filter_nearest; uniform sampler2D scr : hint_screen_texture, repeat_disable, filter_linear_mipmap; uniform sampler2D nz : repeat_enable, filter_linear_mipmap_anisotropic; varying vec3 wp; varying float hi;
 vec3 wave(vec2 p, vec2 d, float l, float a, float t) { float k = 6.2832 / l, f = k * (dot(d, p) - sqrt(9.8 / k) * t); return vec3(d.x * cos(f) * a, sin(f) * a, d.y * cos(f) * a); }
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; float far = (1.0 - smoothstep(120.0, 430.0, length(wp.xz))); vec3 o = wave(wp.xz, normalize(vec2(.3, -1.0)), 19.0, .14, TIME) + wave(wp.xz, normalize(vec2(-.5, -.9)), 11.0, .08, TIME) + wave(wp.xz, normalize(vec2(.9, -.4)), 6.0, .035, TIME); VERTEX += o * far; wp += o * far; }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; float far = (1.0 - smoothstep(120.0, 430.0, length(wp.xz))); vec3 o = wave(wp.xz, normalize(vec2(.3, -1.0)), 19.0, .14, TIME) + wave(wp.xz, normalize(vec2(-.5, -.9)), 11.0, .08, TIME) + wave(wp.xz, normalize(vec2(.9, -.4)), 6.0, .035, TIME); VERTEX += o * far; wp += o * far; hi = o.y * far * 3.9; }
 void fragment() {
 	vec2 a = wp.xz * .06 + TIME * vec2(.012, .02), b = wp.xz * .17 - TIME * vec2(.03, .014), c2 = wp.xz * .55 + TIME * vec2(.05, -.04); vec3 n = texture(nz, a).xyz + texture(nz, b).xyz + texture(nz, c2).xyz - 1.5; float dist = length(wp - CAMERA_POSITION_WORLD); vec3 nw = normalize(vec3(n.x * .55, 1.0, n.y * .55) * vec3(1.0 / (1.0 + dist * .01), 1.0, 1.0 / (1.0 + dist * .01)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz); float zb = texture(depth_t, SCREEN_UV).r; vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, ZFIX, 1.0); float deep = max(0.0, VERTEX.z - v.z / v.w);
 	vec2 off = nw.xz * .05 * clamp(deep, 0.0, 1.0); vec3 under = texture(scr, SCREEN_UV + off).rgb; vec3 trans = exp(-deep * vec3(.62, .14, .11)); vec3 body = mix(vec3(.012, .16, .19), vec3(.004, .045, .085), clamp(deep * .1, 0.0, 1.0));
-	float foam = (1.0 - smoothstep(.0, .55, deep)) * smoothstep(.35, .6, texture(nz, wp.xz * .22 + TIME * .03).z + sin(deep * 9.0 - TIME * 1.6) * .2); float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
+	float foam = (1.0 - smoothstep(.0, .55, deep)) * smoothstep(.35, .6, texture(nz, wp.xz * .22 + TIME * .03).z + sin(deep * 9.0 - TIME * 1.6) * .2); float web = texture(nz, wp.xz * .09 + TIME * .012).x * .5 + texture(nz, wp.xz * .37 - TIME * .02).y * .5, lace = texture(nz, wp.xz * .9 + TIME * .03).x; foam = max(foam, smoothstep(.86, 1.25, hi + (web - .5) * 1.6) * smoothstep(.44, .62, lace) * .6 * smoothstep(.4, 1.2, deep) / (1.0 + dist * .01)); body += vec3(.02, .16, .13) * smoothstep(.0, 1.0, hi) * .8; float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 	ALBEDO = mix(vec3(0.0), vec3(.9), foam); EMISSION = mix(under * trans + body * (1.0 - trans.g) * 1.2, vec3(0.0), max(foam, f * .85)); ROUGHNESS = mix(.05 + min(.18, dist * .0006), .9, foam); SPECULAR = .5;
 }"""
 ## lines of little lights between the towers

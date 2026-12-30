@@ -1,6 +1,6 @@
 class_name Ground extends Node3D
 ## The place around the game: sky, light, sea, land, plants.
-var env := Environment.new(); var sun := DirectionalLight3D.new(); var lamp := SpotLight3D.new(); var gfx: Gfx; var sky := ShaderMaterial.new(); var things: Array = []; var far_: Array = []; var grass: Array = []; var seas: Array = []; var A := {}; var host: Host; var nz: NoiseTexture2D
+var env := Environment.new(); var sun := DirectionalLight3D.new(); var lamp := SpotLight3D.new(); var gfx: Gfx; var sky := ShaderMaterial.new(); var things: Array = []; var far_: Array = []; var grass: Array = []; var seas: Array = []; var A := {}; var host: Host; var nz: NoiseTexture2D; var rain: Rain
 static var pieces := {}; static var _t := {}
 func start(h: Host, g: Gfx) -> void:
 	host = h; gfx = g; Mats.gl = g.gl; var s := Shader.new(); s.code = SKY; sky.shader = s; var k := Sky.new(); k.sky_material = sky; k.radiance_size = Sky.RADIANCE_SIZE_256; k.process_mode = Sky.PROCESS_MODE_QUALITY; env.background_mode = Environment.BG_SKY; env.sky = k; env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY; env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 1.0; env.ssao_radius = 1.4; env.ssao_intensity = 2.4; env.ssil_intensity = .7; env.glow_intensity = .7; env.glow_bloom = .03; env.glow_hdr_threshold = 1.3; env.adjustment_enabled = true; env.adjustment_saturation = 1.25; env.adjustment_contrast = 1.1; env.sdfgi_cascades = 4; env.sdfgi_min_cell_size = .4; env.sdfgi_use_occlusion = true; env.sdfgi_read_sky_light = true; env.sdfgi_energy = 1.0
@@ -9,6 +9,7 @@ func start(h: Host, g: Gfx) -> void:
 	var f := FastNoiseLite.new(); f.frequency = .012; f.fractal_octaves = 4; nz = NoiseTexture2D.new(); nz.width = 512; nz.height = 512; nz.seamless = true; nz.as_normal_map = true; nz.bump_strength = 7.0; nz.noise = f; gfx.changed.connect(detail)
 func clear() -> void:
 	for n: Node in things: n.queue_free()
+	if rain: rain.queue_free(); rain = null
 	things.clear(); far_.clear(); grass.clear(); seas.clear()
 func keep(n: Node) -> void: things.append(n); add_child(n)
 static func lin(h: String) -> Vector3: var c := Color(h).srgb_to_linear(); return Vector3(c.r, c.g, c.b)
@@ -17,6 +18,9 @@ func air(o: Dictionary) -> void:
 	A = o; var S := Vector3(o.sun[0], o.sun[1], o.sun[2]).normalized(); sun.look_at_from_position(S * 100.0, Vector3.ZERO); var ph: bool = PIC.has(o.pic); for k: Array in [["hz", lin(o.sky)], ["zen", lin(o.zen)], ["sun_c", lin(o.sunC)], ["sun_d", S], ["hill_c", lin(o.hillC)], ["cloud", o.clouds], ["hills", o.hills], ["stars", o.stars], ["city", o.city], ["photo", ph], ["gain", { beach = 1.5, clouds = 1.6, sunset = 1.5, dusk = 1.5 }.get(o.pic, 1.0)]]: sky.set_shader_parameter(k[0], k[1])
 	if ph: sky.set_shader_parameter("pic", load("res://art/sky/%s.jpg" % o.pic)); sky.set_shader_parameter("hdr", load("res://art/sky/%s_l.hdr" % o.pic)); sky.set_shader_parameter("off", PIC[o.pic] - (atan2(S.z, S.x) / TAU + .5))
 	env.fog_light_color = Color(o.sky); env.fog_depth_begin = o.near; env.fog_depth_end = o.far * 1.15; env.set_meta("no_gi", o.stars > 0); env.tonemap_exposure = { beach = .84, clouds = .8, sunset = .85, dusk = .62 }.get(o.pic, 1.0 if o.stars == 0 else 1.25); env.ambient_light_color = Color("#6a55c8"); env.ambient_light_sky_contribution = .35 if o.stars > 0 else 1.0; detail()
+	if rain: rain.queue_free(); rain = null
+	if o.stars > 0 and o.city > 0: rain = Rain.new(); add_child(rain); rain.start(gfx, 0, .7, Vector3(46, 26, 46), Vector3(3, 0, 1.2), Color(.8, .75, 1.0))
+	elif o.sky == "#d4ecf6": rain = Rain.new(); add_child(rain); rain.start(gfx, 1, .8, Vector3(46, 26, 46), Vector3(1.5, 0, .8), Color(1, 1, 1))
 func frame(f: Array) -> void:
 	var c := Color.hex((int(f[14]) << 8) | 255); var night: bool = A.get("stars", 0) > 0; sun.light_color = c.lerp(Color(A.get("sunC", "#ffffff")), .35); sun.light_energy = f[13] * (2.7 if not night else 1.9) * (.8 if gfx.gl else 1.0); env.ambient_light_energy = f[15] * (.85 if not night else 1.7); lamp.light_energy = f[16] * 34.0; lamp.visible = f[16] > .01
 	if lamp.visible: lamp.look_at_from_position(Vector3(f[17], f[18], f[19]), Vector3(f[20], f[21], f[22]) + Vector3(0, .001, 0))
@@ -40,7 +44,8 @@ func mesh(d: Dictionary) -> void:
 	for k: int in by: a[Mesh.ARRAY_INDEX] = by[k]; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); m.surface_set_material(m.get_surface_count() - 1, surface(d.m[k]))
 	var q := MeshInstance3D.new(); q.mesh = m; q.position = Vector3(d.at[0], d.at[1], d.at[2]); q.gi_mode = GeometryInstance3D.GI_MODE_STATIC; keep(q); host.js("meshTaken", [d.n])
 func surface(m: Dictionary) -> Material:
-	var f: Dictionary = m; if f.f == "laid": return Mats.laid({ c = [1.0, 1.0, 1.0], map = m.map, ro = .95 }, { name = f.name, tile = f.tile, size = f.size, k = f.k, hue = .4 })
+	var f: Dictionary = m; if f.f == "laid": var lm := Mats.laid({ c = [1.0, 1.0, 1.0], map = m.map, ro = .95 }, { name = f.name, tile = f.tile, size = f.size, k = f.k, hue = .4 }); if A.get("stars", 0) > 0 and A.get("city", 0) > 0: lm.set_shader_parameter("wet", .8); lm.set_shader_parameter("rain", 1.0); lm.set_shader_parameter("dark", .8)
+		return lm
 	if f.f == "land":
 		var o := { aC = Mats.tex(f.a[0] + "_c"), aN = Mats.tex(f.a[0] + "_n"), bC = Mats.tex(f.b[0] + "_c"), bN = Mats.tex(f.b[0] + "_n"), cC = Mats.tex(f.c[0] + "_c"), cN = Mats.tex(f.c[0] + "_n"), aM = Mats.avg(f.a[0]), bM = Mats.avg(f.b[0]), cM = Mats.avg(f.c[0]), us = Vector3(1.0 / f.a[1], 1.0 / f.b[1], 1.0 / f.c[1]), hue = f.hue, pure = f.pure if f.a[0] != "grass" else .66, bump = f.bump, col = Color(m.cl) }; if m.map: o.map = Mats.pic(m.map)
 		var pick: String = f.pick.replace("(1.0 - smoothstep(-.1, .06,q.r-q.g))", "(1.-smoothstep(-.1,.06,q.r-q.g))")
@@ -105,14 +110,14 @@ func water(y: float, deep: String, size: float) -> void:
 	for a: Array in [[700.0, 230, 0.0], [size * 2.0, 1, -.3]]: var p := PlaneMesh.new(); p.size = Vector2(a[0], a[0]); p.subdivide_width = a[1]; p.subdivide_depth = a[1]; var q := MeshInstance3D.new(); q.mesh = p; q.position.y = a[2]; q.material_override = m; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; sea.add_child(q)
 func follow(p: Vector3) -> void: for s: Node3D in seas: s.position.x = snappedf(p.x, 3.0434783); s.position.z = snappedf(p.z, 3.0434783)
 const SEA := """shader_type spatial; render_mode cull_disabled, specular_schlick_ggx;
-uniform sampler2D depth_t : hint_depth_texture, repeat_disable, filter_nearest; uniform sampler2D scr : hint_screen_texture, repeat_disable, filter_linear_mipmap; uniform sampler2D nz : repeat_enable, filter_linear_mipmap_anisotropic; uniform vec3 deep_c; varying vec3 wp;
+uniform sampler2D depth_t : hint_depth_texture, repeat_disable, filter_nearest; uniform sampler2D scr : hint_screen_texture, repeat_disable, filter_linear_mipmap; uniform sampler2D nz : repeat_enable, filter_linear_mipmap_anisotropic; uniform vec3 deep_c; varying vec3 wp; varying float hi;
 vec3 wave(vec2 p, vec2 d, float l, float a, float t) { float k = 6.2832 / l, f = k * (dot(d, p) - sqrt(9.8 / k) * t); return vec3(d.x * cos(f) * a, sin(f) * a, d.y * cos(f) * a); }
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; float far = (1.0 - smoothstep(120.0, 340.0, length(VERTEX.xz))); vec3 o = wave(wp.xz, normalize(vec2(.3, -1.0)), 23.0, .28, TIME) + wave(wp.xz, normalize(vec2(-.5, -.9)), 13.0, .14, TIME) + wave(wp.xz, normalize(vec2(.9, -.4)), 9.0, .06, TIME); VERTEX += o * far; wp += o * far; }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; float far = (1.0 - smoothstep(120.0, 340.0, length(VERTEX.xz))); vec3 o = wave(wp.xz, normalize(vec2(.3, -1.0)), 23.0, .28, TIME) + wave(wp.xz, normalize(vec2(-.5, -.9)), 13.0, .14, TIME) + wave(wp.xz, normalize(vec2(.9, -.4)), 9.0, .06, TIME); VERTEX += o * far; wp += o * far; hi = o.y * far * 2.1; }
 void fragment() {
 	vec2 a = wp.xz * .045 + TIME * vec2(.012, .02), b = wp.xz * .13 - TIME * vec2(.03, .014), c2 = wp.xz * .4 + TIME * vec2(.05, -.04); vec3 n = texture(nz, a).xyz + texture(nz, b).xyz + texture(nz, c2).xyz - 1.5; float dist = length(wp - CAMERA_POSITION_WORLD); float cal = 1.0 / (1.0 + dist * .008); vec3 nw = normalize(vec3(n.x * .6 * cal, 1.0, n.y * .6 * cal));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz); float zb = texture(depth_t, SCREEN_UV).r; vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, ZFIX, 1.0); float deep = max(0.0, VERTEX.z - v.z / v.w);
 	vec2 off = nw.xz * .05 * clamp(deep, 0.0, 1.0); vec3 under = texture(scr, SCREEN_UV + off).rgb; vec3 trans = exp(-deep * vec3(.5, .16, .13)); vec3 body = mix(deep_c * .75 + vec3(.0, .03, .03), deep_c * .42, clamp(deep * .08, 0.0, 1.0)); body *= .85 + smoothstep(.45, .75, texture(nz, a * .7).z) * .3;
-	float foam = (1.0 - smoothstep(.0, .9, deep)) * smoothstep(.35, .6, texture(nz, wp.xz * .22 + TIME * .03).z + sin(deep * 7.0 - TIME * 1.6) * .2); float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
+	float foam = (1.0 - smoothstep(.0, .9, deep)) * smoothstep(.35, .6, texture(nz, wp.xz * .22 + TIME * .03).z + sin(deep * 7.0 - TIME * 1.6) * .2); float web = texture(nz, wp.xz * .09 + TIME * .012).x * .5 + texture(nz, wp.xz * .37 - TIME * .02).y * .5, lace = texture(nz, wp.xz * .9 + TIME * .03).x; foam = max(foam, smoothstep(.86, 1.25, hi + (web - .5) * 1.6) * smoothstep(.44, .62, lace) * .6 * smoothstep(.4, 1.2, deep) * cal); body += vec3(.02, .16, .13) * smoothstep(.0, 1.0, hi) * .8; float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 	ALBEDO = mix(body * .5, vec3(.9), foam); EMISSION = mix(under * trans + body * (1.0 - trans.g) * .7, vec3(0.0), max(foam, f * .85)); ROUGHNESS = mix(.06 + min(.2, dist * .0006), .9, foam); SPECULAR = .5;
 }"""
 const SKY := """shader_type sky; render_mode use_half_res_pass;

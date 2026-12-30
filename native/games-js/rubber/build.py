@@ -68,6 +68,10 @@ html = html.replace('<div class="seg" id="vG" role="group" aria-label="Graphics"
 import sys; sys.path.insert(0, '/home/claude/godot/games-js'); import pc
 html = cut(html, '<p id="touchnote">', '<section class="mode"><h2>Online', '<div class="modes9">'); html = swap(html, '<div class="row"><button id="bHelp">', '</div><div class="row"><button id="bHelp">')
 main = swap(main, '<b></b><i></i><em hidden></em>`; ', '<b></b><i></i><em hidden></em><u>${d.n}</u>`; ')
+# real smoke, fire and dust in the place of little balls
+core = swap(core, "add(x, y, z, vx, vy, vz, r, col, life, kind = 0) { if", "add(x, y, z, vx, vy, vz, r, col, life, kind = 0) { if (kind === 0 || kind === 3) return cloud9(x, y, z, vx, vy, vz, r, col, life, kind); if")
+i = core.index("boom(x, y, z, r) { this.puff("); j = core.index("snd.boom(); },", i); core = core[:i] + "boom(x, y, z, r) { blast9(x, y, z, r); this.stars(x, y + .5, z, 5); shake(.35); " + core[j:]
+i = core.index("splash(x, y, z) { this.puff("); j = core.index("this.add(", i); core = core[:i] + "splash(x, y, z) { splash9(x, y, z); " + core[j:]
 html = pc.words(html).replace('</body>', '<style>' + me('desk.css') + '</style></body>'); main = pc.words(main)
 open(O + 'three.js.txt', 'w').write(r('js/three.min.js')); open(O + 'page.html.txt', 'w').write(html)
 open(O + 'game.js.txt', 'w').write('"use strict";\nconst PIECES = ' + pieces + ';\n' + '\n'.join([core, me('stage.js'), rum, war, road, net, main, me('hooks.js')])); print('built', len(html))

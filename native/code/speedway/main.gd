@@ -161,7 +161,7 @@ func settings() -> void:
 		snd.levels(S.vol, S.mus)
 	var tabs := { t = "row", gap = 8, k = [["game", "Game"], ["gfx", "Graphics"], ["keys", "Controls"]].map(func(a: Array) -> Dictionary: return { t = "btn", text = a[1], pressed = tab == a[0], id = "tab" + a[0], on = func() -> void: tab = a[0]; settings() }) }; var L := []
 	var sl := func(n: String, k: String, a: float, b: float, st: float) -> Dictionary: return gfx.line(n, "", { t = "slider", id = "s" + k, min = a, max = b, step = st, value = S[k], w = 360, on = func(v: float) -> void: put_.call(k, v) })
-	if tab == "game": L = [sl.call("Sound", "vol", 0, 1, .05), sl.call("Music", "mus", 0, 1, .05), sl.call("Field of view", "fov", 55, 105, 1), sl.call("Camera distance", "dist", .7, 2, .05), gfx.line("View", "C changes it while driving.", gfx.seg(["Behind", "Close", "Driver"], int(S.view), func(i: int) -> void: put_.call("view", i); settings())), gfx.line("Camera shake", "", gfx.seg(["Off", "On"], int(S.shake), func(i: int) -> void: put_.call("shake", i); settings()))]
+	if tab == "game": L = [sl.call("Sound", "vol", 0, 1, .05), sl.call("Music", "mus", 0, 1, .05), sl.call("Field of view", "fov", 55, 105, 1), sl.call("Camera distance", "dist", .7, 2, .05), gfx.line("View", "C changes it while driving.", gfx.seg(["Behind", "Close", "Driver"], int(S.view), func(i: int) -> void: put_.call("view", i); settings())), gfx.line("Sliding", "Loose is a trial: tap the handbrake while turning, then hold the slide with the throttle. Steer in for more, out for less.", gfx.seg(["Classic", "Loose"], int(S.get("slide", 0)), func(i: int) -> void: put_.call("slide", i); settings())), gfx.line("Camera shake", "", gfx.seg(["Off", "On"], int(S.shake), func(i: int) -> void: put_.call("shake", i); settings()))]
 	elif tab == "gfx": L = gfx.page(settings)
 	else:
 		L = [{ t = "row", gap = 8, k = [{ t = "btn", text = "Arrow keys", id = "la", small = true, on = func() -> void: host.js("layout", [0]); settings() }, { t = "btn", text = "WASD", id = "lw", small = true, on = func() -> void: host.js("layout", [1]); settings() }] }]
@@ -184,7 +184,7 @@ func testing() -> void:
 		if tour_at < 0: tour = Array(test.shot.substr(5).split(",")); tour_at = 0; leg(); return
 		if busy or race == null: ticks = 0; return
 		var a: PackedStringArray = tour[tour_at].split(":"); for i in range(1, a.size()): if ticks == int(a[i]) - 1: drawing(true)
-			elif ticks == int(a[i]): await keep("/tmp/t_%s_%s.png" % [a[0], a[i]]); drawing(false); if i == a.size() - 1: tour_at += 1; if tour_at >= tour.size(): host.leave()
+			elif ticks == int(a[i]): await keep("/tmp/t_%s_%s.png" % [a[0], a[i]]); drawing(false); if i == a.size() - 1: tour_at += 1; if tour_at >= tour.size(): host.leave(); return
 				else: leg()
 				return
 	elif test.shot:

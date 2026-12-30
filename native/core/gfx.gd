@@ -46,7 +46,7 @@ func apply() -> void:
 	if sun and is_instance_valid(sun) and sun.has_meta("flat"): sun.shadow_enabled = int(v.shadow) > 0; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; sun.directional_shadow_max_distance = sun.get_meta("flat"); sun.light_angular_distance = .5 if int(v.shadow) > 2 else 0
 	elif sun and is_instance_valid(sun): sun.shadow_enabled = int(v.shadow) > 0; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(v.shadow) < 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; sun.directional_shadow_max_distance = [40.0, 70.0, 110.0, 160.0, 220.0][int(v.shadow)] * sun.get_meta("reach", 1.0); sun.light_angular_distance = .5 if int(v.shadow) > 2 else 0.0
 	if env:
-		env.sdfgi_enabled = int(v.gi) > 0 and not gl and not no_gi and not env.get_meta("no_gi", false); env.ssao_enabled = int(v.ao) > 0; env.ssil_enabled = int(v.ao) > 1 and level() > 3 and not gl; env.ssr_enabled = int(v.ssr) > 0 and not gl; env.glow_enabled = int(v.glow) > 0 and not gl
+		env.sdfgi_enabled = int(v.gi) > 0 and not gl and not no_gi and not env.get_meta("no_gi", false); env.ssao_enabled = int(v.ao) > 0; env.ssil_enabled = int(v.ao) > 1 and level() > 3 and not gl; env.ssr_enabled = (int(v.ssr) > 0 or env.get_meta("wet", false) and int(v.shadow) > 2) and not gl; env.glow_enabled = int(v.glow) > 0 and not gl
 	RenderingServer.environment_set_ssao_quality([0, 1, 2][int(v.ao)], true, .5, 2, 50, 300); RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_LOW, true, .5, 2, 50, 300); RenderingServer.gi_set_use_half_resolution(true); RenderingServer.environment_set_sdfgi_frames_to_update_light(RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_8_FRAMES); RenderingServer.environment_set_sdfgi_frames_to_converge(RenderingServer.ENV_SDFGI_CONVERGE_IN_25_FRAMES); changed.emit()
 ## Automatic: watches how long the graphics card takes. First the size of the picture bends a little, then the level drops; it climbs back only once per start.
 func _process(dt: float) -> void:
@@ -93,7 +93,8 @@ func page(redo: Callable) -> Array:
 		line("Plants and small things", "", seg(["None", "Few", "Many", "All"], near.call(pl, v.plants), set_.call(func(i: int) -> void: opt("plants", pl[i])))),
 		line("View distance", "", seg(["Shortest", "Short", "Medium", "Far", "Farthest"], near.call(fa, v.far), set_.call(func(i: int) -> void: opt("far", fa[i])))),
 		line("Smoke and sparks", "", seg(["Few", "Some", "All"], near.call(fx, v.fx), set_.call(func(i: int) -> void: opt("fx", fx[i])))),
-		line("For older computers", "Uses OpenGL. Plainer, but it runs almost anywhere. Takes effect the next time you start the game.", seg(["Off", "On"], 1 if s.renderer == "gl_compatibility" else 0, set_.call(func(i: int) -> void: renderer("gl_compatibility" if i else "")))) ]
+		line("For older computers", "Uses OpenGL. Plainer, but it runs almost anywhere. Takes effect the next time you start the game.", seg(["Off", "On"], 1 if s.renderer == "gl_compatibility" else 0, set_.call(func(i: int) -> void: renderer("gl_compatibility" if i else "")))),
+		{ t = "h3", text = "Thanks" }, { t = "p", text = Credits.TEXT, size = 16, w = 1080, dim = 1 } ]
 	return L
 func renderer(r: String) -> void:
 	s.renderer = r; save(); var f := FileAccess.open("user://graphics.cfg", FileAccess.WRITE); if f: f.store_string("[rendering]\nrenderer/rendering_method=\"%s\"\n" % r if r else "\n")
