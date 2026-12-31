@@ -12,3 +12,7 @@
 /* twelve kinds of troops: four in a row */
 #war{width:340px}#war .grid{grid-template-columns:repeat(4,minmax(0,1fr));flex-shrink:0}.it u{font-size:11.5px}#war>*{flex-shrink:0}
 @media(max-height:940px){#mm{width:46%;align-self:center}.it{min-height:76px}.it img{height:38px}}
+
+/* the armies along the top, and whose side they are on */
+#arm9{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}#arm9 li{display:flex;align-items:center;gap:7px;font-size:15px;line-height:1;white-space:nowrap}#arm9 i{width:13px;height:13px;border-radius:4px}#arm9 b{font-size:15px}#arm9 span{font-size:13px;font-weight:700;border-radius:5px;padding:3px 7px;color:#1c0f22;background:#ff6a5e}#arm9 .r0 span{background:#ffd34d}#arm9 .r1 span{background:#4fe08a}#arm9 .out{opacity:.55}#arm9 .out span{background:#b9aebf}
+#arm9{pointer-events:none;position:fixed;left:124px;top:16px;max-width:calc(100vw - 500px)}#arm9 li{background:var(--ink);border-radius:9px;padding:8px 10px}.fp #arm9{max-width:calc(100vw - 150px)}

@@ -122,9 +122,21 @@ func sketch(p: Control, L: Array) -> void:
 				p.draw_set_transform(Vector2.ZERO)
 			"B": var X: float = o[1]; var Y: float = o[2]; var w: float = o[3]; var k: float = o[5]; p.draw_rect(Rect2(X - w / 2 - k, Y - k, w + 2 * k, 5 * k), Color(.08, .05, .08, .8)); var v: float = w * float(o[4]); if v > 0.0: p.draw_rect(Rect2(X - w / 2, Y, v, 3 * k), col(o[6])); p.draw_rect(Rect2(X - w / 2, Y, v, k), Color(1, 1, 1, .4))
 				for q in 3: p.draw_rect(Rect2(X - w / 2 + w * (q + 1) / 4.0 - .4 * k, Y, .8 * k, 3 * k), Color(.08, .05, .08, .75))
+			"M": marker(p, Vector2(o[1], o[2]), o[3], int(o[4]))
+			"N": nametag(p, o)
 			"q": var t := canvas(int(str(o[1]).substr(1)), int(o[2]), int(o[3]), int(o[4])); if t: var a: Array = o[5]; p.draw_set_transform_matrix(Transform2D(Vector2(a[0], a[1]), Vector2(a[2], a[3]), Vector2(a[4], a[5]))); p.draw_texture_rect(t, Rect2(o[6], o[7], o[8], o[9]), false, Color(1, 1, 1, o[10])); p.draw_set_transform(Vector2.ZERO)
 			"g": glowing(p, o)
 			"i": var t: Texture2D = pictures.get(o[1]) if not str(o[1]).begins_with("#") else canvas(int(str(o[1]).substr(1)), int(o[2]), int(o[5]), int(o[6])); if t: p.draw_set_transform(Vector2(o[7], o[8]), float(o[12])); p.draw_texture_rect_region(t, Rect2(0, 0, o[9], o[10]), Rect2(o[3], o[4], o[5], o[6]), Color(1, 1, 1, o[11])); p.draw_set_transform(Vector2.ZERO)
+const ROLE := [Color("ffd34d"), Color("4fe08a"), Color("ff4a3d")]
+## who somebody belongs to, told by shape as well as colour: round and green is an ally, red and pointing down an enemy
+func marker(p: Control, c: Vector2, s: float, r: int) -> void:
+	var dark := Color(.08, .03, .1, .9)
+	if r == 2: var e := s * 1.55; p.draw_colored_polygon(PackedVector2Array([c + Vector2(-e, -e * .8), c + Vector2(e, -e * .8), c + Vector2(0, e)]), dark); p.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, -s * .62), c + Vector2(s, -s * .62), c + Vector2(0, s * .62)]), ROLE[2])
+	elif r == 1: p.draw_circle(c, s * 1.05, dark); p.draw_circle(c, s * .72, ROLE[1])
+func nametag(p: Control, o: Array) -> void:
+	var fs := maxi(8, roundi(o[3])); var f := font(key.call(o[7], 1) if key.is_valid() else o[7]); var w := f.get_string_size(o[4], 0, -1, fs).x; var r := int(o[5]); var h := fs * 1.45; var m := fs * 1.15 if r else 0.0; var b := Rect2(roundf(o[1] - (w + m + fs * .8) / 2), roundf(o[2] - h), roundf(w + m + fs * .8), roundf(h))
+	p.draw_rect(b, Color(.08, .03, .1, .8)); p.draw_rect(Rect2(b.position.x, b.end.y - 1, b.size.x, maxf(2, fs * .16)), col(o[6])); marker(p, b.position + Vector2(fs * .85, h * .5), fs * .36, r)
+	p.draw_string(f, Vector2(b.position.x + fs * .4 + m, b.position.y + (h + f.get_ascent(fs) - f.get_descent(fs)) / 2), o[4], 0, -1, fs, Color(1, .97, .92))
 var key: Callable
 ## a round fade: [g, centre, radii, stops, box]
 func glowing(p: Control, o: Array) -> void:

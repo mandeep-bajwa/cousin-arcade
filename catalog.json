@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 125,
+  "rev": 128,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -124,7 +124,7 @@
         "path": "art/cinderwake-next.jpg",
         "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
       },
-      "version": "1.3.1",
+      "version": "1.4",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -142,13 +142,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cinderwake-next-1.3.1.zip",
-        "sha256": "bc9ecc93945261ceb69c1c03fd5496b9b18867cd6410523e9613d7bf371050df",
-        "size": 6537723
+        "path": "packages/cinderwake-next-1.4.zip",
+        "sha256": "faf2c5f0adef1f152133676da97b66f552fce152ab0bd810165177b111534142",
+        "size": 6552775
       },
       "updated": "2026-12-31",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.4",
+          "date": "2026-12-31",
+          "items": [
+            "Names over every army, with a clear mark for allies and enemies, and a list of who is who along the top. In team battles your ally now has a colour close to yours"
+          ]
+        },
         {
           "version": "1.3.1",
           "date": "2026-12-31",
@@ -212,7 +219,7 @@
         "path": "art/rubber-regime-next.jpg",
         "sha256": "fe4926f053f62c1655c635e6925ba7ef2b64beb9d41cab5d5ce31a7182bc12d2"
       },
-      "version": "1.4.1",
+      "version": "1.5",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -233,13 +240,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/rubber-regime-next-1.4.1.zip",
-        "sha256": "ba464cfea2da3cdd1f41aa047b49e5ce0480530ce562a6a60ddcf58314ae77a0",
-        "size": 6319329
+        "path": "packages/rubber-regime-next-1.5.zip",
+        "sha256": "bd9db2822a8a25f3c057cfb76ad2829eed0fbc0a75655a919240d80b3592ec26",
+        "size": 6328222
       },
       "updated": "2026-12-31",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.5",
+          "date": "2026-12-31",
+          "items": [
+            "Names over every army, with a clear mark for allies and enemies, and a list of who is who along the top"
+          ]
+        },
         {
           "version": "1.4.1",
           "date": "2026-12-31",

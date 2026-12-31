@@ -32,7 +32,7 @@ i = g.index("const face5 = (sk, k, w = 60, h = 44) =>"); j = g.index('\n', i); g
 g = swap(g, 'const pic = (f, k, w, h) => { if (top3 && V4 && V4.env && E9.ok && (UNITS[k] || BLD[k])) try { return icon4(f, k, w, h); } catch (e) {} return icon(f, k, w, h); };', 'let solo9 = 0; const pics4 = {}, wait9 = []; const pic = (f, k, w, h) => UNITS[k] || BLD[k] ? icon4(f, k, w, h) : icon(f, k, w, h);')
 # shade over what nobody has seen, and the small bars over units
 i = g.index('for (let i = 0; i < N * N; i++) { const w = vis[i] ? 0 : G.exp[i] ? .46 : 1; fogA[i]'); j = g.index('fogX.putImageData', i); g = g[:i] + 'if (!fogstep(fogA, vis, G.exp, k, fogI.data)) { ' + g[i:j] + '} ' + g[j:]
-i = g.index('function bar(X, Y, w, v, o) {'); j = g.index('\n', i); g = g[:i] + "function bar(X, Y, w, v, o) { cx.bar(X, Y, w, Math.max(0, v), ally(o) ? '#7cc8ff' : o !== G.me ? '#ff5a5a' : v > .55 ? '#7be07b' : v > .28 ? '#ffd25e' : '#ff7a4a'); }" + g[j:]
+i = g.index('function bar(X, Y, w, v, o) {'); j = g.index('\n', i); g = g[:i] + "function bar(X, Y, w, v, o) { cx.bar(X, Y, w, Math.max(0, v), ally(o) ? '#4fe08a' : o !== G.me ? '#ff4a3d' : v > .55 ? '#7cc8ff' : v > .28 ? '#ffd25e' : '#ff7a4a'); }" + g[j:]
 # the heavy sums of a new battlefield are done by the machine itself
 i = g.index('function noise(seed) {'); g = g[:i] + 'function noise(seed) { const f = noise0(seed), R = rngOf(seed), id = nzset(new Float32Array(65 * 65).map(() => R())); if (id < 0) return f; const q = (x, y) => nzat(id, x, y); q.id = id; return q; }\n' + g[i:].replace('function noise(seed) {', 'function noise0(seed) {', 1)
 g = swap(g, 'const fb4 = (nz, x, y, o = 4) => {', 'const fb4 = (nz, x, y, o = 4) => { if (nz.id !== undefined) return nzat(nz.id, x, y, o);')
@@ -78,6 +78,16 @@ g = swap(g, "function keepRoom(k) { try { if (G.over) return;", "function keepRo
 g = swap(g, "document.body.className = 'play f' + mine().f;", "document.body.className = 'play f' + mine().f + (net && net.w9 ? ' see9' : '');")
 g = swap(g, "const down = () => { if (link !== L) return;", "const down = () => { if (link !== L) return; if (net && net.w9 && playing) { hang(); spot = null; rview = null; endNet('No result', 'The connection to the room was lost.'); return; }")
 g = swap(g, "say((c.ty === 3 && m.ps.length > 1 ?", "if (net.w9) say('You are watching. The next battle has a place for you'); else say((c.ty === 3 && m.ps.length > 1 ?")
+# who is who: names over armies, a mark over everybody else's units, and allies in a colour close to yours
+i = g.index('function tags(cx, P) {'); j = g.index('\n}', i) + 2; g = g[:i] + open(H + '../tags.js').read() + me('names9.js') + g[j:]
+g = swap(g, "sk = i === 0 ? o.f : i === 1 ? 1 - o.f : i; G.p.push(", "sk = layout !== 'ffa' ? [[0, 3, 4, 7], [1, 2, 0, 3]][o.f][i] : i === 0 ? o.f : i === 1 ? 1 - o.f : i; G.p.push(")
+g = swap(g, "function labU(e, X, Y) { const d = UNITS[e.k];", "function labU(e, X, Y) { const d = UNITS[e.k]; if (role9(e.o)) cx.mark(X, Y - (d.cat === 'i' ? 22 : e.k === 'giant' ? 62 : e.k === 'heavy' ? 42 : 32) - 8 / cam.z, 6 / cam.z, role9(e.o));")
+g = swap(g, "function labB(e, mxx, my) { const d = BLD[e.k];", "function labB(e, mxx, my) { const d = BLD[e.k]; if (role9(e.o) && e.k !== 'hq') cx.mark(mxx, my - (e.k === 'well' ? 48 : d.w1 ? 44 : 62), 7 / cam.z, role9(e.o));")
+g = swap(g, "if (typeof tags === 'function') tags(cx, (x, y, h) => on(x, y) && [sx(x, y), sy(x, y) - h * 30]);", "if (!G.demo) tags(cx, (x, y, h) => on(x, y) && [sx(x, y), sy(x, y) - h * 30], 1 / cam.z);")
+g = swap(g, "if (typeof pins === 'function' && net) { tags(g, (x, y, h) => Math.hypot(x - u.x, y - u.y) < 30 ? P(x, ground3(x, y) + h * .8, y) : null); pins(", "tags(g, (x, y, h) => Math.hypot(x - u.x, y - u.y) < 30 ? P(x, ground3(x, y) + h * .8, y) : null, 1, u); if (typeof pins === 'function' && net) { pins(")
+g = swap(g, "g.fillStyle = friend(e.o) ? '#7cc8ff' : '#ff5a5a'; g.fillRect(p[0] - bw / 2, p[1], bw", "g.fillStyle = e.o === G.me ? '#7cc8ff' : ally(e.o) ? '#4fe08a' : '#ff4a3d'; g.fillRect(p[0] - bw / 2, p[1], bw")
+g = swap(g, "function hud() {", "function hud() {\n  if (!G.demo) list9([...Array(G.np).keys()].map(i => [who9(i), i === G.me ? 0 : ally(i) ? 1 : 2, TINT[G.p[i].sk], !stands(i)]));")
+g = swap(g, "const whoIs = i => i === G.me ? 'You' : G.names ? G.names[i] :", "const whoIs = i => i === G.me ? 'You' : G.names ? G.names[i] : G.mis < 0 && !net ? who9(i) :")
 # plants and small stones follow the graphics settings
 g = swap(g, "K4.L.forEach((q, i) => { if (s &&", "K4.L.forEach((q, i) => { if (s && i % 20 >= lush9 * 20) return; if (s &&"); g = swap(g, "for (const q of b.L) { if (off[q[2]] || B[q[2]]) continue;", "for (const q of b.L) { if (b.i9++ % 20 >= lush9 * 20 || off[q[2]] || B[q[2]]) continue;"); g = swap(g, "b.n = 0; const all = V4.dive && wide9();", "b.n = b.i9 = 0; const all = V4.dive && wide9();"); g = swap(g, "let fx9 = 1;", "let fx9 = 1; globalThis.lush = v => { lush9 = v; if (V4) { V4.at = null; V4.foK = ''; } };"); g = swap(g, "let fr9 = 1;", "let fr9 = 1, lush9 = 1;")
 # the painted ground is only needed for the small map now
@@ -124,6 +134,7 @@ def two(h, a, m, z): i = h.index(a); j = h.index(m, i); k = h.index(z, j); retur
 h = two(h, '<h3>Your army</h3>', '<h3>Map</h3>', '<div class="foot"><button data-close="setup">'); h = two(h, '<ul id="goals" class="goals">', '<h3>How to play</h3>', '</div></section>\n<section id="end"')
 i = h.index('<div id="lobRoom"'); h = h[:i] + two(h[i:], '<ul id="seats">', '<div id="hostSet">', '<div class="foot"><button id="goR"')
 for k in ('setup', 'camp', 'guide'): h = swap(h, 'id="%s" class="sheet wide"' % k, 'id="%s" class="sheet wide big9"' % k)
+h = swap(h, '<button id="pause"', '<ul id="arm9" aria-label="Armies"></ul><button id="pause"')
 h = swap(h, 'id="halt" class="sheet"', 'id="halt" class="sheet big9"')
 h = cut(h, '<dt>Touch</dt>', '<dt>Direct control</dt>', '<dt>Mouse</dt><dd>Left click or drag selects, double click picks all of that type. Right click orders, right drag moves the view, the wheel zooms.</dd><dt>Squads</dt><dd>Ctrl and a number saves the selected units. The number alone recalls them, and pressing it again jumps there.</dd>'); h = swap(h, 'and tap Take control (V). Left side of the screen moves, right side looks. With a keyboard: WASD, mouse to aim', 'and click Take control (V). WASD moves, mouse to aim')
 h = cut(h, '<dt>Mouse</dt><dd>Left drag selects', '<dt>Keys</dt>', ''); h = swap(h, 'then tap the battlefield', 'then click the battlefield'); h = h.replace('Shift + number sets a group, ', '').replace('<small>Hold</small>', '<small>Save</small>')
