@@ -143,16 +143,18 @@ async function heritage(g) {
   } catch { return null; } finally { if (w && !w.isDestroyed()) w.destroy(); roots.delete(was.id); }
 }
 // A game made with its own engine: the engine is a pack shared by all such games, the game itself is a small file beside it, and its art comes from packs.
-async function native(g, code) {
+async function native(g, code, plain = (store.state.plain || {})[g.id] === g.version) {
   const old = open.get(g.id); if (old) { if (!code) return {}; old.destroy(); for (let i = 0; i < 50 && open.has(g.id); i++) await new Promise(r => setTimeout(r, 100)); } if (store.short(g).length) return { error: store.errors[g.id] || 'The download did not finish. Press Play to try again.' };
   const N = g.native[process.platform], i = store.state.installed[g.id], root = store.folder(g.id, i.sha256), exe = path.join(root, 'game' + (process.platform === 'win32' ? '.exe' : '')), from = path.join(store.packDir(store.cat.packs[N.engine]), N.exe.replace('{arch}', process.arch));
   try { if (!fs.existsSync(exe) || fs.statSync(exe).size !== fs.statSync(from).size) { fs.rmSync(exe, { force: true }); try { fs.linkSync(from, exe); } catch { fs.copyFileSync(from, exe); } if (process.platform !== 'win32') fs.chmodSync(exe, 0o755); } } catch { return { error: 'The game could not be made ready. Remove it, then get it again.' }; }
   const art = store.packs(g).map(p => store.packDir(p)).flatMap(d => fs.readdirSync(d).filter(f => f.endsWith('.zip')).map(f => path.join(d, f))), log = path.join(store.dir, g.id + '.log');
   try { fs.rmSync(path.join(store.dir, g.id + '.room'), { force: true }); } catch { }
-  const came = await heritage(g), run = require('child_process').spawn(exe, ['--log-file', log, '--', ...(came ? ['--import=' + came] : []), '--art=' + art.join('|'), '--name=' + (store.state.settings.name || ''), '--status=' + path.join(store.dir, g.id + '.room'), ...(code ? ['--room=' + code] : []), ...(process.env.ARCADE_TEST_ARGS && !app.isPackaged ? process.env.ARCADE_TEST_ARGS.split(' ') : [])], { cwd: root, stdio: 'ignore' });
+  const came = await heritage(g), run = require('child_process').spawn(exe, [...(plain ? ['--rendering-method', 'gl_compatibility'] : []), '--log-file', log, '--', ...(came ? ['--import=' + came] : []), '--art=' + art.join('|'), '--name=' + (store.state.settings.name || ''), '--status=' + path.join(store.dir, g.id + '.room'), ...(code ? ['--room=' + code] : []), ...(process.env.ARCADE_TEST_ARGS && !app.isPackaged ? process.env.ARCADE_TEST_ARGS.split(' ') : [])], { cwd: root, stdio: 'ignore' });
   // Enough of a window for the rest of the launcher to treat it like the other games.
   const awake = powerSaveBlocker.start('prevent-display-sleep'), t0 = Date.now(), st = store.state.stats[g.id] ||= {}; st.last = t0; let gone = false; open.set(g.id, { isMinimized: () => false, focus() { }, restore() { }, isDestroyed: () => gone, destroy: () => run.kill(), webContents: null });
-  const end = bad => { if (gone) return; gone = true; powerSaveBlocker.stop(awake); st.ms = (st.ms || 0) + Date.now() - t0; open.delete(g.id); store.save(); push(); if (bad && ui) ui.webContents.send('say', `${g.name} stopped unexpectedly. It needs an up to date graphics driver. Press Play to try again.`); if (!open.size && ui) showUi(); };
+  const end = bad => { if (gone) return; gone = true; const early = bad && Date.now() - t0 < 25e3; powerSaveBlocker.stop(awake); st.ms = (st.ms || 0) + Date.now() - t0; open.delete(g.id); store.save(); push(); // A graphics card that cannot do the full picture stops the game at once. Then it gets the simpler one, and keeps it until the next version.
+    if (early && !plain) { (store.state.plain ||= {})[g.id] = g.version; store.save(); if (ui) ui.webContents.send('say', `Starting ${g.name} again with simpler graphics.`); native(g, code, 1).catch(() => { }); return; } if (early && plain) { delete (store.state.plain || {})[g.id]; store.save(); }
+    if (bad && ui) ui.webContents.send('say', `${g.name} stopped unexpectedly. It needs an up to date graphics driver. Press Play to try again.`); if (!open.size && ui) showUi(); };
   run.on('error', () => end(true)); run.on('exit', c => { if (came && c === 0) store.state.moved[g.id] = 1; end(c !== 0 && !run.killed); }); store.save(); push(); return {};
 }
 async function play(id, code) {

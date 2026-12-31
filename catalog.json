@@ -1,17 +1,18 @@
 {
   "schema": 1,
-  "rev": 117,
+  "rev": 118,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
     "notes": [
       "Friends: see who is online and what they play, and join them with one click",
-      "Smaller updates: only what changed is downloaded"
+      "Smaller updates: only what changed is downloaded",
+      "If a graphics card cannot run a game, it starts again by itself with simpler graphics"
     ],
     "package": {
       "path": "packages/launcher-1.11.0.zip",
-      "sha256": "dd03a2886eda584439540e622dc3c5ff77c2986a68084a6d8b7f2f072ab8a9a8",
-      "size": 253983
+      "sha256": "3834585179805848a2fa5d1a6d0b14b42c81249800ea1bf10f1b9b6836042cc8",
+      "size": 254187
     }
   },
   "games": [
