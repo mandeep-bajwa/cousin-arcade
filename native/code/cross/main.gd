@@ -1,6 +1,8 @@
 extends Shell
 var field := Field.new(); var d := Shapes.new(); var ice := Shapes.new(); var st := Shapes.new(); var gd := Shapes.new(); var puffs := Puffs.new(); var snd := Jukebox.new(); var sv := -1.0; var amount := -1.0; var old_ := ColorRect.new(); var box := SubViewport.new()
 const F := { barlow500 = "res://art/font/barlow500.ttf", barlow700 = "res://art/font/barlow700.ttf", barlow800 = "res://art/font/barlow800.ttf", saira = "res://art/font/saira.ttf", vt323 = "res://art/font/vt323.ttf" }
+func keyrows() -> Array: return [["ArrowLeft", "Aim left"], ["ArrowRight", "Aim right"], ["ArrowUp", "More power"], ["ArrowDown", "Less power"], ["KeyA", "Move left"], ["KeyD", "Move right"], ["Space", "Fire"], ["Equal", "Zoom in"], ["Minus", "Zoom out"]]
+func padrows() -> Array: return [[0, "Fire, choose"], [1, "Replay, go back"], [3, "See the whole field"], [4, "Previous weapon"], [5, "Next weapon"], [6, "Move left"], [7, "Move right"], [9, "Menu"]]
 func faces() -> Dictionary: return F
 func facekey(f: String, b: int) -> String: return "vt323" if "VT323" in f else "saira" if "Saira" in f else "barlow700" if b else "barlow500"
 func scene() -> void:

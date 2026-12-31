@@ -64,7 +64,7 @@ if P: json.dump({k: [[round(q['h'], 4), round(q['r'], 4)] for q in v] for k, v i
 pieces = open(H + 'pieces.json').read()
 html = r('index.html').replace('Version 1.5', ''); html = re.sub(r'<script[\s\S]*?</script>', '', html); html = html.replace('#goals li::before{content:"";', '#goals li i{').replace('#goals li.ok::before{', '#goals li.ok i{')
 html = html.replace('.it canvas{', '.it img{')
-html = html.replace('<div class="seg" id="vG" role="group" aria-label="Graphics"></div>', '<button id="vG" style="background:var(--ink2);justify-self:start">Open graphics settings</button>')
+html = html.replace('<div class="seg" id="vG" role="group" aria-label="Graphics"></div>', '<button id="vG" style="background:var(--ink2);justify-self:start">Graphics and controls</button>')
 import sys; sys.path.insert(0, '/home/claude/godot/games-js'); import pc
 html = cut(html, '<p id="touchnote">', '<section class="mode"><h2>Online', '<div class="modes9">'); html = swap(html, '<div class="row"><button id="bHelp">', '</div><div class="row"><button id="bHelp">')
 main = swap(main, '<b></b><i></i><em hidden></em>`; ', '<b></b><i></i><em hidden></em><u>${d.n}</u>`; ')

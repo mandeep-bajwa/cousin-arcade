@@ -46,7 +46,7 @@ $('repS').onclick = () => report('send'); $('repC').onclick = () => report('copy
 /* arrow keys walk the shelf, Enter plays */
 $('shelf').onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d && e.key !== 'Enter') return; e.preventDefault(); if (!d) return go(); const L = listed(), i = L.findIndex(g => g.id === sel), g = L[(i + d + L.length) % L.length]; sel = g.id; draw(); [...$('shelf').children].find(b => b.dataset.id === sel).focus(); arcade.seen(sel); };
 const compare = (a, b) => { if (!a) return; for (const g of b.games) { const o = a.games.find(x => x.id === g.id); if (o && o.installed && g.installed && o.installed !== g.installed) say(`${g.name} updated to ${g.version}`); } };
-arcade.onSay(say); arcade.onView(v => { compare(V, v); V = v; draw(); }); arcade.view().then(v => { V = v; draw(); });
+arcade.onSay(say); arcade.onView(v => { compare(V, v); V = v; draw(); if (typeof Pals !== 'undefined') Pals.view(); }); arcade.view().then(v => { V = v; draw(); if (typeof Pals !== 'undefined') Pals.draw(); });
 
 /* Rajah watches the pointer, and likes being petted */
 const look = document.querySelector('.r-look'); addEventListener('mousemove', e => { const r = $('dogF').getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - 70, d = Math.hypot(x, y) || 1, k = Math.min(3.4, d / 40); look.style.translate = `${x / d * k}px ${y / d * k * .8}px`; });

@@ -1,10 +1,12 @@
 class_name Shell extends Node3D
 ## What every game with its own web page shares: start, screens, mouse and keys, graphics settings, tests. A game fills in faces(), scene(), told() and frame().
-var host := Host.new(); var ui := UIKit.new(); var gfx := Gfx.new(); var cam := Camera3D.new(); var page := Page.new(); var ticks := 0; var cost: Array = []; var open_ := false; var steps: Array = []; var shots: Array = []; var part := [0, 0, 0]; var padn := 0; var look := {}; var scripts := []; var after_ := []
+var host := Host.new(); var ui := UIKit.new(); var gfx := Gfx.new(); var cam := Camera3D.new(); var page := Page.new(); var ticks := 0; var keys := Keys.new(); var cost: Array = []; var open_ := false; var steps: Array = []; var shots: Array = []; var part := [0, 0, 0]; var padn := 0; var look := {}; var scripts := []; var after_ := []
 func arg(n: String) -> String:
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--" + n + "="): return a.substr(n.length() + 3)
 	return ""
 func faces() -> Dictionary: return {}
+func keyrows() -> Array: return []
+func padrows() -> Array: return []
 func facekey(_f: String, b: int) -> String: return faces().keys()[1 if b else 0]
 func scene() -> void: pass
 func ready_() -> void: pass
@@ -13,12 +15,12 @@ func frame(_f: Array, _dt: float) -> void: pass
 func _ready() -> void:
 	if DisplayServer.get_name() == "headless": get_window().size = Vector2i(1920, 1080)
 	get_tree().auto_accept_quit = false; var t0 := Time.get_ticks_msec(); add_child(host); add_child(page); add_child(ui); host.ui = ui; ui.host = host; ui.layer = 20; host.command.connect(act); add_child(cam); cam.current = true; ui.look.merge(look, true)
-	host.boot(["res://core/canvas.js", "res://core/dom.js"]); gfx.still = true; add_child(gfx); gfx.start(host); Mats.gl = gfx.gl; scene(); page.key = facekey; host.more(scripts); page.start(host, faces()); host.js("page", [FileAccess.get_file_as_string("res://js/page.html.txt")]); host.js("setup", [arg("name"), arg("room")]); host.more(after_); ready_()
+	host.boot(["res://core/canvas.js", "res://core/dom.js"]); gfx.still = true; add_child(gfx); gfx.start(host); keys.start(host, keyrows(), padrows()); Mats.gl = gfx.gl; scene(); page.key = facekey; host.more(scripts); page.start(host, faces()); host.js("page", [FileAccess.get_file_as_string("res://js/page.html.txt")]); host.js("setup", [arg("name"), arg("room")]); host.more(after_); ready_()
 	if arg("js"): host.js("hook", JSON.parse_string("[" + arg("js") + "]")); host.take()
 	if arg("do"): steps = JSON.parse_string(FileAccess.get_file_as_string(arg("do")))
 	if arg("shot"): shots = Array(arg("shot").split(","))
 	if testing(): drawing(false)
-	print("built in ", Time.get_ticks_msec() - t0, " ms"); if arg("tab") == "gfx": settings()
+	print("built in ", Time.get_ticks_msec() - t0, " ms"); if arg("tab"): keys.tab = arg("tab"); settings()
 func testing() -> bool: return arg("shot") != "" or "--laps" in OS.get_cmdline_user_args()
 func act(c: Array) -> void:
 	if page.act(c): return
@@ -27,12 +29,18 @@ func act(c: Array) -> void:
 		"meter": gfx.fps.visible = not gfx.fps.visible
 		_: told(c)
 func settings() -> void:
-	open_ = true; ui.show_layer("settings", { t = "layer", shade = "#000000a0", block = 1, z = 25, k = [{ t = "abs", at = "c", k = [{ t = "card", pad = 34, k = [{ t = "col", gap = 18, k = [{ t = "h2", text = "Graphics and window" }, { t = "scroll", id = "setsc", w = 1180, h = minf(680.0, get_viewport().get_visible_rect().size.y - 240.0), k = [{ t = "col", gap = 13, k = gfx.page(settings) }] }, { t = "btn", text = "Done", kind = "main", id = "sdone", own = "start", w = 200, on = close_set }] }] }] }] })
-func close_set() -> void: open_ = false; ui.show_layer("settings", null)
+	open_ = true; keys.sheet(ui, gfx, "#000000a0", settings, close_set)
+func close_set() -> void: open_ = false; keys.ask = ""; ui.show_layer("settings", null)
 func _input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_F11: gfx.s.window = 0 if int(gfx.s.window) else 1; gfx.save(); gfx.window(); return
 	if e is InputEventKey and e.pressed and e.keycode == KEY_F3: gfx.fps.visible = not gfx.fps.visible; return
-	if open_: if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE: close_set(); get_viewport().set_input_as_handled()
+	if open_: if keys.hears(e): get_viewport().set_input_as_handled(); return
+		if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE: close_set(); get_viewport().set_input_as_handled()
+		return
+	if e is InputEventKey and not get_viewport().gui_get_focus_owner() is LineEdit:
+		var q := keys.turn(e as InputEventKey)
+		if q == null: get_viewport().set_input_as_handled(); return
+		if page.feed(q): get_viewport().set_input_as_handled()
 		return
 	if page.feed(e): get_viewport().set_input_as_handled()
 func _notification(w: int) -> void:
@@ -41,7 +49,7 @@ func _notification(w: int) -> void:
 		host.take(); host.poll(); host.leave()
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and host.vm and not testing(): host.js("blurred", [])
 func pads() -> void:
-	var L := []; for d in Input.get_connected_joypads(): var B := []; for b: int in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, -4, -5, JOY_BUTTON_BACK, JOY_BUTTON_START, JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]: B.append(1 if (Input.is_joy_button_pressed(d, b) if b >= 0 else Input.get_joy_axis(d, -b) > .4) else 0)
+	var L := []; for d in Input.get_connected_joypads(): var B := keys.buttons(d).map(func(v: float) -> int: return 1 if v > .4 else 0)
 		L.append([B, Input.get_joy_axis(d, 0), Input.get_joy_axis(d, 1), Input.get_joy_axis(d, 2), Input.get_joy_axis(d, 3)])
 	if L.size() or padn: padn = L.size(); host.js("setpads", L)
 func _process(dt: float) -> void:

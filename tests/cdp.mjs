@@ -15,7 +15,7 @@ class Page {
   async shot(n) { try { const r = await this.send('Page.captureScreenshot', { format: 'jpeg', quality: 70 }); fs.writeFileSync(path.join(out, n + '.jpg'), Buffer.from(r.data, 'base64')); } catch (e) { console.log('   (no picture: ' + e.message + ')'); } }
   async close() { try { await this.ev(`Event.prototype.preventDefault=()=>{}`); await this.send('Page.close'); } catch { } }
 }
-let port = 9400;
+let port = 9400 + (Date.now() / 1000 % 500 | 0) * 8;
 export class Launcher {
   constructor(exe, name, { dir, args = [], pre = [], env = {} } = {}) { this.exe = exe; this.name = name; this.dir = dir || fs.mkdtempSync(path.join(os.tmpdir(), 'arcade-' + name + '-')); this.args = args; this.pre = pre; this.env = env; }
   async start() {

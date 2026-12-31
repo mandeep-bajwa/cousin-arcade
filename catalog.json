@@ -1,16 +1,17 @@
 {
   "schema": 1,
-  "rev": 110,
+  "rev": 117,
   "launcher": {
-    "version": "1.10.0",
+    "version": "1.11.0",
     "shell": 1,
     "notes": [
-      "Report a problem: tell us what went wrong, and the version, computer and recent errors are filled in for you"
+      "Friends: see who is online and what they play, and join them with one click",
+      "Smaller updates: only what changed is downloaded"
     ],
     "package": {
-      "path": "packages/launcher-1.10.0.zip",
-      "sha256": "bfb5e37638994df52c15a9e149740b3af75c0e35c098d4b45b4caeca19e03757",
-      "size": 223551
+      "path": "packages/launcher-1.11.0.zip",
+      "sha256": "dd03a2886eda584439540e622dc3c5ff77c2986a68084a6d8b7f2f072ab8a9a8",
+      "size": 253983
     }
   },
   "games": [
@@ -32,7 +33,7 @@
         "path": "art/cousin-crossfire-next.jpg",
         "sha256": "c78c4f625ca9d941d1323eb51145e4455ca1e7b676d2cb803cc79d280b08c84b"
       },
-      "version": "1.2",
+      "version": "1.3",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -52,13 +53,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cousin-crossfire-next-1.2.zip",
-        "sha256": "553a8467d278ca734db5694bbba74f5a02b171989a9a2580b4292edde2d8b099",
-        "size": 6142540
+        "path": "packages/cousin-crossfire-next-1.3.zip",
+        "sha256": "a49ba28109cbe99f1625e51ed98ada67d83fbe4bf65d254f83ff9fabdfb58cf3",
+        "size": 6152309
       },
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.3",
+          "date": "2026-12-31",
+          "items": [
+            "Change your keys and controller buttons: Graphics and controls, then Controls. Joining a game that has already started now lets you watch, and puts you in the rematch."
+          ]
+        },
         {
           "version": "1.2",
           "date": "2026-12-30",
@@ -107,7 +115,7 @@
         "path": "art/cinderwake-next.jpg",
         "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
       },
-      "version": "1.2",
+      "version": "1.3",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -125,13 +133,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cinderwake-next-1.2.zip",
-        "sha256": "ab089a2c76913fb97a9ad6fd214db9e4f5cbadfbb4451c8f402ad18599b68b3b",
-        "size": 6534579
+        "path": "packages/cinderwake-next-1.3.zip",
+        "sha256": "1386ee9000799a415ebdb459b2fa5abe92b62b157642390268db554c2eb072ae",
+        "size": 6547028
       },
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.3",
+          "date": "2026-12-31",
+          "items": [
+            "Change your keys and controller buttons: Graphics and controls, then Controls. Friends who come in during an online battle can watch it and play in the next one."
+          ]
+        },
         {
           "version": "1.2",
           "date": "2026-12-30",
@@ -180,7 +195,7 @@
         "path": "art/rubber-regime-next.jpg",
         "sha256": "fe4926f053f62c1655c635e6925ba7ef2b64beb9d41cab5d5ce31a7182bc12d2"
       },
-      "version": "1.2",
+      "version": "1.3",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -200,13 +215,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/rubber-regime-next-1.2.zip",
-        "sha256": "a5b1ce3b8a1d13ebe6247fa38c2b1a8cb8c5cddd67ddabd57cef4741e211e1cf",
-        "size": 6300843
+        "path": "packages/rubber-regime-next-1.3.zip",
+        "sha256": "451a3b444db4405f996afa3f89368ef559dd823adfb53bfd038e9f0f27814cfb",
+        "size": 6312862
       },
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.3",
+          "date": "2026-12-31",
+          "items": [
+            "Change your keys and controller buttons: Graphics and controls, then Controls."
+          ]
+        },
         {
           "version": "1.2",
           "date": "2026-12-30",
@@ -255,7 +277,7 @@
         "path": "art/thawbreakers-next.jpg",
         "sha256": "8dc0821c0b5536d100ebceb64315f8206ac6ca63fcca35f9d5a88ab93f206e19"
       },
-      "version": "1.2",
+      "version": "1.3",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -273,13 +295,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/thawbreakers-next-1.2.zip",
-        "sha256": "fae87a4dce330179d9811d26df7d990d50cadb1283f5b28908afc8a35f70b167",
-        "size": 6114385
+        "path": "packages/thawbreakers-next-1.3.zip",
+        "sha256": "f60d65d5d94119597ff4d86325ca29f53d60da753a382fe574182b748aa5d056",
+        "size": 6125596
       },
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.3",
+          "date": "2026-12-31",
+          "items": [
+            "Change your keys and controller buttons: Graphics and controls, then Controls. If you come in during a round you are told that you are watching until the next one."
+          ]
+        },
         {
           "version": "1.2",
           "date": "2026-12-30",
@@ -323,7 +352,7 @@
         "path": "art/sukhu-speedway-next.jpg",
         "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
       },
-      "version": "1.3",
+      "version": "1.4",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -346,13 +375,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/sukhu-speedway-next-1.3.zip",
-        "sha256": "3f084061d95f2dbe70fd6ac694460bccd557bef42b97ac20c17d2e7ee4432f36",
-        "size": 6260868
+        "path": "packages/sukhu-speedway-next-1.4.zip",
+        "sha256": "47dce0fd1e9a9db20110fa81e27e3ca2a54bc4d3880063d6e1019640d4e82a5d",
+        "size": 6268467
       },
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.4",
+          "date": "2026-12-31",
+          "items": [
+            "Late to a race? Watch it through the other drivers' eyes until the next one starts. You can also change your controller buttons: Settings, Controls."
+          ]
+        },
         {
           "version": "1.3",
           "date": "2026-12-30",

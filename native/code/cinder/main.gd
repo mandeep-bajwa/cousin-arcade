@@ -1,6 +1,7 @@
 extends Shell
 var field := Harrow.new(); var snd := Voices.new(); var amount := -1.0; var lush := -1.0; var name_ := {}
 const F := { saira400 = "res://art/font/saira400.ttf", saira600 = "res://art/font/saira600.ttf", cond600 = "res://art/font/sairac600.ttf", cond800 = "res://art/font/sairac800.ttf" }
+func keyrows() -> Array: return [["KeyW", "Up, forward"], ["KeyS", "Down, back"], ["KeyA", "Left"], ["KeyD", "Right"], ["KeyV", "Take control of a unit, swap"], ["KeyC", "Leave the unit"], ["Space", "Last alert. In a unit: fire"], ["KeyQ", "Attack move. In a unit: previous unit"], ["KeyE", "Whole army. In a unit: next unit"], ["KeyX", "Stop"], ["KeyZ", "Hold"], ["KeyF", "Patrol. In a unit: special"], ["KeyG", "Dig in or burrow"], ["KeyR", "Repair"], ["Delete", "Sell"], ["KeyH", "Go to your base"], ["KeyB", "AI commander"], ["KeyT", "Signals to your allies"], ["KeyP", "Pause"]]
 func faces() -> Dictionary: return F
 func facekey(f: String, b: int) -> String: return ("cond800" if b else "cond600") if "Condensed" in f else "saira600" if b else "saira400"
 func scene() -> void:

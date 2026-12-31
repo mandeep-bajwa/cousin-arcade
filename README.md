@@ -59,6 +59,14 @@ The player's name is kept by the launcher and written into each game before it s
 
 Big files (scanned surfaces, models, skies, sound) live in packs that are downloaded once and shared between versions. `tools/art/` fetches and converts them, `tools/art/packs.json` lists the packs and which games use them, and `node tools/pack.mjs <art folder>` puts them in the launcher. A game must still run without its art. All of it is CC0; see CREDITS.txt inside the packs.
 
+## Friends
+
+The friends list lives in `launcher/ui/friends.js`. Launchers talk straight to each other and find each other through the public PeerJS service that the games use as well, so there is no server and no account. Two friends share a secret that is made when a request is accepted, and each has to prove that it knows it before it is told anything. Games write the room they are in to a small file (`--status=`), which the launcher passes on. `tests/friends.mjs` tries it all with two launchers.
+
+## Art in layers
+
+`tools/ship-native.mjs` only packs the art that is new or different since the last version and adds it as one more layer, so a small change is a small download. `--whole 1` packs everything afresh.
+
 ## Thanks
 
 Some of the music in Sukhu Speedway was given to everyone (CC0) on OpenGameArt: "reggae" by Pro Sensory, "Tribal" by Of Far Different Nature, "Midnight Drive" by congusbongus, "Space City" by MintoDog and "Underwater" by Cleyton Kauffman.

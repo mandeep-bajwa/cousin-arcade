@@ -65,6 +65,19 @@ g = swap(g, "['view', 'Battlefield', 'New 3D,Classic'], ", ''); g = swap(g, "['q
 g = cut(g, "const met9 = {", 'function frame(now) {', "const met9 = { c: 0, a: 0 }, meter9 = () => { };\n")
 g = swap(g, "const cv = $('field'), cx" if "const cv = $('field'), cx" in g else "cv = $('field'), cx = cv.getContext('2d')", "cv = $('field'); for (const k of ['field', 'hud3', 'gMap', 'mini']) $(k).live = 2; const cx = cv.getContext('2d')")
 g = swap(g, "for (const id of ['setB', 'setB2']) $(id).onclick", "$('gfxB9').onclick = () => { sfx('click'); tell9('graphics'); }; for (const id of ['setB', 'setB2']) $(id).onclick")
+# watching a battle that is already running
+g = swap(g, "dial({ t: 'join', c,", "dial({ t: 'join', w9: 1, c,")
+g = swap(g, "const seat = spot.s; if (own[seat] === undefined) return false;", "const seat = spot.s; if (own[seat] === undefined && !m.w9) return false;")
+g = swap(g, "net = { meta: m, seat,", "net = { w9: m.w9 ? 1 : 0, meta: m, seat,")
+g = swap(g, "const { own, names: nm, seat } = net, me = own[seat],", "const { own, names: nm, seat } = net, me = net.w9 ? Math.max(0, m.A.findIndex(a => a.ss.length)) : own[seat],")
+g = swap(g, "vis = visP[G.me]; G.exp = G.exps[G.me]; fx = [];", "if (net && net.w9) { vis = new Uint8Array(N * N).fill(1); G.exp = new Array(N * N).fill(1); } else { vis = visP[G.me]; G.exp = G.exps[G.me]; } fx = [];")
+g = swap(g, "function cmd(c) { if (!playing) return;", "function cmd(c) { if (!playing || (net && net.w9)) return;")
+g = swap(g, "function goal() { ", "function goal() { if (net && net.w9) return 'You are watching. The next battle has a place for you'; ")
+g = swap(g, "function finish(v, why) { ", "function finish(v, why) { const see9 = net && net.w9; if (see9 && !v) { v = 'The battle is over'; why = G.p.slice(0, G.np).map((p, i) => G.out[p.team] ? '' : G.names[i]).filter(Boolean).join(' and ') + ' won. You are in the next one.'; } ")
+g = swap(g, "function keepRoom(k) { try { if (G.over) return;", "function keepRoom(k) { try { if (G.over || (net && net.w9)) return;")
+g = swap(g, "document.body.className = 'play f' + mine().f;", "document.body.className = 'play f' + mine().f + (net && net.w9 ? ' see9' : '');")
+g = swap(g, "const down = () => { if (link !== L) return;", "const down = () => { if (link !== L) return; if (net && net.w9 && playing) { hang(); spot = null; rview = null; endNet('No result', 'The connection to the room was lost.'); return; }")
+g = swap(g, "say((c.ty === 3 && m.ps.length > 1 ?", "if (net.w9) say('You are watching. The next battle has a place for you'); else say((c.ty === 3 && m.ps.length > 1 ?")
 # plants and small stones follow the graphics settings
 g = swap(g, "K4.L.forEach((q, i) => { if (s &&", "K4.L.forEach((q, i) => { if (s && i % 20 >= lush9 * 20) return; if (s &&"); g = swap(g, "for (const q of b.L) { if (off[q[2]] || B[q[2]]) continue;", "for (const q of b.L) { if (b.i9++ % 20 >= lush9 * 20 || off[q[2]] || B[q[2]]) continue;"); g = swap(g, "b.n = 0; const all = V4.dive && wide9();", "b.n = b.i9 = 0; const all = V4.dive && wide9();"); g = swap(g, "let fx9 = 1;", "let fx9 = 1; globalThis.lush = v => { lush9 = v; if (V4) { V4.at = null; V4.foK = ''; } };"); g = swap(g, "let fr9 = 1;", "let fr9 = 1, lush9 = 1;")
 # the painted ground is only needed for the small map now
@@ -79,6 +92,17 @@ i = g.index("g.sc.activeCamera = g.cam; E9.en.beginFrame();"); j = g.index('E9.a
 g = swap(g, "const g = GX, r = cv.getBoundingClientRect()", "const g = GX, r = cv.getBoundingClientRect()") if "const g = GX, r = cv.getBoundingClientRect()" in g else g
 art = {'mean': json.load(open('/home/claude/godot/rubber/art/tex/mean.json')) if os.path.exists('/home/claude/godot/rubber/art/tex/mean.json') else {}, 'rocks': json.load(open(S + 'art/mesh/rocks.json'))}
 room = open(S + 'room.js').read()
+# somebody who comes in during a battle gets everything that happened so far and watches; the next battle has a place for them
+room = swap(room, 'if (r.st === "play" && !r.gal) return say(', 'const see9 = r.st === "play" && !r.gal && m.w9 === 1 && !r.fresh && r.turn < KEEP - 50; if (r.st === "play" && !r.gal && !see9) return say(')
+room = swap(room, """        sit(r);
+        return;
+      }
+      if (m.t === "back") {""", """        sit(r);
+        if (see9) { const q = con.p; q.w9 = 1; put(q, { ...r.meta, w9: 1 }); put(q, since(r, 0)); }
+        return;
+      }
+      if (m.t === "back") {""")
+room = swap(room, 'function go(r) {', 'function go(r) {\n    for (const p of r.ps) p.w9 = 0;')
 open(O + 'pre.js.txt', 'w').write(me('pre.js') + room.replace('var LOCALROOM =', 'globalThis.LOCALROOM =', 1) + '\nglobalThis.ART9 = ' + json.dumps(art, separators=(',', ':')) + '; globalThis.THUMB9 = ' + json.dumps(Image.open(next(p for p in ('/home/claude/godot/cinder/art/pic/thumb0.png', '/home/claude/cousin-arcade/native/kit/need/thumb0.png') if os.path.exists(p))).size) + ';')
 # a computer has a mouse, a keyboard and a wide screen
 import sys; sys.path.insert(0, '/home/claude/godot/games-js'); import pc
@@ -94,7 +118,7 @@ g = swap(g, "$('lobRoom').hidden = !v;", "$('lobRoom').hidden = !v; $('lobby').c
 open(O + 'game.js.txt', 'w').write("(()=>{'use strict';\n" + g + '\n' + me('hooks.js') + '\n})();')
 h = re.sub(r'<script[\s\S]*?</script>', '', page); h = re.sub(r'<link[^>]*>', '', h)
 h += '<style>input[type=range]{accent-color:#f4b93c}</style>'
-h = swap(h, '<div id="optL"', '<button id="gfxB9" style="width:100%;margin:0 0 10px">Graphics and window</button><div id="optL"')
+h = swap(h, '<div id="optL"', '<button id="gfxB9" style="width:100%;margin:0 0 10px">Graphics and controls</button><div id="optL"')
 h = h.replace('</style>', '@media(min-width:900px){.front5 #log{top:176px!important}}</style>', 1) if False else h + '<style>@media(min-width:900px){.front5 #log{top:176px}}</style>'
 def two(h, a, m, z): i = h.index(a); j = h.index(m, i); k = h.index(z, j); return h[:i] + '<div class="cols9"><div>' + h[i:j] + '</div><div>' + h[j:k] + '</div></div>' + h[k:]
 h = two(h, '<h3>Your army</h3>', '<h3>Map</h3>', '<div class="foot"><button data-close="setup">'); h = two(h, '<ul id="goals" class="goals">', '<h3>How to play</h3>', '</div></section>\n<section id="end"')

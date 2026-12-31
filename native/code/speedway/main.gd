@@ -8,7 +8,7 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false; var t0 := Time.get_ticks_msec(); add_child(host); add_child(ui); host.ui = ui; ui.host = host; host.command.connect(act); add_child(snd); add_child(cam); cam.far = 3500; cam.near = .12; cam.current = true; ui.layer = 10
 	ui.look.merge({ font = "res://art/font/sofia.ttf", head = "res://art/font/bagel.ttf", ink = Color("#fff6df"), dim = Color(.8, .9, .84, .85), main = Color("#ff4f8b"), card = Color(.024, .13, .1, .9), btn = Color(.06, .357, .235, .95), on = Color("#ffd23f"), on_ink = Color("#06281f"), size = 25 }, true)
 	ui.clicked.connect(func() -> void: snd.play("click")); ui.more = extra; var L := CanvasLayer.new(); L.layer = 5; add_child(L); red = ColorRect.new(); red.set_anchors_preset(Control.PRESET_FULL_RECT); red.mouse_filter = Control.MOUSE_FILTER_IGNORE; var m := ShaderMaterial.new(); m.shader = Mats.shader("red", "shader_type canvas_item; uniform float d; uniform float w; void fragment() { vec2 q = UV - .5; float r = dot(q, q); COLOR = vec4(vec3(.75, .04, .08), d * smoothstep(.12, .55, r) * .75); COLOR.a = max(COLOR.a, 0.0); }"); red.material = m; red.visible = false; L.add_child(red)
-	host.boot(["res://js/app.js.txt"]); gfx.ui_base = 1.0; add_child(gfx); gfx.start(host); gfx.changed.connect(func() -> void: host.js("amount", [gfx.v.fx])); S = host.js("getSet"); snd.levels(S.vol, S.mus); print("boot ", Time.get_ticks_msec() - t0, " ms"); gifn = JSON.parse_string(FileAccess.get_file_as_string("res://art/gif/gifs.json"))
+	host.boot(["res://js/app.js.txt"]); gfx.ui_base = 1.0; add_child(gfx); gfx.start(host); keys.start(host, [], [[7, "Speed up"], [6, "Slow down, reverse"], [0, "Jump"], [1, "Handbrake, drift"], [2, "Missile"], [3, "Special weapon"], [5, "Machine gun"], [4, "Look back"]]); gfx.changed.connect(func() -> void: host.js("amount", [gfx.v.fx])); S = host.js("getSet"); snd.levels(S.vol, S.mus); print("boot ", Time.get_ticks_msec() - t0, " ms"); gifn = JSON.parse_string(FileAccess.get_file_as_string("res://art/gif/gifs.json"))
 	host.js("amount", [gfx.v.fx]); host.js("startup", [arg("name"), arg("room")]); host.take(); test = { "laps": "--laps" in OS.get_cmdline_user_args(), "shot": arg("shot"), "js": arg("js") }
 	if arg("do"): steps = JSON.parse_string(FileAccess.get_file_as_string(arg("do")))
 	if test.js: host.js("T", JSON.parse_string("[" + test.js + "]"))
@@ -24,6 +24,7 @@ func act(c: Array) -> void:
 		"world": begin(c[1])
 		"unworld": if race: race.queue_free(); race = null
 			red.visible = false; snd.engines([], 1.0)
+		"watch": if race: race.me = int(c[1])
 		"view": S.view = c[1]
 		"settings": settings()
 		"focus": (func() -> void: if ui.ids.has(c[1]) and is_instance_valid(ui.ids[c[1]]): ui.ids[c[1]].grab_focus()).call_deferred()
@@ -135,10 +136,11 @@ func bubble(c: Array) -> void:
 	n.position.y = 4.4; r.add_child(n); bubbles.append([n, 4.5])
 
 # ----- keys, controllers, settings -----
+var keys := Keys.new()
 func pad() -> Variant:
 	var L := Input.get_connected_joypads(); if L.is_empty(): return null
-	var d: int = L[0]; var b := 0; for i in 15: if Input.is_joy_button_pressed(d, i): b |= 1 << i
-	return { x = Input.get_joy_axis(d, JOY_AXIS_LEFT_X), rx = Input.get_joy_axis(d, JOY_AXIS_RIGHT_X), lt = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_LEFT), rt = Input.get_joy_axis(d, JOY_AXIS_TRIGGER_RIGHT), b = b }
+	var d: int = L[0]; var B := keys.buttons(d); var b := 0; for i in 16: if B[i] > .4 and Keys.JOY[i] >= 0: b |= 1 << int(Keys.JOY[i])
+	return { x = Input.get_joy_axis(d, JOY_AXIS_LEFT_X), rx = Input.get_joy_axis(d, JOY_AXIS_RIGHT_X), lt = B[6], rt = B[7], b = b }
 func _input(e: InputEvent) -> void:
 	if not e is InputEventKey or e.echo: return
 	var c: int = e.physical_keycode if e.physical_keycode else e.keycode; var n := OS.get_keycode_string(c)
@@ -155,7 +157,7 @@ func _input(e: InputEvent) -> void:
 	host.js("key", [n, e.pressed]); host.take()
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST: host.leave()
-func close_set() -> void: ui.show_layer("settings", null); host.js("settingsClosed"); host.take()
+func close_set() -> void: keys.ask = ""; ui.show_layer("settings", null); host.js("settingsClosed"); host.take()
 func settings() -> void:
 	S = host.js("getSet"); if race: race.S = S
 	var put_ := func(k: String, v: Variant) -> void: host.js("setSet", [k, v]); S[k] = v; if race: race.S = S
@@ -167,7 +169,8 @@ func settings() -> void:
 	else:
 		L = [{ t = "row", gap = 8, k = [{ t = "btn", text = "Arrow keys", id = "la", small = true, on = func() -> void: host.js("layout", [0]); settings() }, { t = "btn", text = "WASD", id = "lw", small = true, on = func() -> void: host.js("layout", [1]); settings() }] }]
 		for a: Array in S.keys: L.append(gfx.line(a[1], "", { t = "btn", small = true, w = 190, id = "k" + a[0], text = "Press a key" if wait_key == a[0] else a[2], pressed = wait_key == a[0], on = func() -> void: wait_key = a[0]; settings() }))
-		L.append({ t = "p", w = 760, dim = true, size = 20, text = "Controller: right trigger speeds up, left trigger slows down, A jump, B handbrake, X missile, Y special weapon, right shoulder machine gun, right stick aims, left shoulder looks back." })
+		L += keys.padrows(gfx, settings); if keys.bown.size(): L.append({ t = "btn", small = true, text = "Back to the usual buttons", id = "cusual", w = 330, on = func() -> void: keys.usual(); settings() })
+		L.append({ t = "p", w = 760, dim = true, size = 20, text = "On a controller the left stick steers and the right stick aims." })
 	ui.show_layer("settings", { t = "layer", shade = "#04120d99", block = 1, z = 25, focus = "tab" + tab, k = [{ t = "abs", at = "c", k = [{ t = "card", pad = 34, k = [{ t = "col", gap = 18, k = [{ t = "row", k = [{ t = "h2", text = "Settings", grow = 1 }, tabs], gap = 30 }, { t = "scroll", id = "setsc" + tab, w = 1180, h = minf(660.0, get_viewport().get_visible_rect().size.y - 240.0), k = [{ t = "col", gap = 13, k = L }] }, { t = "btn", text = "Done", kind = "main", id = "sdone", own = "start", w = 200, on = close_set }] }] }] }] })
 
 # ----- tests -----

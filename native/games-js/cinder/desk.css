@@ -14,3 +14,5 @@ button{font-size:16px}.sheet{padding:24px}.sheet>div{padding:26px 32px;width:min
 #what{font-size:16px}#acts button{padding:6px 14px}#tabs button{font-size:15px;min-height:44px}.make b{font-size:14px}.make small{font-size:12.5px}#log p{font-size:15.5px}#talk span,#coach p{font-size:17px}#talk,#coach{max-width:620px}
 #squads button{width:60px;min-height:54px}#squads small{font-size:12.5px}#keyH{font-size:16px}#dInfo{font-size:15px;width:320px}#dInfo b{font-size:20px}#dTop{width:168px}#bSp{width:84px;height:84px;font-size:15px}
 #gPan p{font-size:16px}#gLog p{font-size:15.5px}#gTop b{font-size:20px}#gTop div{font-size:14px}#gShI{width:min(680px,100%)}
+
+.see9 #yard,.see9 #acts,.see9 #sigB,.see9 #aideB{display:none!important}

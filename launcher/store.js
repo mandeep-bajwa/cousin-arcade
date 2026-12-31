@@ -86,6 +86,7 @@ class Store extends EventEmitter {
   // Take a file from what came with the launcher when it is the right one, otherwise download it, and check it either way.
   async bytes(a, limit, onPart) {
     try { const b = await fsp.readFile(path.join(this.seed, a.path)); if (sha(b) === a.sha256) return b; } catch { }
+    if (a.files) try { const b = await this.get(path.basename(a.path), onPart, limit, cfg.files); if (sha(b) === a.sha256) return b; } catch { }
     const b = await this.get(a.path + '?v=' + a.sha256.slice(0, 12), onPart, limit); if (sha(b) !== a.sha256) throw new Error('The download was damaged'); return b;
   }
   install(id) {

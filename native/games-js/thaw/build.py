@@ -5,12 +5,13 @@ r = lambda n: re.sub(r'(?m)^if \(typeof module.*$', '', open(S + n + '.js').read
 def swap(s, a, b): assert a in s, a[:90]; return s.replace(a, b)
 m = r('main'); m = m[:m.index('// F3 shows how fast')]; m = swap(m, "const local = ['localhost', '127.0.0.1'].includes(location.hostname);", 'const local = false;'); m = swap(m, "const hc = location.hash.slice(1).toUpperCase();", "const hc = String((globalThis.START || {}).room || '').toUpperCase();")
 m = swap(m, "last = performance.now(); requestAnimationFrame(loop);", "if (globalThis.START && START.name) { $('name').value = START.name; if (/^[A-Z]{5}$/.test(hc)) join(hc); } last = performance.now(); requestAnimationFrame(loop);")
+m = swap(m, "meta = m.m; setWorld(meta); }", "meta = m.m; setWorld(meta); if (m.late) setTimeout(() => { if (w && role === 'client' && !w.P.some(p => p.slot === mySlot)) toast('You are watching. You play in the next round.', 9000); }, 1500); }")
 m = swap(m, "$('phow').onclick =", "for (const q of ['bgfx', 'pgfx']) $(q).onclick = () => { Snd.play('ui'); cmd('graphics'); }; $('phow').onclick =")
 import sys; sys.path.insert(0, '/home/claude/godot/games-js'); import pc; m = pc.words(m)
 open(O + 'pre.js.txt', 'w').write(me('pre.js')); open(O + 'game.js.txt', 'w').write("(()=>{'use strict';\n" + '\n'.join([r('sim'), r('levels'), r('campaign'), me('audio3.js'), me('draw3.js'), r('save'), m, me('hooks.js')]) + '\n})();')
 h = open(S + 'shell.html').read(); h = h.replace('/*SCRIPTS*/', ''); h = re.sub(r'<script[\s\S]*?</script>', '', h)
 def after(s, id, b): i = s.index('id="%s"' % id); i = s.index('</button>', i) + 9; return s[:i] + b + s[i:]
-h = after(h, 'bhow', '<button id="bgfx" class="quiet" style="flex:0 0 auto">Graphics</button>'); h = after(h, 'phow', '<button id="pgfx">Graphics</button>'); h = h.replace("text-transform:uppercase;letter-spacing:.2em", "text-transform:uppercase;letter-spacing:.1em")
+h = after(h, 'bhow', '<button id="bgfx" class="quiet" style="flex:0 0 auto">Graphics and controls</button>'); h = after(h, 'phow', '<button id="pgfx">Graphics and controls</button>'); h = h.replace("text-transform:uppercase;letter-spacing:.2em", "text-transform:uppercase;letter-spacing:.1em")
 # a computer has a wide screen, a mouse and a keyboard
 def cut(s, a, z, b): i = s.index(a); j = s.index(z, i); return s[:i] + b + s[j:]
 def grab(s, a, z): i = s.index(a); return s[i:s.index(z, i) + len(z)]

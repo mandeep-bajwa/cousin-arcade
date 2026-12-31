@@ -44,6 +44,12 @@ jobs:
         shell: bash
         env: { OUT: 'shots', SIMPLE: '1' }
         run: node tests/shelf.mjs "$LOCALAPPDATA/Programs/Cousin Arcade/Cousin Arcade.exe"
+      - name: Two launchers become friends
+        shell: bash
+        timeout-minutes: 12
+        continue-on-error: true # it needs the public connection service
+        env: { OUT: 'shots' }
+        run: node tests/friends.mjs "$LOCALAPPDATA/Programs/Cousin Arcade/Cousin Arcade.exe"
       - name: The old shortcut has the new name
         shell: pwsh
         run: |

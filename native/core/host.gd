@@ -10,6 +10,7 @@ func boot(files: Array, prefix := "") -> void:
 		if a.begins_with("--broker="): broker = a.substr(9)
 		if a.begins_with("--save="): save_file = a.substr(7)
 		if a.begins_with("--name="): js_name = a.substr(7)
+		if a.begins_with("--status="): status_file = a.substr(9)
 	if FileAccess.file_exists(save_file): var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_file)); if j is Dictionary: saves = j
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--import=") and FileAccess.file_exists(a.substr(9)):
@@ -51,6 +52,7 @@ func act(c: Array) -> void:
 		_: command.emit(c)
 ## Out for good. A connection that is still closing must not keep the program alive: a small watchman ends it after two seconds.
 func leave() -> void:
+	status(true)
 	flush(); for n: int in rtc.keys(): if not rtc[n].dead: rtc[n].p.close()
 	for n: int in ws.keys(): ws[n].s.close()
 	vm.floats("!")
@@ -60,7 +62,21 @@ func flush() -> void:
 	dirty = 0.0; var f := FileAccess.open(save_file + ".new", FileAccess.WRITE); if f: f.store_string(JSON.stringify(saves)); f.close(); DirAccess.rename_absolute(ProjectSettings.globalize_path(save_file + ".new"), ProjectSettings.globalize_path(save_file))
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST and dirty > 0.0: flush()
+## The launcher shows friends which room you are in: the room code, how many are there, and whether a match is running.
+var status_file := ""
+var status_at := 0.0
+var status_was := "-"
+func status(gone := false) -> void:
+	if status_file == "": return
+	var o: Variant = null if gone else js("where9")
+	var s := JSON.stringify(o) if o is Dictionary else "{}"
+	if s == status_was: return
+	status_was = s
+	var f := FileAccess.open(status_file, FileAccess.WRITE)
+	if f: f.store_string(s); f.close()
 func step(dt: float) -> void:
+	status_at -= dt
+	if status_at < 0.0 and status_file != "": status_at = 1.5; status()
 	clock(); poll(); take(); if dirty > 0.0: dirty -= dt; if dirty <= 0.0: flush()
 
 # ----- online -----

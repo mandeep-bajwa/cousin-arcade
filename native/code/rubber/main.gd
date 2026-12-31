@@ -1,5 +1,7 @@
 extends Node3D
-var host := Host.new(); var ui := UIKit.new(); var gfx := Gfx.new(); var snd := Sound.new(); var cam := Camera3D.new(); var page := Page.new(); var ground := Ground.new(); var stat := Shapes.new(); var live := Shapes.new(); var statv := -1.0; var ticks := 0; var F: Array = []; var cost: Array = []; var open_ := false; var steps: Array = []; var said := 0.0; var shots: Array = []; var part := [0, 0, 0, 0]; var puffs := Puffs.new(); var flash := OmniLight3D.new()
+var host := Host.new(); var ui := UIKit.new(); var gfx := Gfx.new(); var snd := Sound.new(); var cam := Camera3D.new(); var page := Page.new(); var ground := Ground.new(); var stat := Shapes.new(); var live := Shapes.new(); var statv := -1.0; var ticks := 0; var keys := Keys.new(); var F: Array = []; var cost: Array = []; var open_ := false; var steps: Array = []; var said := 0.0; var shots: Array = []; var part := [0, 0, 0, 0]; var puffs := Puffs.new(); var flash := OmniLight3D.new()
+const KEYROWS := [["KeyW", "Up, forward, speed up"], ["KeyS", "Down, back, brake"], ["KeyA", "Left"], ["KeyD", "Right"], ["KeyF", "War: enter a unit. Rumble: punch"], ["KeyR", "Headbutt or belly slam"], ["Space", "Jump. War: last alert"], ["KeyG", "Hold to grab"], ["KeyQ", "War: attack move, or turn left"], ["KeyE", "War: turn right. Highway: steal a club"], ["KeyX", "War: stop"], ["KeyZ", "War: whole army"], ["KeyH", "War: go home"], ["KeyJ", "Highway: punch. Player two: jump"], ["KeyK", "Highway: kick. Player two: punch"], ["KeyL", "Highway: steal a club. Player two: grab"], ["KeyI", "Player two: headbutt"], ["ArrowUp", "Player two: up"], ["ArrowDown", "Player two: down"], ["ArrowLeft", "Player two: left"], ["ArrowRight", "Player two: right"], ["KeyP", "Pause"]]
+const PADROWS := [[0, "Jump. Highway: gas"], [1, "Rumble: grab. Highway: brake"], [2, "Punch"], [3, "Headbutt. Highway: kick"], [5, "Grab, steal a club"], [6, "Highway: brake"], [7, "Punch. Highway: gas"], [9, "Pause"]]
 func arg(n: String) -> String:
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--" + n + "="): return a.substr(n.length() + 3)
 	return ""
@@ -7,7 +9,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless": get_window().size = Vector2i(1920, 1080)
 	get_tree().auto_accept_quit = false; var t0 := Time.get_ticks_msec(); add_child(host); add_child(page); add_child(ui); host.ui = ui; ui.host = host; ui.layer = 20; host.command.connect(act); add_child(snd); add_child(cam); cam.far = 6000; cam.near = .15; cam.current = true
 	ui.look.merge({ font = "res://art/font/rubik600.ttf", head = "res://art/font/dela.ttf", ink = Color("#fff1d6"), dim = Color(1, .945, .84, .75), main = Color("#f0432c"), card = Color("#2a1836f4"), btn = Color("#47305a"), on = Color("#ffc52e"), on_ink = Color("#2a1836"), size = 24 }, true)
-	host.boot(["res://core/canvas.js", "res://core/dom.js"]); gfx.still = true; add_child(gfx); gfx.start(host); add_child(ground); ground.start(host, gfx); gfx.bind(ground.env, ground.sun)
+	host.boot(["res://core/canvas.js", "res://core/dom.js"]); gfx.still = true; add_child(gfx); gfx.start(host); keys.start(host, KEYROWS, PADROWS); add_child(ground); ground.start(host, gfx); gfx.bind(ground.env, ground.sun)
 	for k in DirAccess.get_files_at("res://art/icon"): var n := k.trim_suffix(".import").trim_suffix(".remap"); if n.ends_with(".png"): page.pictures["icon/" + n.get_basename()] = load("res://art/icon/" + n)
 	host.more(["res://js/three.js.txt"]); page.key = func(f: String, b: int) -> String: return "dela" if "Dela" in f else "rubik700" if b else "rubik400"
 	page.start(host, { rubik400 = "res://art/font/rubik400.ttf", rubik600 = "res://art/font/rubik600.ttf", rubik700 = "res://art/font/rubik700.ttf", dela = "res://art/font/dela.ttf" }); host.js("page", [FileAccess.get_file_as_string("res://js/page.html.txt")]); host.js("setup", [arg("name"), arg("room")]); host.more(["res://js/game.js.txt"])
@@ -15,7 +17,7 @@ func _ready() -> void:
 	if arg("do"): steps = JSON.parse_string(FileAccess.get_file_as_string(arg("do")))
 	if arg("shot"): shots = Array(arg("shot").split(","))
 	if testing(): drawing(false)
-	print("built in ", Time.get_ticks_msec() - t0, " ms"); if arg("tab") == "gfx": settings()
+	print("built in ", Time.get_ticks_msec() - t0, " ms"); if arg("tab"): keys.tab = arg("tab"); settings()
 func many() -> void: host.js("setmany9", [gfx.v.fx])
 func testing() -> bool: return arg("shot") != "" or "--laps" in OS.get_cmdline_user_args()
 func act(c: Array) -> void:
@@ -34,18 +36,24 @@ func act(c: Array) -> void:
 		"graphics": settings()
 		"meter": gfx.fps.visible = not gfx.fps.visible
 func settings() -> void:
-	open_ = true; ui.show_layer("settings", { t = "layer", shade = "#2a1836aa", block = 1, z = 25, k = [{ t = "abs", at = "c", k = [{ t = "card", pad = 34, k = [{ t = "col", gap = 18, k = [{ t = "h2", text = "Graphics and window" }, { t = "scroll", id = "setsc", w = 1180, h = minf(680.0, get_viewport().get_visible_rect().size.y - 240.0), k = [{ t = "col", gap = 13, k = gfx.page(settings) }] }, { t = "btn", text = "Done", kind = "main", id = "sdone", own = "start", w = 200, on = close_set }] }] }] }] })
-func close_set() -> void: open_ = false; ui.show_layer("settings", null)
+	open_ = true; keys.sheet(ui, gfx, "#2a1836aa", settings, close_set)
+func close_set() -> void: open_ = false; keys.ask = ""; ui.show_layer("settings", null)
 func _input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_F11: gfx.s.window = 0 if int(gfx.s.window) else 1; gfx.save(); gfx.window(); return
-	if open_: if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE: close_set(); get_viewport().set_input_as_handled()
+	if open_: if keys.hears(e): get_viewport().set_input_as_handled(); return
+		if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE: close_set(); get_viewport().set_input_as_handled()
+		return
+	if e is InputEventKey and not get_viewport().gui_get_focus_owner() is LineEdit:
+		var q := keys.turn(e as InputEventKey)
+		if q == null: get_viewport().set_input_as_handled(); return
+		if page.feed(q): get_viewport().set_input_as_handled()
 		return
 	if page.feed(e): get_viewport().set_input_as_handled()
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST: host.leave()
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and host.vm and not testing(): host.js("blurred", [])
 func pads() -> void:
-	var L := []; for d in Input.get_connected_joypads(): var B := []; for b: int in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, -4, -5, JOY_BUTTON_BACK, JOY_BUTTON_START, JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]: B.append(1 if (Input.is_joy_button_pressed(d, b) if b >= 0 else Input.get_joy_axis(d, -b) > .4) else 0)
+	var L := []; for d in Input.get_connected_joypads(): var B := keys.buttons(d).map(func(v: float) -> int: return 1 if v > .4 else 0)
 		L.append([B, Input.get_joy_axis(d, 0), Input.get_joy_axis(d, 1), Input.get_joy_axis(d, 2), Input.get_joy_axis(d, 3)])
 	if L.size() or part[3]: part[3] = L.size(); host.js("setpads", L)
 func _process(dt: float) -> void:

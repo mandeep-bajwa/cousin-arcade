@@ -47,7 +47,7 @@ function menu() {
 /* ----- the launcher window ----- */
 function showUi() {
   if (!app.isReady()) return; if (ui) { if (ui.isMinimized()) ui.restore(); ui.show(); return ui.focus(); }
-  const S = store.state, area = screen.getPrimaryDisplay().workAreaSize, size = S.size || {}; ui = new BrowserWindow({ width: Math.max(900, Math.min(size.w || 1180, area.width)), height: Math.max(600, Math.min(size.h || 760, area.height)), minWidth: 900, minHeight: 600, title: "Rajah's Arcade", backgroundColor: '#0d4a50', show: false, icon: MAC ? undefined : path.join(__dirname, 'icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, spellcheck: false } });
+  const S = store.state, area = screen.getPrimaryDisplay().workAreaSize, size = S.size || {}; ui = new BrowserWindow({ width: Math.max(900, Math.min(size.w || 1180, area.width)), height: Math.max(600, Math.min(size.h || 760, area.height)), minWidth: 900, minHeight: 600, title: "Rajah's Arcade", backgroundColor: '#0d4a50', show: false, icon: MAC ? undefined : path.join(__dirname, 'icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, spellcheck: false, backgroundThrottling: false } });
   ui.once('ready-to-show', () => ui.show());  ui.on('closed', () => ui = null); ui.on('close', () => { if (!ui.isMaximized()) { const [w, h] = ui.getSize(); S.size = { w, h }; store.save(); } });
   // The first time a new launcher opens, say so.
   ui.webContents.once('did-finish-load', () => { if (S.ran ? ARCADE.newer(ARCADE.version, S.ran) : ARCADE.version !== ARCADE.builtIn) setTimeout(() => ui && ui.webContents.send('say', `Launcher updated to ${ARCADE.version}`), 700); if (S.ran !== ARCADE.version) { S.ran = ARCADE.version; store.save(); } });
@@ -83,6 +83,18 @@ on('report', (id, text, how) => {
   if (how === 'copy') { require('electron').clipboard.writeText(r.title + '\n\n' + r.body); return { said: 'Copied. Paste it into a message to Mandeep.' }; } shell.openExternal(r.url); return { said: 'Your browser has the report. Press Create there to send it.' };
 });
 on('get-launcher', () => { if (!store.next) return shell.openExternal(cfg.downloads); if (open.size) return { error: 'Close your game first, then restart the launcher.' }; app.relaunch(); app.exit(0); });
+
+/* ----- friends ----- */
+// The launcher window does the talking (ui/friends.js). Here is what has to be kept, and what the player is doing right now.
+const LET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', okPal = /^[A-HJ-NP-Z2-9]{8}$/, codes = l => [...new Set((Array.isArray(l) ? l : []).filter(c => okPal.test(c)))];
+function friends() { const F = store.state.friends ||= {}; if (!okPal.test(F.id || '')) { F.id = Array.from(require('crypto').randomBytes(8), b => LET[b & 31]).join(''); store.save(); } F.list ||= []; F.sent ||= []; F.no ||= []; return F; }
+on('friends', () => ({ ...friends(), doing }));
+on('friends-save', o => { const F = friends(); F.list = (Array.isArray(o.list) ? o.list : []).filter(p => p && okPal.test(p.id) && /^[0-9a-f]{64}$/.test(p.key)).slice(0, 60).map(p => ({ id: p.id, name: cleanName(p.name), key: p.key })); F.sent = codes(o.sent).slice(0, 60); F.no = codes(o.no).slice(-100); F.hide = o.hide ? 1 : 0; store.save(); });
+on('copy', t => { require('electron').clipboard.writeText(String(t).slice(0, 200)); });
+let doing = null; setInterval(() => {
+  let d = null; for (const [id, w] of open) { if (w.isDestroyed()) continue; d = { g: id }; const g = store.game(id); if (g && g.native) try { const s = JSON.parse(fs.readFileSync(path.join(store.dir, id + '.room'), 'utf8')); if (typeof s.c === 'string' && /^[A-Z0-9]{4,6}$/.test(s.c)) d = { g: id, c: s.c, n: s.n | 0, live: !!s.live }; } catch { } }
+  if (JSON.stringify(d) !== JSON.stringify(doing)) { doing = d; if (ui) ui.webContents.send('doing', d); }
+}, 1500);
 
 /* ----- invites ----- */
 // Accepts a room link from any of the games, a cousinarcade:// link, or a bare code for the game being looked at.
@@ -136,7 +148,8 @@ async function native(g, code) {
   const N = g.native[process.platform], i = store.state.installed[g.id], root = store.folder(g.id, i.sha256), exe = path.join(root, 'game' + (process.platform === 'win32' ? '.exe' : '')), from = path.join(store.packDir(store.cat.packs[N.engine]), N.exe.replace('{arch}', process.arch));
   try { if (!fs.existsSync(exe) || fs.statSync(exe).size !== fs.statSync(from).size) { fs.rmSync(exe, { force: true }); try { fs.linkSync(from, exe); } catch { fs.copyFileSync(from, exe); } if (process.platform !== 'win32') fs.chmodSync(exe, 0o755); } } catch { return { error: 'The game could not be made ready. Remove it, then get it again.' }; }
   const art = store.packs(g).map(p => store.packDir(p)).flatMap(d => fs.readdirSync(d).filter(f => f.endsWith('.zip')).map(f => path.join(d, f))), log = path.join(store.dir, g.id + '.log');
-  const came = await heritage(g), run = require('child_process').spawn(exe, ['--log-file', log, '--', ...(came ? ['--import=' + came] : []), '--art=' + art.join('|'), '--name=' + (store.state.settings.name || ''), ...(code ? ['--room=' + code] : []), ...(process.env.ARCADE_TEST_ARGS && !app.isPackaged ? process.env.ARCADE_TEST_ARGS.split(' ') : [])], { cwd: root, stdio: 'ignore' });
+  try { fs.rmSync(path.join(store.dir, g.id + '.room'), { force: true }); } catch { }
+  const came = await heritage(g), run = require('child_process').spawn(exe, ['--log-file', log, '--', ...(came ? ['--import=' + came] : []), '--art=' + art.join('|'), '--name=' + (store.state.settings.name || ''), '--status=' + path.join(store.dir, g.id + '.room'), ...(code ? ['--room=' + code] : []), ...(process.env.ARCADE_TEST_ARGS && !app.isPackaged ? process.env.ARCADE_TEST_ARGS.split(' ') : [])], { cwd: root, stdio: 'ignore' });
   // Enough of a window for the rest of the launcher to treat it like the other games.
   const awake = powerSaveBlocker.start('prevent-display-sleep'), t0 = Date.now(), st = store.state.stats[g.id] ||= {}; st.last = t0; let gone = false; open.set(g.id, { isMinimized: () => false, focus() { }, restore() { }, isDestroyed: () => gone, destroy: () => run.kill(), webContents: null });
   const end = bad => { if (gone) return; gone = true; powerSaveBlocker.stop(awake); st.ms = (st.ms || 0) + Date.now() - t0; open.delete(g.id); store.save(); push(); if (bad && ui) ui.webContents.send('say', `${g.name} stopped unexpectedly. It needs an up to date graphics driver. Press Play to try again.`); if (!open.size && ui) showUi(); };

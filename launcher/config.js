@@ -9,5 +9,7 @@ module.exports = {
   invites: 'https://mandeep-bajwa.github.io/rajahs-arcade/',
   // Where each game keeps the player's name, so it only has to be typed once. A new game can say so itself with "nameKey" in catalog.json.
   names: { 'cousin-crossfire': { key: 'cs-nick', json: true, max: 12 }, cinderwake: { key: 'cinderwake.nick', max: 14 }, 'rubber-regime': { key: 'rr-name', max: 12 }, thawbreakers: { key: 'thaw.name', json: true, max: 14 }, 'sukhu-speedway': { key: 'ss-name', json: true, max: 14 } },
+  // Big files can also wait at this address (a release named "files"); the catalogue says which ones do. The repository stays as the second place to look.
+  files: test ? test + 'files/' : 'https://github.com/mandeep-bajwa/rajahs-arcade/releases/download/files/',
   downloads: 'https://github.com/mandeep-bajwa/rajahs-arcade/releases/latest'
 };

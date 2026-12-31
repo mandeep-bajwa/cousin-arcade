@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Rajah's Arcade</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' file: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' file: data:; connect-src https://0.peerjs.com wss://0.peerjs.com">
 <link rel="stylesheet" href="style.css"></head>
 <body>
 <aside>
@@ -23,6 +23,10 @@
 <main id="stage">
   <div id="art"></div>
   <button id="launcherUp" hidden></button>
+  <section id="pals" aria-label="Friends"><header><h2>Friends</h2><span id="palN" role="status"></span></header><div id="palL"></div>
+    <button id="palA" aria-expanded="false" aria-controls="palF">Add a friend</button>
+    <form id="palF" hidden><label for="palC">Their friend code</label><div><input id="palC" placeholder="ABCD-2345" maxlength="12" autocomplete="off" spellcheck="false"><button>Add</button></div><p id="palE" role="alert"></p>
+      <p>Your code is <b id="palMe"></b> <button type="button" id="palY">Copy</button></p><label class="tick"><input type="checkbox" id="palH"> Appear offline</label></form></section>
   <section id="card">
     <h2 id="name"></h2><p id="tag"></p>
     <div id="act"><button id="play"></button><span id="state" role="status"></span></div>
@@ -36,5 +40,5 @@
   <p>Your version, computer type, graphics card and recent game errors are added. Reports are public on GitHub, under your GitHub username, so leave out anything private.</p><p id="repE" role="alert"></p>
   <div class="go"><button type="button" id="repS">Send with GitHub</button><button type="button" id="repC">Copy instead</button><button type="button" id="repX">Cancel</button></div><p>Sending needs a free GitHub account. Without one, copy the report and message it to Mandeep.</p></form></dialog>
 <div id="toast" role="alert" hidden></div>
-<script src="app.js"></script>
+<script src="peerjs.min.js"></script><script src="app.js"></script><script src="friends.js"></script>
 </body></html>

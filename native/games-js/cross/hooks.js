@@ -3,3 +3,4 @@ globalThis.hook=(f,...a)=>{const F={solo:(n=4,map='crater',o={},kinds)=>{play('l
  name:n=>{$('nick').value=n},host:()=>{tab(true);$('host').click()},join:c=>{tab(true);$('code').value=c;$('codeGo').click()},code:()=>tdoc?tdoc.path.split('/')[1]:null,start:()=>$('begin').click(),ready:()=>{const b=$('shopGo');b.click()},players:()=>table?people(table).map(p=>p[1].name):[],click:id=>$(id).click(),demo:()=>1,
  info:()=>S?{mode,map:S.map,n:S.n,round:S.round,phase:S.phase,turn:S.turn,anim:!!anim,P:S.players.map(p=>[p.name,p.x,p.hp,p.sugar])}:{mode},ev:s=>{const r=eval(s);return r===undefined?null:r}};return F[f](...a)};
 globalThis.blurred=()=>{};
+globalThis.where9=()=>tdoc&&table&&NET?{c:tdoc.path.split('/')[1],n:people(table).length,live:table.status!=='lobby'}:null;
