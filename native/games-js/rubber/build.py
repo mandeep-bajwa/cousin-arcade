@@ -43,12 +43,7 @@ core = core[:i] + '''const snd = {
 };
 
 ''' + core[j:]
-war = r('js/war.js'); war = swap(war, 'const tex = canvasTex(3072, 2280, (c, w, h) => {', "const tex = canvasTex(768, 570, (c, w, h) => { c.scale(.25, .25); w = 3072; h = 2280; "); war = swap(war, 'this.mapImg = tex.image;', "tex.paint = 'war'; this.mapImg = tex.image;") if 'this.mapImg = tex.image;' in war else war
-# the paint name has to be there before the mesh is handed over
-war = swap(war, "const uv = g.attributes.uv;", "tex.paint = 'war'; const uv = g.attributes.uv;")
-war = swap(war, "ground: (x, z) => land(x, z) ? 0 : VOID,", "top: 0, ground: (x, z) => land(x, z) ? 0 : VOID,")
-i = war.index('f = new Float64Array(GW * GH).fill(1e9)'); j = war.index('this.flows.set(goal, f); return f;'); war = war[:i] + 'f = new Float64Array(GW * GH); rflow(goal, GW, GH, this.block, this.near, f); ' + war[j:]
-i = war.index("c.fillStyle = '#1597a5'; c.fillRect(0, 0, w, h);"); j = war.index("c.fillStyle = '#b9793f'; for (const n of this.nodes)"); war = war[:i] + 'if (!this.mapPic) { const cv = this.mapPic = document.createElement("canvas"), C = c; cv.width = w; cv.height = h; c = cv.getContext("2d"); ' + war[i:j] + 'c = C; } c.drawImage(this.mapPic, 0, 0, w, h); ' + war[j:]
+war = me('maps.js') + me('war.js') # the launcher's own war: more islands, four armies, more units
 road = r('js/road.js'); i = road.index('const tx = canvasTex('); j = road.index('tx.wrapT = THREE.RepeatWrapping;', i); road = road[:i] + "const tx = { paint: 'road' + this.route }; " + road[j + len('tx.wrapT = THREE.RepeatWrapping;'):]
 main = r('js/main.js'); main = cut(main, 'const shots = () => {', 'const GOALS', "const shots = () => { for (const k of [...BK, ...UK]) cmd('shot', k); };\n")
 main = cut(main, 'const pickSet = ', '{ const slide', "const pickSet = () => { [...$('vK').children].forEach((b, i) => b.setAttribute('aria-pressed', i === (SET.shake ? 0 : 1))); };\n")
@@ -59,12 +54,45 @@ main = swap(main, '`https://mandeep-bajwa.github.io/rajahs-arcade/#rubber-regime
 main = swap(main, "try { G.boot(); In.init(); applyGfx(); Menu.show(); Art.load(); shots(); if (!window.NOLOOP) requestAnimationFrame(tick); } catch (e) {", "try { G.boot(); In.init(); applyGfx(); Menu.show(); shots(); snd.vol(); { const st = globalThis.START; if (st && st.room) { $('onC').value = st.room; if (st.name) { $('onN').value = st.name; $('onJ').click(); } } } requestAnimationFrame(tick); } catch (e) {")
 main = swap(main, '<canvas width="144" height="100"></canvas>', '<img src="icon/' + "${k}" + '">'); main = re.sub(r"cmd\('shot', k\)", '0', main)
 rum = swap(r('js/rumble.js'), 'new Ring({ ground:', 'new Ring({ top: 0, ground:'); net = r('js/net.js')
+# rooms: who can play the new rules, and which army everybody gets
+net = swap(net, "name: this.clean(name), cid: this.cid() }", "name: this.clean(name), cid: this.cid(), r9: 14 }")
+net = swap(net, "cid: m.cid, conn: c,", "cid: m.cid, r9: m.r9 || 0, conn: c,")
+net = swap(net, "if (this.live && G.mode && !G.mode.demo && !G.mode.done) this.begin(p, this.live, G.mode.joined(p)); return; }", "const W = Menu.saved || G.mode; if (this.live && W instanceof War && W.r9 && !p.r9) { this.say(null, `${p.name} has an older version and waits for the next match`); return; } if (this.live && G.mode && !G.mode.demo && !G.mode.done) this.begin(p, this.live, G.mode.joined(p)); return; }")
+net = swap(net, "if (p.tm === tm && p.conn) this.raw(p, JSON.stringify(m)); },", "if ((p.ar === undefined ? p.tm : p.ar) === tm && p.conn) this.raw(p, JSON.stringify(m)); },")
+net = swap(net, "tm: p.tm })), kind: this.kind, o: [opt.diff, opt.arena, opt.route]", "tm: p.tm, r9: p.slot ? p.r9 : 14 })), kind: this.kind, o: [opt.diff, opt.arena, opt.route, opt.map, opt.sides]")
+net = swap(net, "return M.exec(p.slot, p.tm, m.c);", "return M.exec(p.slot, M.arm(p), m.c);")
+net = swap(net, "o: { ...o, tm: p.tm } }));", "o: { ...o, tm: k === 'war' && o.n > 2 ? p.ar : p.tm } }));")
+net = swap(net, "most: Math.max(...[0, 1].map(t => this.players.filter(p => p.tm === t).length)) }; }", "...Menu.rules(this.players) }; if (!o.r9 && (opt.map || opt.sides)) this.say(null, 'Someone has an older version, so this is the classic war on Splash Island'); for (const s of [0, 1]) this.players.filter(p => p.tm === s).forEach((p, i) => p.ar = o.n > 2 ? s + i % 2 * 2 : s); o.most = Math.max(...[0, 1, 2, 3].map(t => this.players.filter(p => p.ar === t).length)); }")
+net = swap(net, "Menu.play(k, { ...o, slot: 0, tm: this.tm });", "Menu.play(k, { ...o, slot: 0, tm: k === 'war' ? this.players[0].ar : this.tm });")
+net = swap(net, "for (const p of this.players) if (p.conn) this.begin(p, 'war', w.joined(p));", "for (const p of this.players) if (p.conn && (p.r9 || !w.r9)) this.begin(p, 'war', w.joined(p));")
+net = swap(net, "const o = H ? [opt.diff, opt.arena, opt.route] :", "const o = H ? [opt.diff, opt.arena, opt.route, opt.map, opt.sides] :")
+net = swap(net, "for (const [i, id] of ['lDiff', 'lAr', 'lRd'].entries()) [...$(id).children]", "for (const id of ['lMap', 'lSide']) $(id).hidden = kd !== 0; const cl = Net.players.some(p => p.slot && !p.r9) || !H && Net.o && Net.o[3] === undefined; for (const [i, id] of [[0, 'lDiff'], [1, 'lAr'], [2, 'lRd'], [3, 'lMap'], [4, 'lSide']]) [...$(id).children]")
+net = swap(net, "(kd === 0 ? (vs ?", "(kd === 0 ? (cl ? 'Someone here has an older version of the game, so the war is the classic one on Splash Island. ' : `${MAPS[o[4] && !o[3] ? 1 : o[3] || 0].n}. `) + (o[4] && !cl ? 'Two against two. Everyone gets a base of their own, and the computer runs the bases nobody takes. Switch sides to play against each other. ' + (Net.players.length > 4 ? 'With more than four of you, some share a base.' : '') : vs ?")
+net = swap(net, "Switch someone to the Plums for a cousin war.')", "Switch someone to the Plums for a cousin war.')")
 P = json.load(open('/tmp/rubM.json')) if os.path.exists('/tmp/rubM.json') else None
 if P: json.dump({k: [[round(q['h'], 4), round(q['r'], 4)] for q in v] for k, v in P.items()}, open(H + 'pieces.json', 'w'))
 pieces = open(H + 'pieces.json').read()
+main = swap(main, "let opt = { diff: 0, humans: 1, arena: 0, route: 0 };", "let opt = { diff: 0, humans: 1, arena: 0, route: 0, map: 0, sides: 0 };")
+main = swap(main, "const Menu = {\n", '''const Menu = {
+  /* what kind of war: older games in the room only know the first island and the first six units */
+  rules(pl) { if (pl && pl.some(p => p.slot && !p.r9)) return { map: 0, n: 2, r9: 0 }; return { map: opt.sides && MAPS[opt.map].at.length < 4 ? 1 : opt.map, n: opt.sides ? 4 : 2, r9: 14 }; },
+''')
+main = swap(main, "Menu.play('war', { diff: opt.diff });", "Menu.play('war', { diff: opt.diff, ...Menu.rules() });")
+main = swap(main, "this.last = ['war', { diff: w.diff }]", "this.last = ['war', w.opts()]")
+main = swap(main, "const w = this.saved; for (const tm of [0, 1]) {", "const w = this.saved; for (const tm of w.N) {")
+main = swap(main, "(Net.players.find(p => p.slot === e.q.pid) || {}).tm === tm)", "w.arm(Net.players.find(p => p.slot === e.q.pid) || {}) === tm)")
+main = swap(main, "Net.finale(p => p.tm === tm, b ?", "Net.finale(p => w.arm(p) === tm, b ?")
+main = swap(main, "seg('sPl',", "const mapNote = () => { $('mpT').textContent = opt.sides && MAPS[opt.map].at.length < 4 ? `${MAPS[opt.map].n} has no room for four bases, so this will be played on ${MAPS[1].n}.` : MAPS[opt.map].t; }; seg('sMap', MAPS.map(m => m.n), 'map', mapNote); seg('sSide', ['1 v 1', '2 v 2, computers fill in'], 'sides', mapNote); seg('sPl',")
+main = swap(main, "mkSeg('lRd', ROADS.map(d => d.n), 'route');", "mkSeg('lRd', ROADS.map(d => d.n), 'route'); mkSeg('lMap', MAPS.map(m => m.n), 'map'); mkSeg('lSide', ['1 v 1', '2 v 2'], 'sides');")
+main = swap(main, "/ r.width * 132 - 66, z = (e.clientY - r.top) / r.height * 100 - 50,", "/ r.width * (2 * HX + 8) - HX - 4, z = (e.clientY - r.top) / r.height * (2 * HZ + 8) - HZ - 4,")
+main = swap(main, "`${army} of 46`", "`${army} of ${w.cap}`"); main = swap(main, "army > 45 ? 'full'", "army >= w.cap ? 'full'")
+main = swap(main, "for (const k of UK) { const b = $('b-' + k), d = UT[k],", "for (const k of UK) { const b = $('b-' + k), d = UT[k]; b.hidden = !w.UK.includes(k); if (b.hidden) continue; const")
+main = swap(main, "const k = w.ctrl.k, t = k === 'tnk' ?", "const k = w.ctrl.k, t = k === 'blp' ? '<kbd>WASD</kbd> fly, over water too<br><kbd>Left click</kbd> drop an anvil' : k === 'dzr' ? '<kbd>WASD</kbd> drive, push people off the edge<br><kbd>Left click</kbd> charge' : k === 'cat' ? '<kbd>WASD</kbd> drive, mouse aims<br><kbd>Left click</kbd> fling, always the same distance' : k === 'pop' ? '<kbd>WASD</kbd> run, <kbd>Space</kbd> jump<br><kbd>Left click</kbd> burst' : k === 'med' || k === 'fix' ? `<kbd>WASD</kbd> move, <kbd>Left click</kbd> punch<br><kbd>R</kbd> ${k === 'med' ? 'heal' : 'mend'} everything close by` : k === 'tnk' ?")
 html = r('index.html').replace('Version 1.5', ''); html = re.sub(r'<script[\s\S]*?</script>', '', html); html = html.replace('#goals li::before{content:"";', '#goals li i{').replace('#goals li.ok::before{', '#goals li.ok i{')
 html = html.replace('.it canvas{', '.it img{')
 html = html.replace('<div class="seg" id="vG" role="group" aria-label="Graphics"></div>', '<button id="vG" style="background:var(--ink2);justify-self:start">Graphics and controls</button>')
+html = swap(html, '<div class="seg" id="sDiff" role="group" aria-label="Difficulty"></div>', '<div class="two9"><div class="seg" id="sDiff" role="group" aria-label="Difficulty"></div><div class="seg" id="sSide" role="group" aria-label="Sides"></div></div><div class="seg" id="sMap" role="group" aria-label="Island"></div><p id="mpT"></p>')
+html = re.sub(r'(<div[^>]*id="lDiff"[^>]*></div>)', r'\1<div class="seg" id="lSide" role="group" aria-label="Sides"></div><div class="seg" id="lMap" role="group" aria-label="Island"></div>', html)
 import sys; sys.path.insert(0, '/home/claude/godot/games-js'); import pc
 html = cut(html, '<p id="touchnote">', '<section class="mode"><h2>Online', '<div class="modes9">'); html = swap(html, '<div class="row"><button id="bHelp">', '</div><div class="row"><button id="bHelp">')
 main = swap(main, '<b></b><i></i><em hidden></em>`; ', '<b></b><i></i><em hidden></em><u>${d.n}</u>`; ')

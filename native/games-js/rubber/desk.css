@@ -6,3 +6,9 @@
 #war{width:264px}.it{font-size:13.5px}#goals{font-size:15px;max-width:300px}#selbar,#fpk{font-size:15px}
 #war{width:300px}.it{min-height:86px}.it img{height:46px}.it u{display:block;text-decoration:none;font-size:12px;line-height:1.1;padding:4px 2px 0;white-space:nowrap}.it b{padding:1px 0 4px;font-size:13.5px;color:var(--yel)}.it.rdy b{color:var(--ink)}@media(max-height:840px){.it{min-height:70px}.it img{height:38px}}
 @media(max-height:840px){#mm{width:62%}.it{min-height:80px}.it img{height:38px}#raid,#fist{min-height:34px}}
+/* the war has the most to choose from, so its card is the wide one */
+#menu>div{width:min(100%,1240px)}.modes9{grid-template-columns:2fr 3fr}.two9{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 26px}#mpT{grid-column:1/-1;margin-top:6px}
+@media(max-height:940px){#menu h1{font-size:64px}#menu .lead{margin:12px 0;font-size:17px;padding:7px 14px}.mode{padding:12px 18px}#menu .row{margin-top:12px}}
+/* twelve kinds of troops: four in a row */
+#war{width:340px}#war .grid{grid-template-columns:repeat(4,minmax(0,1fr));flex-shrink:0}.it u{font-size:11.5px}#war>*{flex-shrink:0}
+@media(max-height:940px){#mm{width:46%;align-self:center}.it{min-height:76px}.it img{height:38px}}
