@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 130,
+  "rev": 132,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -231,7 +231,7 @@
         "path": "art/rubber-regime-next.jpg",
         "sha256": "fe4926f053f62c1655c635e6925ba7ef2b64beb9d41cab5d5ce31a7182bc12d2"
       },
-      "version": "1.5",
+      "version": "1.6",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -248,17 +248,28 @@
         "rubber-regime-next-art3",
         "rubber-regime-next-art4",
         "rubber-regime-next-art5",
+        "rubber-regime-next-art6",
         "godot-win",
         "godot-mac"
       ],
       "package": {
-        "path": "packages/rubber-regime-next-1.5.zip",
-        "sha256": "bd9db2822a8a25f3c057cfb76ad2829eed0fbc0a75655a919240d80b3592ec26",
-        "size": 6328222
+        "path": "packages/rubber-regime-next-1.6.zip",
+        "sha256": "701ae82d56eaafc0f2445d0917b8dbb3223d27a501526420aae1f433dc8479f3",
+        "size": 6337116
       },
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.6",
+          "date": "2027-01-01",
+          "items": [
+            "Every building is rebuilt in detail: a domed headquarters, a boiler with its chimney and coal, a gym under a dumb-bell, a garage with a rolling door, a lattice slap tower and a silo that opens",
+            "The Pudding tank is now a real pudding with sauce and a cherry, and the dozer, catapult, blimp and motor bikes are new too, on the highway as well",
+            "New explosions: fire that curls up and turns into smoke",
+            "New pictures on all the building and vehicle buttons"
+          ]
+        },
         {
           "version": "1.5",
           "date": "2026-12-31",
@@ -1207,6 +1218,12 @@
       "path": "packages/native-cinderwake-next-art3-77e950d0.zip",
       "sha256": "77e950d0b2a3e1307a36e9cf8f3db04ff013350f20bf66e0b438690234d0aae9",
       "size": 18120137,
+      "native": 1
+    },
+    "rubber-regime-next-art6": {
+      "path": "packages/native-rubber-regime-next-art6-5f74fca6.zip",
+      "sha256": "5f74fca6ff1ea59c61ae0bf62c3a78dc622daa00bed757d39ce37a2f6f089332",
+      "size": 5246690,
       "native": 1
     }
   }

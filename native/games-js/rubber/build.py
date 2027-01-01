@@ -54,6 +54,7 @@ main = swap(main, '`https://mandeep-bajwa.github.io/rajahs-arcade/#rubber-regime
 main = swap(main, "try { G.boot(); In.init(); applyGfx(); Menu.show(); Art.load(); shots(); if (!window.NOLOOP) requestAnimationFrame(tick); } catch (e) {", "try { G.boot(); In.init(); applyGfx(); Menu.show(); shots(); snd.vol(); { const st = globalThis.START; if (st && st.room) { $('onC').value = st.room; if (st.name) { $('onN').value = st.name; $('onJ').click(); } } } requestAnimationFrame(tick); } catch (e) {")
 main = swap(main, '<canvas width="144" height="100"></canvas>', '<img src="icon/' + "${k}" + '">'); main = re.sub(r"cmd\('shot', k\)", '0', main)
 rum = swap(r('js/rumble.js'), 'new Ring({ ground:', 'new Ring({ top: 0, ground:'); net = r('js/net.js')
+i = core.index('function drawBike('); j = core.index('\n}\n', i) + 3; core = core[:i] + me('bike.js') + core[j:]
 # rooms: who can play the new rules, and which army everybody gets
 net = swap(net, "name: this.clean(name), cid: this.cid() }", "name: this.clean(name), cid: this.cid(), r9: 14 }")
 net = swap(net, "cid: m.cid, conn: c,", "cid: m.cid, r9: m.r9 || 0, conn: c,")

@@ -40,8 +40,8 @@ let many9 = 1; globalThis.setmany9 = v => { many9 = v; }; const R9 = (a, b) => a
 const cloud9 = (x, y, z, vx, vy, vz, r, col, life, kind) => { const hot = col === 0xffe08a || col === 0xffc52e || col === 0xff8a2b; if (kind === 3) return put9(0, x, y, z, vx, vy, vz, r * .8, r * 3.4, col, life * 1.7, col === 0xffffff ? .5 : .85, -.3, .5); put9(hot ? 1 : 0, x, y, z, vx, vy, vz, r * .8, r * (hot ? .4 : 2.3), col, life * (hot ? .9 : 1.35), hot ? 1.6 : .8, hot ? 3 : 1.2, 1.9); };
 const blast9 = (x, y, z, r) => {
   const k = Math.max(.7, Math.min(3, r / 3.2)), T = Math.PI * 2; cmd('flash', x, y + 1.2, z, k); put9(1, x, y + .5 * k, z, 0, 0, 0, 1.2 * k, 2.3 * k, 0xfff0c8, .12, 3, 0, 0);
-  for (let i = 0; i < 9 + 5 * k; i++) { const a = R9(0, T), v = R9(.5, 4.2) * k; put9(1, x + Math.cos(a) * .4 * k, y + R9(.2, 1) * k, z + Math.sin(a) * .4 * k, Math.cos(a) * v, R9(1, 5.5) * k, Math.sin(a) * v, .5 * k, R9(1.2, 2) * k, i % 3 ? 0xff9a35 : 0xffd27a, R9(.4, .85), 2.4, -1, 2.6); }
-  for (let i = 0; i < 8 + 5 * k; i++) { const a = R9(0, T), v = R9(.3, 2.2) * k; put9(0, x + Math.cos(a) * .5 * k, y + R9(.5, 1.6) * k, z + Math.sin(a) * .5 * k, Math.cos(a) * v, R9(1.2, 4) * k, Math.sin(a) * v, .6 * k, R9(1.7, 3) * k, i % 3 ? 0x37312f : 0x6b605a, R9(1.3, 2.7), .85, -.35, 1.3); }
+  cmd('blast', x, y + .7 * k, z, 2.3 + 2.5 * k, k > 1.8 ? 2 : k > 1.05 ? 1 : 0);
+  for (let i = 0; i < 3 + 2 * k; i++) { const a = R9(0, T), v = R9(.3, 1.6) * k; put9(0, x + Math.cos(a) * .5 * k, y + R9(.5, 1.6) * k, z + Math.sin(a) * .5 * k, Math.cos(a) * v, R9(1.2, 3) * k, Math.sin(a) * v, .6 * k, R9(1.7, 2.8) * k, i % 3 ? 0x4a4340 : 0x6b605a, R9(1.5, 2.7), .5, -.35, 1.3); }
   for (let i = 0; i < 12; i++) { const a = i / 12 * T + R9(-.2, .2), v = R9(5, 9) * k; put9(0, x, y + .15, z, Math.cos(a) * v, R9(.2, .9), Math.sin(a) * v, .4 * k, R9(1.1, 1.8) * k, 0xcdb48c, R9(.7, 1.3), .5, -.1, 3); }
   for (let i = 0; i < 14 + 8 * k; i++) { const a = R9(0, T), v = R9(3, 12) * Math.sqrt(k); put9(1, x, y + .4, z, Math.cos(a) * v, R9(4, 13) * Math.sqrt(k), Math.sin(a) * v, .11, .03, i % 2 ? 0xffb24a : 0xffe2a0, R9(.5, 1.1), 3, 16, .3); }
 };
