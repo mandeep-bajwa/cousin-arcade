@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 152,
+  "rev": 154,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -142,7 +142,7 @@
         "path": "art/cinderwake-next.jpg",
         "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
       },
-      "version": "1.6",
+      "version": "1.7",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -158,17 +158,29 @@
         "cinderwake-next-art2",
         "cinderwake-next-art3",
         "cinderwake-next-art4",
+        "cinderwake-next-art5",
         "godot-win",
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cinderwake-next-1.6.zip",
-        "sha256": "d60e04c4778b5812edf251213294718e8589f53b313dfcbcbfc056c8c1755d27",
-        "size": 6565313
+        "path": "packages/cinderwake-next-1.7.zip",
+        "sha256": "c26056cd9af231a1196d2c6e891715e6f71d9d551aa7e29fd1c3bffb6d7d2a8c",
+        "size": 6571246
       },
       "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.7",
+          "date": "2027-01-01",
+          "items": [
+            "Every human building and gun is remodelled, with windows, pipes, railings and lit doors",
+            "The whole Skein army is remodelled: crawlers with overlapping shell plates, scythes and walking legs, and flyers with real wings",
+            "Every Skein building is grown anew, with glowing sacs in the army's colour",
+            "Ultra is lighter on the graphics card, and far rocks no longer cost as much as near ones",
+            "New setting, Hold 60 frames a second: when the card cannot keep up, the picture is drawn a little smaller and sharpened. It is on unless you switch it off"
+          ]
+        },
         {
           "version": "1.6",
           "date": "2027-01-01",
@@ -238,13 +250,6 @@
           "date": "2026-12-27",
           "items": [
             "Now the main version. The volume sliders are full size again, and saved battles, campaign, galaxy and settings come over from the classic version."
-          ]
-        },
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Cinderwake rebuilt in a full game engine, for Windows and Mac."
           ]
         }
       ]
@@ -1324,6 +1329,12 @@
       "path": "packages/native-cinderwake-next-art4-28f109ab.zip",
       "sha256": "28f109ab4c0dcb84f7f5ff7b643f8a766e7661a902ed798b3f4ebf1d807bf596",
       "size": 2380338,
+      "native": 1
+    },
+    "cinderwake-next-art5": {
+      "path": "packages/native-cinderwake-next-art5-4855830f.zip",
+      "sha256": "4855830f44105412e1869e9dae722324782403fcd980be4ff6fcae64b5b3e488",
+      "size": 7964554,
       "native": 1
     }
   }

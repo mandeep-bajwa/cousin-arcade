@@ -28,7 +28,10 @@ func told(c: Array) -> bool:
 		"mp": if K.has(int(c[1])): for k: String in c[2]: K[int(c[1])].set_shader_parameter(k, val(c[2][k]))
 		"matx": K.erase(int(c[1]))
 		"mesh": mesh(c)
-		"meshx": if M.has(int(c[1])): M[int(c[1])].node.queue_free(); M.erase(int(c[1]))
+		"meshx":
+			if M.has(int(c[1])):
+				if M[int(c[1])].plots != null: for w: Node in M[int(c[1])].plots: w.queue_free()
+				M[int(c[1])].node.queue_free(); M.erase(int(c[1]))
 		"vis": if M.has(int(c[1])): M[int(c[1])].node.visible = c[2] > 0
 		"at": if M.has(int(c[1])): var n: Node3D = M[int(c[1])].node; n.position = Vector3(c[2], c[3], c[4]); n.rotation = Vector3(c[5], c[6], c[7]); n.scale = Vector3.ONE * float(c[8])
 		"land": var T := { phG = c[1] + "_c", phGn = c[1] + "_n", phR = c[2] + "_c", phRn = c[2] + "_n" }; land_.clear(); for k: String in T: land_[k] = Mats.tex(T[k])
@@ -54,10 +57,15 @@ func man(sk: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = shd["man"]; var f := sk & 1; for q: Array in [["posT", "pos.res"], ["norT", "nor.res"], ["alb", "alb%d.png" % f], ["orm", "orm%d.png" % f], ["nrm", "nrm%d.png" % f], ["galb", "galb.png"], ["gorm", "gorm.png"], ["gnrm", "gnrm.png"]]: m.set_shader_parameter(q[0], load("res://art/man/" + q[1]))
 	m.set_shader_parameter("gndT", bake("gnd")); var t := Color(COAT[sk % 16]).srgb_to_linear(); m.set_shader_parameter("team", Vector3(t.r, t.g, t.b)); m.set_shader_parameter("glow", Vector3(t.r, t.g, t.b) if f else Vector3(.4, .8, 1.0)); m.set_shader_parameter("dark", float(f)); coats[sk] = m; return m
 var rides := {}
+const SHELL := [["7a2230", "ff3d38"], ["1f6a40", "6dff93"], ["27457a", "4aa2ff"], ["8a4c16", "ff9a2e"], ["57267c", "c46bff"], ["8b90a0", "e4ecff"], ["1c6a6e", "3df0e6"], ["86305f", "ff72b8"]]
+static func shape(nm: PackedStringArray) -> String: # the baked model that stands in for a plain one: 1 at the end for the Skein
+	if not nm[2] in ["h", "t", "spin", "b", "g", "leg6l", "leg6r"]: return ""
+	var p := "res://art/veh/%s_%s%s.res" % [nm[1], nm[2], "1" if int(nm[0]) & 1 and nm[1] != "well" else ""]; return p if ResourceLoader.exists(p) else ""
 func veh(sk: int) -> ShaderMaterial:
 	if rides.has(sk): return rides[sk]
-	if not shd.has("veh"): shd["veh"] = sh("veh")
-	var m := ShaderMaterial.new(); m.shader = shd["veh"]; m.set_shader_parameter("gndT", bake("gnd")); var t := Color(COAT[sk % 16]).srgb_to_linear(); m.set_shader_parameter("team", Vector3(t.r, t.g, t.b)); rides[sk] = m; return m
+	var f := "skein" if sk & 1 else "veh"; if not shd.has(f): shd[f] = sh(f)
+	var m := ShaderMaterial.new(); m.shader = shd[f]; m.set_shader_parameter("gndT", bake("gnd")); var q: Array = SHELL[(sk % 16) >> 1]; var t := Color(q[0] if sk & 1 else COAT[sk % 16]).srgb_to_linear(); m.set_shader_parameter("team", Vector3(t.r, t.g, t.b)); if sk & 1: t = Color(q[1]).srgb_to_linear(); m.set_shader_parameter("glow", Vector3(t.r, t.g, t.b))
+	rides[sk] = m; return m
 static func f3(a: PackedFloat32Array) -> PackedVector3Array: return a.to_byte_array().to_vector3_array()
 ## [mesh, id, scene, material, names, corners, casts, cap, order, name, list]
 func mesh(c: Array) -> void:
@@ -70,14 +78,17 @@ func mesh(c: Array) -> void:
 			"uv", "uv9", "q9": A[Mesh.ARRAY_TEX_UV] = a.to_byte_array().to_vector2_array()
 			"c9", "dp": A[Mesh.ARRAY_CUSTOM0] = a; fl |= [0, Mesh.ARRAY_CUSTOM_R_FLOAT, 0, Mesh.ARRAY_CUSTOM_RGB_FLOAT, Mesh.ARRAY_CUSTOM_RGBA_FLOAT][a.size() / n] << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 			"mr", "g9": A[Mesh.ARRAY_CUSTOM1] = a; fl |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
-	A[Mesh.ARRAY_INDEX] = host.vm.floats(g + "ix").to_byte_array().to_int32_array(); var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, fl); var k: ShaderMaterial = K.get(int(c[3])); var o := int(c[8]); if k and o and k.render_priority != o: k.render_priority = o
+	A[Mesh.ARRAY_INDEX] = host.vm.floats(g + "ix").to_byte_array().to_int32_array(); var m := ArrayMesh.new(); var rocky := str(c[9]).begins_with("rocks")
+	if rocky: var z := ImporterMesh.new(); z.add_surface(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, null, "", fl); z.generate_lods(25, 60, []); m = z.get_mesh()
+	else: m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, fl)
+	var k: ShaderMaterial = K.get(int(c[3])); var o := int(c[8]); if k and o and k.render_priority != o: k.render_priority = o
 	var nm := str(c[9]).split("|"); if nm.size() == 3 and nm[2] == "man": m = load("res://art/man/%s%d.res" % [nm[1], int(nm[0]) & 1]); k = man(int(nm[0])); var h: ArrayMesh = m.duplicate(); h.surface_set_material(0, k); m = h
-	elif nm.size() == 3 and nm[2] in ["h", "t", "spin"] and not int(nm[0]) & 1 and ResourceLoader.exists("res://art/veh/%s_%s.res" % [nm[1], nm[2]]): m = (load("res://art/veh/%s_%s.res" % [nm[1], nm[2]]) as ArrayMesh).duplicate(); m.surface_set_material(0, veh(int(nm[0])))
+	elif nm.size() == 3 and shape(nm) != "": m = (load(shape(nm)) as ArrayMesh).duplicate(); m.surface_set_material(0, veh(int(nm[0]) if nm[1] != "well" else 0))
 	elif nm.size() == 3 and nm[2] == "hand": m = (load("res://art/man/hold_%s%d.res" % [nm[1], int(nm[0]) & 1]) as ArrayMesh).duplicate(); k = man(int(nm[0])).duplicate(); k.set_shader_parameter("still", 1.0); m.surface_set_material(0, k)
 	elif k: m.surface_set_material(0, k)
 	var q: GeometryInstance3D; var cap := int(c[7]); if cap: var r := MultiMesh.new(); r.transform_format = MultiMesh.TRANSFORM_3D; r.use_colors = true; r.use_custom_data = true; r.mesh = m; r.instance_count = cap; r.visible_instance_count = 0; var w := MultiMeshInstance3D.new(); w.multimesh = r; q = w; q.visible = false
 	else: var w := MeshInstance3D.new(); w.mesh = m; q = w
-	q.name = str(c[9]).validate_node_name() + str(id); q.custom_aabb = BIG if c[9] != "ground" else AABB(); q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if int(c[6]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; root(int(c[2])).add_child(q); M[id] = { node = q, mesh = m, cap = cap }
+	q.name = str(c[9]).validate_node_name() + str(id); q.custom_aabb = BIG if c[9] != "ground" else AABB(); q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if int(c[6]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; root(int(c[2])).add_child(q); M[id] = { node = q, mesh = m, cap = cap, plots = [] if rocky and cap else null }
 static func sh(n: String) -> Shader:
 	var s: Shader = load("res://shd/%s.gdshader" % n)
 	if not Mats.gl: return s
@@ -91,8 +102,12 @@ func frame(f: Array, _dt: float) -> void:
 	var m := int(f[0]); var V: Array = f[1]; var L: Array = f[2]; var A: Array = f[3]; var D: Array = f[6]; var sc := int(D[0]); var r: Array = f[9]
 	for i in range(1, D.size(), 4):
 		var q: Variant = M.get(int(D[i])); if q == null: continue
-		var n := int(D[i + 2]); q.node.visible = n > 0; if n == 0: continue
+		var n := int(D[i + 2]); q.node.visible = n > 0
+		if n == 0:
+			if q.plots != null: for w: Node in q.plots: w.visible = false
+			continue
 		var u: MultiMesh = (q.node as MultiMeshInstance3D).multimesh; var b := host.vm.floats("%%%d" % int(D[i + 1])); if b.size() != u.instance_count * 20: u.instance_count = b.size() / 20
+		if q.plots != null: plots(q, b, n); continue
 		u.buffer = b; u.visible_instance_count = n
 	if m != mode or we.environment != envs.get(sc): mode = m; for k: int in S: S[k].visible = k == sc
 		if m == 2: sun.remove_meta("flat"); sun.set_meta("reach", .42)
@@ -113,6 +128,20 @@ func frame(f: Array, _dt: float) -> void:
 	var w9 := int(z[4]) if m == 2 and z.size() > 4 else 0; if w9 != falls: falls = w9; if rain: rain.queue_free(); rain = null
 		if w9 > 1: rain = Rain.new(); add_child(rain); rain.start(gfx, w9 - 1, 1.0, Vector3(18, 10, 18), Vector3(3, 0, 1.2), Color(.95, .97, 1.0) if w9 == 2 else Color(4.0, 1.3, .25), .42)
 	photo()
+## Rocks lie all over the map. Sorted into plots, those out of sight are skipped and those far away are drawn plainer, in the picture and in the shadows.
+func plots(q: Dictionary, b: PackedFloat32Array, n: int) -> void:
+	var L := {}; for i in n: var k := Vector2i(floori(b[i * 20 + 3] / 13.0), floori(b[i * 20 + 11] / 13.0)); if not L.has(k): L[k] = []
+		L[k].append(i)
+	var j := 0; var R: float = q.mesh.get_aabb().size.length() * .5 + q.mesh.get_aabb().get_center().length(); q.node.visible = false
+	for k: Vector2i in L:
+		if j == q.plots.size(): var w := MultiMeshInstance3D.new(); w.multimesh = MultiMesh.new(); w.multimesh.transform_format = MultiMesh.TRANSFORM_3D; w.multimesh.use_colors = true; w.multimesh.use_custom_data = true; w.multimesh.mesh = q.mesh; w.cast_shadow = q.node.cast_shadow; q.node.get_parent().add_child(w); q.plots.append(w)
+		var w: MultiMeshInstance3D = q.plots[j]; j += 1; var I: Array = L[k]; var o := PackedFloat32Array(); var box := AABB(); var first_ := true
+		for i: int in I:
+			o.append_array(b.slice(i * 20, i * 20 + 20)); var a := i * 20; var g := R * sqrt(maxf(b[a] * b[a] + b[a + 4] * b[a + 4] + b[a + 8] * b[a + 8], maxf(b[a + 1] * b[a + 1] + b[a + 5] * b[a + 5] + b[a + 9] * b[a + 9], b[a + 2] * b[a + 2] + b[a + 6] * b[a + 6] + b[a + 10] * b[a + 10])))
+			var t := AABB(Vector3(b[a + 3], b[a + 7], b[a + 11]) - Vector3.ONE * g, Vector3.ONE * g * 2.0); box = t if first_ else box.merge(t); first_ = false
+		if w.multimesh.instance_count != I.size(): w.multimesh.instance_count = I.size()
+		w.multimesh.buffer = o; w.custom_aabb = box; w.visible = true
+	for i in range(j, q.plots.size()): q.plots[i].visible = false
 func reach(d: float) -> void:
 	sun.set_meta("flat", d); if absf(sun.directional_shadow_max_distance - d) > .5: sun.directional_shadow_max_distance = d
 ## the pictures on the buttons, one after the other
