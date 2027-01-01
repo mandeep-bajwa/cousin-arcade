@@ -78,6 +78,21 @@ g = swap(g, "function keepRoom(k) { try { if (G.over) return;", "function keepRo
 g = swap(g, "document.body.className = 'play f' + mine().f;", "document.body.className = 'play f' + mine().f + (net && net.w9 ? ' see9' : '');")
 g = swap(g, "const down = () => { if (link !== L) return;", "const down = () => { if (link !== L) return; if (net && net.w9 && playing) { hang(); spot = null; rview = null; endNet('No result', 'The connection to the room was lost.'); return; }")
 g = swap(g, "say((c.ty === 3 && m.ps.length > 1 ?", "if (net.w9) say('You are watching. The next battle has a place for you'); else say((c.ty === 3 && m.ps.length > 1 ?")
+# real soldiers: each one is somewhere in a run, a shot, a crouch or a fall, and that moment is a number the game hands over
+i = g.index("    const s = S4(3.6) * MAN[e.k][0] * (e.sc || 1), n = squad(e), a = e.path && e.mv ? e.a : e.ta,"); j = g.index("return; }", i)
+g = g[:i] + "men9(e, x, y, o, sk, al, hit); " + g[j:]
+g = swap(g, "function wreck4(e) {", me('men9.js') + "function wreck4(e) {")
+g = swap(g, "if (!q.b && isInf(q.k)) return; V4.wrecks.push(", "if (!q.b && isInf(q.k)) { fall9(q, b.x, b.y); return; } V4.wrecks.push(")
+g = swap(g, "  // wrecks burn, then sink\n", "  falls9(dt, see);\n  // wrecks burn, then sink\n")
+g = swap(g, "add('man', x, 0, z); if (!f) for (const q of [-.13, .13]) add('leg', x, .74, z + q, 1, 1, k === 'eng' ? 'eng' : 'man'); }", "add('man', x, 0, z); }")
+# explosions played back from a simulation; what the game drew itself stays for sparks, dust and pieces
+g = swap(g, "  if (b > 1.25) pillar4(x, y, Math.min(1.7, b * .7));\n", "  if (b > 1.25) pillar4(x, y, Math.min(1.7, b * .7));\n  if (b > .3 && V4.see && V4.see(x, y, 4)) { const z9 = Math.min(2.7, .9 + b * 1.15); tell9('blast', x, hAt4(x, y) + z / PXU + z9 * .2, y, z9, b > 1.25 ? 2 : b > .7 ? 1 : 0, 1, f ? .5 : 1, f ? .75 : 1, b > 1 ? 1.25 : .85); }\n")
+g = swap(g, "life: .16, s0: 9 * s * U, s1: 15 * s * U,", "life: .1, s0: 5 * s * U, s1: 8 * s * U,"); g = swap(g, "const n = Math.round(4 + 8 * s);", "const n = Math.round(1 + 2 * s);")
+g = swap(g, "burst(e.x, e.y, e.z, e.big, e.f); if (e.big <= .5) sfx(", "if (e.b || e.big > .5 || !top3) burst(e.x, e.y, e.z, e.big, e.f); else smoke4(e.x, hAt4(e.x, e.y) + .1, e.y, .5, 3, [.5, .36, .28], .4); if (e.big <= .5) sfx(")
+g = swap(g, "life: rr(.5, 1.05), s0: 1.6 * s * U, s1: rr(3.6, 5.8) * s * U, c: f ? [6, 1.3, .7] : [6, 2.1, .4], a: 1, add: .6,", "life: rr(.3, .6), s0: 1 * s * U, s1: rr(2, 3) * s * U, c: f ? [2.4, .6, .4] : [2.4, .9, .25], a: .7, add: .6,")
+g = swap(g, "flash4(x, h, y, 5 * s); spark4({ x, h: h + s * U, y, life: .1,", "flash4(x, h, y, 3.2 * s); spark4({ x, h: h + s * U, y, life: .07,")
+g = swap(g, "V4.p.set(.17, -.15 + bob + sw, -.3 + k * .05)", "V4.p.set(.17, -.185 + bob + sw, -.36 + k * .05)"); g = swap(g, "V4.s.set(.62, .62, .62)", "V4.s.set(.56, .56, .56)")
+g = swap(g, "w / h * .5) * 1.06;", "w / h * .5) * (isInf(k) ? .8 : 1.06);")
 # who is who: names over armies, a mark over everybody else's units, and allies in a colour close to yours
 i = g.index('function tags(cx, P) {'); j = g.index('\n}', i) + 2; g = g[:i] + open(H + '../tags.js').read() + me('names9.js') + g[j:]
 g = swap(g, "sk = i === 0 ? o.f : i === 1 ? 1 - o.f : i; G.p.push(", "sk = layout !== 'ffa' ? [[0, 3, 4, 7], [1, 2, 0, 3]][o.f][i] : i === 0 ? o.f : i === 1 ? 1 - o.f : i; G.p.push(")

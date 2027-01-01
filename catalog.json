@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 128,
+  "rev": 130,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -124,7 +124,7 @@
         "path": "art/cinderwake-next.jpg",
         "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
       },
-      "version": "1.4",
+      "version": "1.5",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -138,17 +138,29 @@
       "packs": [
         "cinderwake-next-art1",
         "cinderwake-next-art2",
+        "cinderwake-next-art3",
         "godot-win",
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cinderwake-next-1.4.zip",
-        "sha256": "faf2c5f0adef1f152133676da97b66f552fce152ab0bd810165177b111534142",
-        "size": 6552775
+        "path": "packages/cinderwake-next-1.5.zip",
+        "sha256": "00f67140de7edc3777a4a7a7fea37522d021375d23db2bc32a5f10efe12e7b3c",
+        "size": 6563299
       },
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.5",
+          "date": "2027-01-01",
+          "items": [
+            "Every soldier is now a real armored trooper: they run, aim, fire, crouch and fall instead of sliding like toy figures",
+            "Your army's color is on their armor, and the Skein are dark troopers that glow in theirs",
+            "New explosions: fire that curls up and turns into smoke, different for small, medium and big blasts",
+            "First person: real guns and armored arms in your hands for every soldier",
+            "New pictures on the Troops buttons and the ground battle fighters"
+          ]
+        },
         {
           "version": "1.4",
           "date": "2026-12-31",
@@ -1189,6 +1201,12 @@
       "path": "packages/native-rubber-regime-next-art5-e1fe8174.zip",
       "sha256": "e1fe8174ca5580ffb8829379c4a276b1b8a30bf0fd6e0c3850af206738f1ee5c",
       "size": 1573224,
+      "native": 1
+    },
+    "cinderwake-next-art3": {
+      "path": "packages/native-cinderwake-next-art3-77e950d0.zip",
+      "sha256": "77e950d0b2a3e1307a36e9cf8f3db04ff013350f20bf66e0b438690234d0aae9",
+      "size": 18120137,
       "native": 1
     }
   }

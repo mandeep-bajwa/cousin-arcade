@@ -9,7 +9,7 @@ func start(h: Host, g: Gfx, p: Page, c: Camera3D) -> void:
 	var q := QuadMesh.new(); q.size = Vector2(2, 2); Mats.gl = gfx.gl; pm.shader = sh("puffs"); pm.set_shader_parameter("t", bake("puff")); pm.render_priority = 30; q.material = pm; var r := MultiMesh.new(); r.transform_format = MultiMesh.TRANSFORM_3D; r.use_colors = true; r.use_custom_data = true; r.mesh = q; r.instance_count = 3200; r.visible_instance_count = 0; pf.multimesh = r; pf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; pf.custom_aabb = BIG; add_child(pf)
 	var y := CanvasLayer.new(); y.layer = -1; add_child(y); veil.set_anchors_preset(Control.PRESET_FULL_RECT); veil.mouse_filter = Control.MOUSE_FILTER_IGNORE; vm_ = ShaderMaterial.new(); vm_.shader = Mats.shader("veil9", "shader_type canvas_item; uniform vec4 hz; uniform float t; uniform float vig = .3; float h1(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); } void fragment() { float a = 0.0; if (hz.a > .01) { vec2 q = vec2(UV.x, 1.0 - UV.y) * vec2(2.6, 3.4) + vec2(-t * .22, t * .05); float f = ns(q) * .55 + ns(q * 2.7 + vec2(-t * .3, 0.0)) * .3 + ns(q * 6.1 + vec2(-t * .5, 0.0)) * .15; a = hz.a * smoothstep(.12, .95, f); } vec2 v = UV * 2.0 - 1.0; float g = vig * smoothstep(.5, 2.0, dot(v, v)); COLOR = vec4(mix(hz.rgb, vec3(.03, .005, .04), g / max(g + a, 1e-4)), 1.0 - (1.0 - a) * (1.0 - g)); }"); veil.material = vm_; y.add_child(veil)
 	box.own_world_3d = true; box.transparent_bg = true; box.render_target_update_mode = SubViewport.UPDATE_DISABLED; box.msaa_3d = Viewport.MSAA_4X; add_child(box); box.add_child(broot); bcam.projection = Camera3D.PROJECTION_ORTHOGONAL; bcam.near = .1; bcam.far = 400; box.add_child(bcam); var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0, 0, 0, 0); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.8, .82, .95); e.ambient_light_energy = .45; e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = .62; var sk := Sky.new(); var ps := ProceduralSkyMaterial.new(); ps.sky_top_color = Color(.65, .7, .85); ps.sky_horizon_color = Color(.55, .5, .5); ps.ground_bottom_color = Color(.3, .25, .25); sk.sky_material = ps; e.sky = sk; e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY; var w := WorldEnvironment.new(); w.environment = e; box.add_child(w); var l := DirectionalLight3D.new(); l.light_color = Color(1, .97, .92); l.light_energy = 2.6; box.add_child(l); l.look_at_from_position(Vector3(-1, 3, 2.4), Vector3.ZERO)
-	Mats.gl = gfx.gl
+	Mats.gl = gfx.gl; add_child(bang); bang.start("res://art/fx/blast.png")
 func glob(n: String, a: Array) -> void: RenderingServer.global_shader_parameter_set(n, Vector4(a[0], a[1], a[2], a[3]))
 func root(id: int) -> Node3D:
 	if not S.has(id): var n := Node3D.new(); add_child(n); S[id] = n; n.visible = false
@@ -35,6 +35,7 @@ func told(c: Array) -> bool:
 			glob("ph1", c[3]); glob("ph2", c[4]); for m: ShaderMaterial in K.values(): if m.get_meta("land", false): for k: String in land_: m.set_shader_parameter(k, land_[k])
 		"env": env(int(c[1]), int(c[2]), int(c[3]))
 		"can": page.canvas(int(c[1]), int(c[2]), int(c[3]), int(c[4]))
+		"blast": bang.add(Vector3(c[1], c[2], c[3]), c[4], int(c[5]), Color(c[6], c[7], c[8]), c[9])
 		"shots": var im := Image.create_empty(int(c[2]), int(c[3]), true, Image.FORMAT_RGBA8); page.pictures[c[1]] = ImageTexture.create_from_image(im)
 		"shot": jobs.append(c)
 		_: return false
@@ -45,6 +46,13 @@ func mat(id: int, n: String, P: Dictionary) -> void:
 	if n == "ground" or n == "rock": m.set_meta("land", true); for k: String in land_: m.set_shader_parameter(k, land_[k])
 	for k: String in P: m.set_shader_parameter(k, val(P[k]))
 	K[id] = m
+## the paint of a soldier: one for every army
+const COAT := ["2f74ee", "ff3d38", "ef8a24", "6dff93", "e03a4c", "4aa2ff", "34ad5c", "ff9a2e", "9650e0", "c46bff", "f2f4fa", "e4ecff", "1fb9bd", "3df0e6", "ee6aac", "ff72b8"]; var coats := {}; var bang := Blasts.new()
+func man(sk: int) -> ShaderMaterial:
+	if coats.has(sk): return coats[sk]
+	if not shd.has("man"): shd["man"] = sh("man")
+	var m := ShaderMaterial.new(); m.shader = shd["man"]; var f := sk & 1; for q: Array in [["posT", "pos.res"], ["norT", "nor.res"], ["alb", "alb%d.png" % f], ["orm", "orm%d.png" % f], ["nrm", "nrm%d.png" % f], ["galb", "galb.png"], ["gorm", "gorm.png"], ["gnrm", "gnrm.png"]]: m.set_shader_parameter(q[0], load("res://art/man/" + q[1]))
+	m.set_shader_parameter("gndT", bake("gnd")); var t := Color(COAT[sk % 16]).srgb_to_linear(); m.set_shader_parameter("team", Vector3(t.r, t.g, t.b)); m.set_shader_parameter("glow", Vector3(t.r, t.g, t.b) if f else Vector3(.4, .8, 1.0)); m.set_shader_parameter("dark", float(f)); coats[sk] = m; return m
 static func f3(a: PackedFloat32Array) -> PackedVector3Array: return a.to_byte_array().to_vector3_array()
 ## [mesh, id, scene, material, names, corners, casts, cap, order, name, list]
 func mesh(c: Array) -> void:
@@ -58,7 +66,9 @@ func mesh(c: Array) -> void:
 			"c9", "dp": A[Mesh.ARRAY_CUSTOM0] = a; fl |= [0, Mesh.ARRAY_CUSTOM_R_FLOAT, 0, Mesh.ARRAY_CUSTOM_RGB_FLOAT, Mesh.ARRAY_CUSTOM_RGBA_FLOAT][a.size() / n] << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 			"mr", "g9": A[Mesh.ARRAY_CUSTOM1] = a; fl |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
 	A[Mesh.ARRAY_INDEX] = host.vm.floats(g + "ix").to_byte_array().to_int32_array(); var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, fl); var k: ShaderMaterial = K.get(int(c[3])); var o := int(c[8]); if k and o and k.render_priority != o: k.render_priority = o
-	if k: m.surface_set_material(0, k)
+	var nm := str(c[9]).split("|"); if nm.size() == 3 and nm[2] == "man": m = load("res://art/man/%s%d.res" % [nm[1], int(nm[0]) & 1]); k = man(int(nm[0])); var h: ArrayMesh = m.duplicate(); h.surface_set_material(0, k); m = h
+	elif nm.size() == 3 and nm[2] == "hand": m = (load("res://art/man/hold_%s%d.res" % [nm[1], int(nm[0]) & 1]) as ArrayMesh).duplicate(); k = man(int(nm[0])).duplicate(); k.set_shader_parameter("still", 1.0); m.surface_set_material(0, k)
+	elif k: m.surface_set_material(0, k)
 	var q: GeometryInstance3D; var cap := int(c[7]); if cap: var r := MultiMesh.new(); r.transform_format = MultiMesh.TRANSFORM_3D; r.use_colors = true; r.use_custom_data = true; r.mesh = m; r.instance_count = cap; r.visible_instance_count = 0; var w := MultiMeshInstance3D.new(); w.multimesh = r; q = w; q.visible = false
 	else: var w := MeshInstance3D.new(); w.mesh = m; q = w
 	q.name = str(c[9]).validate_node_name() + str(id); q.custom_aabb = BIG if c[9] != "ground" else AABB(); q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if int(c[6]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; root(int(c[2])).add_child(q); M[id] = { node = q, mesh = m, cap = cap }
@@ -89,6 +99,7 @@ func frame(f: Array, _dt: float) -> void:
 	elif m == 2: var nr: float = V[7]; var h := 2.0 * nr * tan(deg_to_rad(V[6]) / 2.0); cam.position = P; cam.set_frustum(h * win.y / rh, Vector2(-dx * h, dy * h), nr, V[8])
 	else: var nr: float = V[7]; var h := 2.0 * nr * tan(deg_to_rad(V[6]) / 2.0); cam.position = P; cam.set_frustum(h, Vector2(float(V[9]) * h * win.x / win.y / 2.0, float(V[10]) * h / 2.0), nr, V[8]); reach(60.0)
 	var W := host.vm.floats("lights9"); for j in 4: var o := omni[j]; var v := W[j * 4 + 3] if j < int(f[8]) else 0.0; o.visible = v > .05; if o.visible: o.position = Vector3(W[j * 4], W[j * 4 + 1], W[j * 4 + 2]); o.light_energy = v * 1.4
+	bang.m.set_shader_parameter("lit", Vector3(.5, .47, .45) + Vector3(L[3], L[4], L[5]) * float(L[6]) * .22)
 	pf.visible = m < 3; if m < 3:
 		var b := host.vm.floats("&"); var n := b.size() / 20; var u := pf.multimesh; u.visible_instance_count = n; if n: b.resize(u.instance_count * 20); u.buffer = b
 		pm.set_shader_parameter("pp", 1.0 if m == 2 else 0.0); var lv := cam.basis.inverse() * -Vector3(L[0], L[1], L[2]).normalized(); pm.set_shader_parameter("lv", lv); var k := float(L[6]) * .42; pm.set_shader_parameter("lc", Vector3(L[3] * k, L[4] * k, L[5] * k)); var am: float = f[7][2]; pm.set_shader_parameter("la", Vector3(am, am, am * 1.15))

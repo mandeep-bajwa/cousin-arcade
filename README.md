@@ -59,6 +59,8 @@ The player's name is kept by the launcher and written into each game before it s
 
 Big files (scanned surfaces, models, skies, sound) live in packs that are downloaded once and shared between versions. `tools/art/` fetches and converts them, `tools/art/packs.json` lists the packs and which games use them, and `node tools/pack.mjs <art folder>` puts them in the launcher. A game must still run without its art. All of it is CC0; see CREDITS.txt inside the packs.
 
+Cinderwake's soldiers: body from "Sci-fi Soldiers 2" (OpenGameArt, CC0), motions from Quaternius' Universal Animation Library (CC0), guns from his Sci-Fi Essentials Kit (CC0), joined by `native/bake/soldiers*`. Explosions: Unity Labs' free VFX image sequences (CC0), `native/bake/blasts.py`.
+
 ## Friends
 
 The friends list lives in `launcher/ui/friends.js`. Launchers talk straight to each other and find each other through the public PeerJS service that the games use as well, so there is no server and no account. Two friends share a secret that is made when a request is accepted, and each has to prove that it knows it before it is told anything. Games write the room they are in to a small file (`--status=`), which the launcher passes on. `tests/friends.mjs` tries it all with two launchers.
