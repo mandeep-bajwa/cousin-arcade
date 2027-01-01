@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 140,
+  "rev": 142,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -134,7 +134,7 @@
         "path": "art/cinderwake-next.jpg",
         "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
       },
-      "version": "1.5",
+      "version": "1.5.1",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -153,13 +153,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cinderwake-next-1.5.zip",
-        "sha256": "00f67140de7edc3777a4a7a7fea37522d021375d23db2bc32a5f10efe12e7b3c",
-        "size": 6563299
+        "path": "packages/cinderwake-next-1.5.1.zip",
+        "sha256": "56430f5e62f0fea743e48be587df69d587e09bb38b809bdc0d5d2bb87eecdf3d",
+        "size": 6563780
       },
       "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.5.1",
+          "date": "2027-01-01",
+          "items": [
+            "The map and labels keep their right size and place when the window changes"
+          ]
+        },
         {
           "version": "1.5",
           "date": "2027-01-01",
