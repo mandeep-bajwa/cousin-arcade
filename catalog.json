@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 144,
+  "rev": 146,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -259,7 +259,7 @@
         "path": "art/rubber-regime-next.jpg",
         "sha256": "fe4926f053f62c1655c635e6925ba7ef2b64beb9d41cab5d5ce31a7182bc12d2"
       },
-      "version": "1.6.1",
+      "version": "1.6.2",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -281,13 +281,22 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/rubber-regime-next-1.6.1.zip",
-        "sha256": "34061ec083fbc4f597f795c195725609cdf9c1ac873421fca28ebeeaddd5d771",
-        "size": 6338466
+        "path": "packages/rubber-regime-next-1.6.2.zip",
+        "sha256": "3f8b0b6dd4e8cfdecc2fcecf4b20ec3999385c26733e6f83d9d5d23d8c7de0b7",
+        "size": 6342258
       },
       "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.6.2",
+          "date": "2027-01-01",
+          "items": [
+            "Ultra is lighter on the graphics card: shadows, corner shading, bounced light and reflections are worked out more cheaply, and a 4K screen is filled from a smaller, sharpened picture",
+            "The rubber people take half the work to draw",
+            "New setting, Hold 60 frames a second: when the card cannot keep up, the picture is drawn a little smaller and sharpened. It is on unless you switch it off"
+          ]
+        },
         {
           "version": "1.6.1",
           "date": "2027-01-01",
@@ -353,13 +362,6 @@
           "date": "2026-12-27",
           "items": [
             "Now the main version. Settings and your name come over from the classic version."
-          ]
-        },
-        {
-          "version": "0.5",
-          "date": "2026-12-27",
-          "items": [
-            "Rubber Regime rebuilt in a full game engine, for Windows and Mac."
           ]
         }
       ]

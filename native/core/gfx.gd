@@ -11,7 +11,7 @@ const P := [
 	{ scale = 1.0, aa = 2, shadow = 3, gi = 0, ao = 2, ssr = 0, glow = 1, plants = 1.0, far = 1.0, fx = 1.0 },
 	{ scale = 1.0, aa = 2, shadow = 4, gi = 1, ao = 3, ssr = 1, glow = 1, plants = 1.0, far = 1.3, fx = 1.0 },
 	{ scale = 1.5, aa = 2, shadow = 4, gi = 2, ao = 4, ssr = 2, glow = 1, plants = 1.0, far = 1.6, fx = 1.0 } ]
-var s := { mode = "auto", preset = 3, vsync = 1, cap = 0, window = 1, renderer = "", ui = 0, opt = {} }
+var s := { mode = "auto", preset = 3, vsync = 1, cap = 0, window = 1, renderer = "", ui = 0, hold = 1, opt = {} }
 var v: Dictionary = P[3]
 func start(h: Host) -> void:
 	host = h; process_mode = PROCESS_MODE_ALWAYS; gl = RenderingServer.get_current_rendering_method() == "gl_compatibility"; var j: Variant = JSON.parse_string(host.saves.get("gfx", "")) if host.saves.has("gfx") else null
@@ -23,11 +23,12 @@ func start(h: Host) -> void:
 	fps = Label.new(); fps.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT); fps.position = Vector2(12, 4); fps.add_theme_font_size_override("font_size", 20); fps.add_theme_constant_override("outline_size", 6); fps.add_theme_color_override("font_outline_color", Color.BLACK); fps.visible = false; var c := CanvasLayer.new(); c.layer = 90; add_child(c); c.add_child(fps); RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	var testing := false
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--gfx="): s.mode = "set"; s.preset = int(a.substr(6)); s.opt = {}; testing = true
+		if a.begins_with("--gfx="): s.mode = "set"; s.preset = int(a.substr(6)); s.opt = {}; s.hold = 0; testing = true
 	if not testing: window()
 	else: s.vsync = 0
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--ui="): s.ui = int(a.substr(5))
-	apply(); fit(); get_window().size_changed.connect(fit); get_window().size_changed.connect(func() -> void: if v.scale > 1.0: apply())
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--bench="): bench(int(a.substr(8)), level())
+	apply(); fit(); get_window().size_changed.connect(fit); get_window().size_changed.connect(func() -> void: if v.scale >= 1.0: apply())
 ## Menus and words are laid out on a page 1080 tall. A big monitor shows that page large by itself; a laptop shows it small, so there everything is drawn a bit bigger.
 func fit() -> void:
 	var w := get_window(); var d := DisplayServer.screen_get_dpi() / 96.0 if OS.get_name() == "Windows" else DisplayServer.screen_get_scale(); var tall := w.size.y / clampf(d, 1.0, 3.0); var k := minf(w.size.x / 1920.0, w.size.y / 1080.0); if k <= 0.0: return
@@ -42,20 +43,25 @@ func window() -> void:
 ## no more than 8K inside, whatever the screen
 func most() -> float: return clampf(4320.0 / maxf(get_window().size.y, 1.0), 1.0, 2.0)
 func level() -> int: return auto_level if s.mode == "auto" else int(s.preset)
+## how big the picture is inside, and how its edges are smoothed: the part that can change in the middle of play
+func sized() -> void:
+	var vp := get_viewport(); var top_ := int(v.ao) > 3; var sc: float = v.scale
+	if sc == 1.0 and s.mode != "custom" and not top_ and not gl: sc = minf(1.0, (1620.0 if still else 1440.0) / maxf(get_window().size.y, 1.0)) # a 4K screen is filled from a smaller picture, sharpened: hard to see, and half the work
+	sc = clampf(sc * (auto_scale if s.mode == "auto" or int(s.hold) else 1.0), .4, most()); vp.scaling_3d_scale = sc; vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if gl or sc > .99 else Viewport.SCALING_3D_MODE_FSR2 if int(v.aa) == 2 and not still else Viewport.SCALING_3D_MODE_FSR
+	vp.use_taa = int(v.aa) == 2 and not gl and sc > .99 and not still; vp.screen_space_aa = (Viewport.SCREEN_SPACE_AA_SMAA if sc > .99 else Viewport.SCREEN_SPACE_AA_FXAA) if int(v.aa) == 1 and not gl else Viewport.SCREEN_SPACE_AA_DISABLED; vp.msaa_3d = (Viewport.MSAA_2X if sc > 1.2 or not top_ and get_window().size.y > 1300 else Viewport.MSAA_4X) if int(v.aa) == 3 or still and int(v.aa) == 2 or gl and int(v.aa) > 0 else Viewport.MSAA_DISABLED;
 func apply() -> void:
 	v = (P[level()] as Dictionary).duplicate(); if s.mode == "custom": v.merge(s.opt, true)
-	var vp := get_viewport(); var sc: float = v.scale * (auto_scale if s.mode == "auto" else 1.0); sc = clampf(sc, .4, most()); vp.scaling_3d_scale = sc; vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if gl or sc > .99 else Viewport.SCALING_3D_MODE_FSR2 if int(v.aa) == 2 and not still else Viewport.SCALING_3D_MODE_FSR
-	vp.use_taa = int(v.aa) == 2 and not gl and sc > .99 and not still; vp.screen_space_aa = (Viewport.SCREEN_SPACE_AA_SMAA if sc > .99 else Viewport.SCREEN_SPACE_AA_FXAA) if int(v.aa) == 1 and not gl else Viewport.SCREEN_SPACE_AA_DISABLED; vp.msaa_3d = (Viewport.MSAA_2X if sc > 1.2 else Viewport.MSAA_4X) if int(v.aa) == 3 or still and int(v.aa) == 2 or gl and int(v.aa) > 0 else Viewport.MSAA_DISABLED; vp.mesh_lod_threshold = .3 if int(v.ao) > 3 else [4.0, 2.5, 1.5, 1.0, .7][clampi(int(v.shadow), 0, 4)]; vp.use_debanding = not gl
-	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096, 4096, 8192][int(v.shadow)], int(v.shadow) < 4); var soft: int = 5 if int(v.ao) > 3 and int(v.shadow) > 3 else int(v.shadow); RenderingServer.directional_soft_shadow_filter_set_quality(soft); RenderingServer.positional_soft_shadow_filter_set_quality(maxi(soft, 2)); vp.positional_shadow_atlas_size = 4096 if int(v.shadow) > 3 else 2048
+	var vp := get_viewport(); var top_ := int(v.ao) > 3; sized(); vp.mesh_lod_threshold = .3 if top_ else [4.0, 2.5, 1.5, 1.0, 1.0][clampi(int(v.shadow), 0, 4)]; vp.use_debanding = not gl
+	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096, 4096, 8192 if top_ else 6144][int(v.shadow)], int(v.shadow) < 4 or not top_); var soft: int = 5 if top_ and int(v.shadow) > 3 else mini(3, int(v.shadow)); RenderingServer.directional_soft_shadow_filter_set_quality(soft); RenderingServer.positional_soft_shadow_filter_set_quality(maxi(soft, 2)); vp.positional_shadow_atlas_size = 4096 if int(v.shadow) > 3 else 2048
 	if sun and is_instance_valid(sun) and sun.has_meta("flat"): sun.shadow_enabled = int(v.shadow) > 0; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; sun.directional_shadow_max_distance = sun.get_meta("flat"); sun.light_angular_distance = .5 if int(v.shadow) > 2 else 0
 	elif sun and is_instance_valid(sun): sun.shadow_enabled = int(v.shadow) > 0; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(v.shadow) < 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; sun.directional_shadow_max_distance = [40.0, 70.0, 110.0, 160.0, 220.0][int(v.shadow)] * sun.get_meta("reach", 1.0); sun.light_angular_distance = .5 if int(v.shadow) > 2 else 0.0
 	if env:
 		env.sdfgi_enabled = int(v.gi) > 0 and not gl and not no_gi and not env.get_meta("no_gi", false); env.ssao_enabled = int(v.ao) > 0; env.ssil_enabled = int(v.ao) > 2 and not gl; env.ssr_enabled = (int(v.ssr) > 0 or env.get_meta("wet", false) and int(v.shadow) > 2) and not gl; env.ssr_max_steps = 128 if int(v.ssr) > 1 else 64; env.glow_enabled = int(v.glow) > 0 and not gl
-	var ao := int(v.ao); RenderingServer.environment_set_ssao_quality([0, 1, 2, 3, 4][ao], ao < 3, .5, 2, 50, 300)
+	var ao := int(v.ao); RenderingServer.environment_set_ssao_quality([0, 1, 2, 3, 4][ao], ao < 4, .5, 2, 50, 300)
 	if not gl: # how finely each of these is worked out: in half the size up to High, in the full size above
-		var gi := int(v.gi); RenderingServer.environment_set_ssil_quality([1, 1, 1, 2, 3][ao], ao < 4, .5, 2, 50, 300); RenderingServer.environment_glow_set_use_bicubic_upscale(true)
-		RenderingServer.environment_set_volumetric_fog_volume_size([64, 64, 64, 96, 128][ao], [64, 64, 64, 96, 128][ao]); RenderingServer.environment_set_ssr_half_size(int(v.ssr) < 2); RenderingServer.environment_set_ssr_roughness_quality([1, 2, 3][int(v.ssr)])
-		RenderingServer.gi_set_use_half_resolution(gi < 2); RenderingServer.environment_set_sdfgi_ray_count([2, 2, 4][gi]); RenderingServer.environment_set_sdfgi_frames_to_update_light([3, 3, 2][gi]); RenderingServer.environment_set_sdfgi_frames_to_converge([4, 4, 5][gi])
+		var gi := int(v.gi); RenderingServer.environment_set_ssil_quality([1, 1, 1, 1, 3][ao], ao < 4, .5, 2, 50, 300); RenderingServer.environment_glow_set_use_bicubic_upscale(true)
+		RenderingServer.environment_set_volumetric_fog_volume_size([64, 64, 64, 80, 128][ao], [64, 64, 64, 80, 128][ao]); RenderingServer.environment_set_ssr_half_size(int(v.ssr) < 2); RenderingServer.environment_set_ssr_roughness_quality([1, 2, 3][int(v.ssr)])
+		RenderingServer.gi_set_use_half_resolution(gi < 2); RenderingServer.environment_set_sdfgi_ray_count([1, 1, 4][gi]); RenderingServer.environment_set_sdfgi_frames_to_update_light([3, 3, 2][gi]); RenderingServer.environment_set_sdfgi_frames_to_converge([4, 4, 5][gi])
 	changed.emit()
 ## Automatic: watches how long the graphics card takes. First the size of the picture bends a little, then the level drops. When the card is mostly idle the level climbs, and a level that once proved too much is not tried again until Automatic is chosen anew.
 func _process(dt: float) -> void:
@@ -63,10 +69,20 @@ func _process(dt: float) -> void:
 	pace.append(dt); if pace.size() < 90: return
 	var q := pace.duplicate(); q.sort(); var mid := q[45]; worst = q[88]; pace.clear()
 	if fps.visible: fps.text = "%d fps   slowest %d   graphics %.1f ms   game %.1f ms   %s%s" % [roundi(1.0 / mid), roundi(1.0 / worst), gpu, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, NAMES[level()], "  %d%%" % roundi(get_viewport().scaling_3d_scale * 100) if absf(get_viewport().scaling_3d_scale - 1.0) > .005 else ""]
-	if s.mode != "auto" or scene_warm < 3.0 or not get_window().has_focus(): return
-	var hz := DisplayServer.screen_get_refresh_rate(); var want := 1.0 / minf(60.0, hz if hz > 30.0 else 60.0); var over := mid > want * 1.12 and (gpu > want * 850.0 or gpu < .01)
+	if (s.mode != "auto" and not int(s.hold)) or scene_warm < 1.5 or not get_window().has_focus(): return
+	var hz := DisplayServer.screen_get_refresh_rate(); var want := 1.0 / minf(60.0, hz if hz > 30.0 else 60.0); if s.mode != "auto": hold(want, mid); return
+	if scene_warm < 3.0: return
+	var over := mid > want * 1.12 and (gpu > want * 850.0 or gpu < .01)
 	if over: low_since += 1; if low_since >= 2: low_since = 0; bend()
 	else: low_since = 0; climb(want); if auto_scale < 1.0 and gpu > 0.1 and gpu < want * 550.0: auto_scale = minf(1.0, auto_scale + .06); apply()
+## A level chosen by hand stays as chosen; only the size of the picture gives way, and comes back as soon as there is room. The time per picture goes with its area, so one look is enough to know how far to go.
+func hold(want: float, mid: float) -> void:
+	var ms := want * 1000.0; var k := auto_scale
+	if mid > want * 1.1 and gpu > ms * .9: k *= clampf(sqrt(ms * .85 / gpu), .7, .96)
+	elif mid > want * 1.1 and gpu < .01: k -= .08
+	elif gpu > .1 and k < 1.0 and gpu * pow(minf(1.0, k + .08) / k, 2.0) < ms * .8: k += .08
+	k = clampf(snappedf(k, .02), .58, 1.0)
+	if absf(k - auto_scale) > .015: auto_scale = k; sized(); scene_warm = 0.0
 ## The next level up costs up to four times as much, so it waits for ten quiet looks in a row with that much room.
 func climb(want: float) -> void:
 	if Time.get_ticks_msec() < 45000: return # the launcher takes a program that stops in its first 25 seconds for one that cannot run
@@ -82,6 +98,27 @@ func bend() -> void:
 	else: return
 	print("graphics: ", NAMES[auto_level], " ", auto_scale); apply(); scene_warm = 0.0
 
+## --heavy: what costs the most triangles
+func heavy(at: Node) -> void:
+	var L := []; for q: Node in at.find_children("*", "GeometryInstance3D", true, false):
+		var m: Mesh = null; var n := 1; if q is MeshInstance3D: m = q.mesh
+		elif q is MultiMeshInstance3D and q.multimesh: m = q.multimesh.mesh; n = q.multimesh.visible_instance_count if q.multimesh.visible_instance_count >= 0 else q.multimesh.instance_count
+		elif q is GPUParticles3D: m = q.draw_pass_1; n = q.amount
+		if m: L.append([m.get_faces().size() / 3 * n, n, str(q.get_path()).right(60), q.is_visible_in_tree(), "shadow" if q.cast_shadow else "", q.visibility_range_end, str(m.resource_path).right(30)])
+	L.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0]); for a: Array in L.slice(0, 14): print("heavy ", a)
+## --bench: times each setting by itself, starting from a level, and prints what every one of them costs
+func bench(n: int, base: int) -> void:
+	await get_tree().create_timer(float(OS.get_environment("WAITB")) if OS.has_environment("WAITB") else 6.0).timeout
+	var T := [["all", {}], ["gi 0", { gi = 0 }], ["ao 2", { ao = 2 }], ["ao 0", { ao = 0 }], ["ssr 0", { ssr = 0 }], ["shadow 3", { shadow = 3 }], ["shadow 0", { shadow = 0 }], ["aa 1", { aa = 1 }], ["glow 0", { glow = 0 }], ["far 1", { far = 1.0 }], ["far .45", { far = .45 }], ["plants 0", { plants = 0.0 }], ["fx .35", { fx = .35 }], ["scale .67", { scale = .67 }], ["level 3", P[3]], ["level 2", P[2]], ["all again", {}]]
+	RenderingServer.render_loop_enabled = true; get_viewport().disable_3d = false
+	for t: Array in T:
+		s.mode = "custom"; s.preset = base; s.opt = (P[base] as Dictionary).merged(t[1], true); apply()
+		for i in 5: await get_tree().process_frame
+		var a := Time.get_ticks_usec()
+		for i in n: await get_tree().process_frame
+		print("DBG bench ", t[0], "  ", snappedf((Time.get_ticks_usec() - a) / 1000.0 / n, .1), " ms  calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "  corners ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), "  game ", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, .1))
+	get_tree().quit()
+
 # ----- the settings page, shared by every game -----
 func seg(names: Array, now: int, f: Callable) -> Dictionary: var k := []; for i in names.size(): k.append({ t = "btn", small = true, text = names[i], pressed = i == now, id = "g%s%d" % [str(names), i], on = func() -> void: f.call(i) })
 	return { t = "row", gap = 6, k = k }
@@ -96,6 +133,7 @@ func page(redo: Callable) -> Array:
 	var pick := 0 if s.mode == "auto" else NAMES.size() + 1 if s.mode == "custom" else int(s.preset) + 1; var sc := [.5, .6, .7, .77, .85, 1.0, 1.25, 1.5, 2.0]; var pl := [0.0, .35, .7, 1.0]; var fa := [.45, .65, .85, 1.0, 1.3, 1.6]; var fx := [.35, .6, 1.0]
 	var L := [line("Quality", "Automatic keeps the game near 60 frames a second. Now: %s." % NAMES[level()] if s.mode == "auto" else "Press F3 while playing to see the frame rate.", seg(["Automatic"] + NAMES + (["Your own"] if s.mode == "custom" else []), pick, set_.call(func(i: int) -> void: if i <= NAMES.size(): s.mode = "auto" if i == 0 else "set"; auto_scale = 1.0; s.preset = maxi(0, i - 1); if i == 0: auto_level = maxi(auto_level, 2); s.erase("top")
 			save(); apply()))),
+		line("Hold 60 frames a second", "When the card cannot keep up, the picture is drawn a little smaller and sharpened. Nothing else changes.", seg(["Off", "On"], int(s.hold), set_.call(func(i: int) -> void: s.hold = i; auto_scale = 1.0; save(); apply()))),
 		line("Window", "", seg(["In a window", "Full screen", "Full screen, exclusive"], int(s.window), set_.call(func(i: int) -> void: s.window = i; save(); window()))),
 		line("Size of menus and text", "", seg(["Automatic", "Small", "Normal", "Large", "Largest"], int(s.ui), set_.call(func(i: int) -> void: s.ui = i; save(); fit()))),
 		line("Match the screen (VSync)", "Off can feel quicker, but the picture may tear.", seg(["Off", "On"], int(s.vsync), set_.call(func(i: int) -> void: s.vsync = i; save(); window()))),
