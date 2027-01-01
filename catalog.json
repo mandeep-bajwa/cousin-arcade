@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 146,
+  "rev": 148,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -34,7 +34,7 @@
         "path": "art/cousin-crossfire-next.jpg",
         "sha256": "c78c4f625ca9d941d1323eb51145e4455ca1e7b676d2cb803cc79d280b08c84b"
       },
-      "version": "1.4",
+      "version": "1.4.1",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -55,13 +55,21 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cousin-crossfire-next-1.4.zip",
-        "sha256": "e7ecb07a01751745d649b3d126d6142503aa7ecc94aa3b31e4062384a4b33f15",
-        "size": 6165868
+        "path": "packages/cousin-crossfire-next-1.4.1.zip",
+        "sha256": "ae0654de4dfc3a96f20b80a568d48df5cb3ed0663961784f98ca34ef44093ebe",
+        "size": 6168642
       },
       "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.4.1",
+          "date": "2027-01-01",
+          "items": [
+            "Ultra is lighter on the graphics card: shadows, corner shading, bounced light and reflections are worked out more cheaply, and a 4K screen is filled from a smaller, sharpened picture",
+            "New setting, Hold 60 frames a second: when the card cannot keep up, the picture is drawn a little smaller and sharpened. It is on unless you switch it off"
+          ]
+        },
         {
           "version": "1.4",
           "date": "2027-01-01",
