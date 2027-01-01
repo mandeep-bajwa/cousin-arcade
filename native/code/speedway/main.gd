@@ -42,7 +42,7 @@ func shown() -> void:
 	if race or busy or "quick" in arg("js") or arg("shot").begins_with("tour:") or (arg("do") and not arg("shot")) or arg("shot") == "faces": return
 	if place == null: await stage("beach", true); if race: return
 	if car: car.queue_free()
-	car = Rider.new(); add_child(car); car.setup(host, { veh = show_.veh, look = show_.look }, false); car.line.visible = false; var p: Array = place.J.spot; car.position = Vector3(p[0], p[1], p[2]); gfx.scene_warm = 0.0
+	furs(); car = Rider.new(); add_child(car); car.setup(host, { veh = show_.veh, look = show_.look }, false); car.line.visible = false; var p: Array = place.J.spot; car.position = Vector3(p[0], p[1], p[2]); gfx.scene_warm = 0.0
 func stage(id: String, r: bool) -> void:
 	var k := id + str(r); if k == key and place: return
 	busy = true; if car: car.queue_free(); car = null
@@ -205,10 +205,11 @@ func testing() -> void:
 		if ticks > 30000: print("too slow"); host.vm.floats("!"); get_tree().quit(1)
 ## --shot=faces: a portrait of everybody for the garage
 func faces() -> void:
-	test.shot = ""; var v := SubViewport.new(); v.size = Vector2i(360, 360); v.transparent_bg = true; v.own_world_3d = true; v.msaa_3d = Viewport.MSAA_8X; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(v); var c := Camera3D.new(); v.add_child(c); c.fov = 30; c.position = Vector3(.55, 1.25, 2.6); c.look_at_from_position(c.position, Vector3(0, .98, 0)); var l := DirectionalLight3D.new(); v.add_child(l); l.rotation = Vector3(-.8, .5, 0); l.light_energy = 1.6; var e := Environment.new(); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.8, .88, 1); e.ambient_light_energy = .7; e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = 1.3; c.environment = e; drawing(true); get_viewport().disable_3d = true
+	test.shot = ""; Rider.coats_ = 12; var v := SubViewport.new(); v.size = Vector2i(360, 360); v.transparent_bg = true; v.own_world_3d = true; v.msaa_3d = Viewport.MSAA_8X; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(v); var c := Camera3D.new(); v.add_child(c); c.fov = 30; c.position = Vector3(.55, 1.25, 2.6); c.look_at_from_position(c.position, Vector3(0, .98, 0)); var l := DirectionalLight3D.new(); v.add_child(l); l.rotation = Vector3(-.8, .5, 0); l.light_energy = 1.6; var e := Environment.new(); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.8, .88, 1); e.ambient_light_energy = .7; e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = 1.3; c.environment = e; drawing(true); get_viewport().disable_3d = true
 	for id: String in ["monk"] if false else host.js("folkIds"): var p := Rider.person(host, host.js("plainLook", [id])); v.add_child(p); await get_tree().process_frame; await get_tree().process_frame; await RenderingServer.frame_post_draw; v.get_texture().get_image().save_png("/tmp/face_%s.png" % id); p.queue_free(); print("saved ", id)
 	host.leave()
 func leg() -> void: var n: PackedStringArray = tour[tour_at].split(":")[0].split("-"); if race: race.queue_free(); race = null
 	ticks = 0; host.js("T", ["quick", { track = n[0], mode = n[1] if n.size() > 1 else "race", bots = 5, laps = 3, lives = 9 }, true]); host.take()
 func keep(f: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(f); print("saved ", f, " ", Time.get_ticks_msec() / 1000, " s, draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+func furs() -> void: Rider.coats_ = [0, 0, 6, 9, 12][clampi(int(gfx.v.shadow), 0, 4)]
 func drawing(on: bool) -> void: RenderingServer.render_loop_enabled = on; get_viewport().disable_3d = not on

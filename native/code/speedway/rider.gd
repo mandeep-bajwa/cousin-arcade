@@ -54,18 +54,34 @@ func dent(i: int) -> Node3D:
 static func v3(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 
 ## people are modelled by the game itself, so every skin, outfit, hair and color works
+## fur: the same skin drawn again and again, each time a little further out and with fewer hairs left
+const FURRY := { dog = [.013, 150.0, 1.5], fox = [.036, 100.0, 1.1], gorilla = [.032, 90.0, 1.2] }
+static var coats_ := 8; static var _f := {}
+const FUR := "shader_type spatial; render_mode cull_back, diffuse_burley; uniform float at = 0.0; uniform float long = .03; uniform float fine = 90.0; uniform float comb = 1.0; varying vec3 p0; varying vec3 n0; float h3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); } float ns(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+void vertex() { p0 = VERTEX; n0 = NORMAL; vec3 d = vec3(0.0, -.55, -.35) * comb; d -= NORMAL * dot(d, NORMAL); VERTEX += (NORMAL + d * at) * long * at; }
+void fragment() { vec3 c = COLOR.rgb; float clump = ns(p0 * 16.0), tone = ns(p0 * 7.0 + 3.0); if (at > .01) { vec3 q = p0 * fine; q.y *= .62; vec3 i = floor(q), f = fract(q) - .5; float hi = h3(i + 7.0), need = at * (1.0 - .35 * clump); f -= (vec3(h3(i), h3(i + 3.1), h3(i + 5.7)) - .5) * .4; vec3 a = abs(n0); f = a.x > a.y && a.x > a.z ? vec3(0.0, f.yz) : a.y > a.z ? vec3(f.x, 0.0, f.z) : vec3(f.xy, 0.0); if (hi < need || length(f) > .62 * (1.0 - at * .62)) discard; c *= .8 + hi * .4; } c *= mix(.58, 1.12, at) * (.86 + tone * .28); ALBEDO = c; ROUGHNESS = .78; SPECULAR = .25; RIM = .35; RIM_TINT = .7; BACKLIGHT = c * .18; AO = mix(.55, 1.0, at); AO_LIGHT_AFFECT = .3; }"
+static func fur(kind: String) -> Material:
+	var k := kind + str(coats_); if not _f.has(k):
+		var F: Array = FURRY[kind]; var first: ShaderMaterial; var last: ShaderMaterial
+		for i in coats_ + 1:
+			var m := ShaderMaterial.new(); m.shader = Mats.shader("fur", FUR); m.set_shader_parameter("at", float(i) / maxf(1, coats_)); m.set_shader_parameter("long", F[0]); m.set_shader_parameter("fine", F[1]); m.set_shader_parameter("comb", F[2])
+			if last: last.next_pass = m
+			else: first = m
+			last = m
+		_f[k] = first
+	return _f[k]
 static func person(host: Host, look: Dictionary) -> Node3D:
 	var key := JSON.stringify([look.ch, look.sk, look.of, look.oc, look.hs, look.hc, look.get("stand", 0)])
 	if not folk.has(key):
 		if folk.size() > 40: folk.clear()
 		var T: Variant = host.js("model", [look]); if T == null: return Node3D.new()
-		var V := host.vm.floats("M_pos").to_byte_array().to_vector3_array(); var N := host.vm.floats("M_nor").to_byte_array().to_vector3_array(); var C := host.vm.floats("M_col").to_byte_array().to_color_array(); var I := host.vm.floats("M_idx").to_byte_array().to_int32_array(); folk[key] = [T, V, N, C, I, {}]
+		var V := host.vm.floats("M_pos").to_byte_array().to_vector3_array(); var N := host.vm.floats("M_nor").to_byte_array().to_vector3_array(); var C := host.vm.floats("M_col").to_byte_array().to_color_array(); var I := host.vm.floats("M_idx").to_byte_array().to_int32_array(); folk[key] = [T, V, N, C, I, {}, str(look.ch)]
 	var f: Array = folk[key]; return limb(f[0], f, "0")
 static func limb(o: Dictionary, f: Array, path: String) -> Node3D:
 	var n: Node3D
 	if o.has("v"):
 		if not f[5].has(path): var a := int(o.v[0]); var b := a + int(o.v[1]); var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = (f[1] as PackedVector3Array).slice(a, b); A[Mesh.ARRAY_NORMAL] = (f[2] as PackedVector3Array).slice(a, b); A[Mesh.ARRAY_COLOR] = (f[3] as PackedColorArray).slice(a, b); A[Mesh.ARRAY_INDEX] = (f[4] as PackedInt32Array).slice(int(o.v[2]), int(o.v[2]) + int(o.v[3])); var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); f[5][path] = m
-		var q := MeshInstance3D.new(); q.mesh = f[5][path]; q.material_override = shared(o.m); n = q
+		var q := MeshInstance3D.new(); q.mesh = f[5][path]; q.material_override = fur(f[6]) if o.m == "soft" and coats_ > 0 and FURRY.has(f[6]) else shared(o.m); n = q
 	elif o.has("cape"): n = cape(o.cape)
 	else: n = Node3D.new()
 	n.name = o.n if o.n else "part"; n.transform = Transform3D(Basis(Quaternion(o.r[0], o.r[1], o.r[2], o.r[3])).scaled_local(v3(o.s)), v3(o.p)); var i := 0

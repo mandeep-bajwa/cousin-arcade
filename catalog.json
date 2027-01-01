@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 136,
+  "rev": 138,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -451,7 +451,7 @@
         "path": "art/sukhu-speedway-next.jpg",
         "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
       },
-      "version": "1.4.1",
+      "version": "1.5",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -470,17 +470,26 @@
         "sukhu-speedway-next-art5",
         "sukhu-speedway-next-art6",
         "sukhu-speedway-next-art7",
+        "sukhu-speedway-next-art8",
         "godot-win",
         "godot-mac"
       ],
       "package": {
-        "path": "packages/sukhu-speedway-next-1.4.1.zip",
-        "sha256": "3036bb4bc9bf2cc3549d41f2078936ce7689db77541b19d8d2f89d4bcbe25f38",
-        "size": 6271452
+        "path": "packages/sukhu-speedway-next-1.5.zip",
+        "sha256": "ff5c4b38fe9d53b92f674829f48180e35c167db1bf5d721d737531fb76beadd0",
+        "size": 6282948
       },
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.5",
+          "date": "2027-01-01",
+          "items": [
+            "Rajah, the fox and the gorilla have real fur now: short and sleek for Rajah, fluffy for the fox. New portraits to match",
+            "New explosions: fire that curls up and turns into smoke, bigger for bombs"
+          ]
+        },
         {
           "version": "1.4.1",
           "date": "2026-12-31",
@@ -1257,6 +1266,12 @@
       "path": "packages/native-thawbreakers-next-art3-b223a98e.zip",
       "sha256": "b223a98eacc4ce741a7c97ad04de6e297dca6bd17c465fbf7275113b5a10ec2f",
       "size": 3008676,
+      "native": 1
+    },
+    "sukhu-speedway-next-art8": {
+      "path": "packages/native-sukhu-speedway-next-art8-e81bad83.zip",
+      "sha256": "e81bad83314c308482745ad3e53b83c41e19d2b943530ca2101c691a283af39a",
+      "size": 2422661,
       "native": 1
     }
   }

@@ -2,12 +2,13 @@ class_name Race extends Node3D
 ## Draws a running match from the numbers in OUT and the messages that come with it.
 const CS := 41; const SK := ["mis", "heat", "blue", "bomb", "pel", "mini", "big", "anchor"]; const DK := ["banana", "fish", "snow", "slime", "zap", "wrap", "fire", "worm"]; const IK := ["laser", "heat", "blue", "bomb", "spread", "mini", "big", "anchor", "speed", "armor", "inv"]
 const BULLET := { beach = Color(1.9, .22, .05), jungle = Color(2.6, .55, .08), snow = Color(1.7, .16, .05), world = Color(2.4, .5, .06), planet = Color(.5, 2.0, 2.2), space = Color(2.9, 1.05, .12), neon = Color(2.9, 1.15, .1), reef = Color(2.9, .9, .08) }
-var W: Dictionary; var me := 0; var V: Array = []; var cam: Camera3D; var gfx: Gfx; var host: Host; var place: Place; var snd: Sound; var S := {}; var t := 0.0
+var W: Dictionary; var me := 0; var V: Array = []; var cam: Camera3D; var gfx: Gfx; var host: Host; var place: Place; var snd: Sound; var S := {}; var t := 0.0; var bang := Blasts.new()
 var movers := []; var beasts := []; var shots := {}; var drops := {}; var tr := []; var tm := []; var items := []; var ib: MultiMesh; var ir: MultiMesh; var kinds := ""; var skids: MultiMesh; var ski := 0; var zone: MeshInstance3D; var flash: OmniLight3D; var smoke: MultiMesh; var fire: MultiMesh; var anch := []
 var yaw := 0.0; var cy := 0.0; var snap := true; var bk := false; var shake := 0.0; var fv := 0.0; var dmg := 0.0; var pod: Podium; var deck: Node3D; var ride := 0.0; var F: PackedFloat32Array
 static func thing(n: String) -> Node3D: var m := Rider.load_(n); Rider.dress(m); return m
 func setup(w: Dictionary, h: Host, p: Place, g: Gfx, c: Camera3D, sn: Sound) -> void:
 	W = w; host = h; place = p; gfx = g; cam = c; snd = sn; me = int(w.me)
+	Rider.coats_ = [0, 0, 5, 7, 10][clampi(int(gfx.v.shadow), 0, 4)]
 	for i in w.cars.size(): var r := Rider.new(); add_child(r); r.setup(host, w.cars[i], i == me); V.append(r); anch.append(anchor()); if w.id == "reef": r.air()
 		await get_tree().process_frame
 	for m: Array in w.move:
@@ -17,7 +18,7 @@ func setup(w: Dictionary, h: Host, p: Place, g: Gfx, c: Camera3D, sn: Sound) -> 
 		else: n = thing("mv-" + str(m[1]))
 		add_child(n); var core: Node = n.find_child("core", true, false); movers.append([n, m, core, n.find_children("leg*", "", true, false), core.get_parent().get_children() if core and m[1] == "devil" else []])
 	for b: Array in w.beasts: var n := thing("bs-" + str(b[0])); var X := Rider.extras(n, "bs-" + str(b[0])); n.position = Vector3(b[1], b[2] + float(X.get("lift", 0)), b[3]); n.rotation.y = b[4]; add_child(n); beasts.append([n, b, X, n.find_child("arm", true, false)])
-	deck = Stunts.make(w.get("stunts", []), str(w.id), gfx); add_child(deck); pickups(); marks(); smoke = cloud(1000, false); fire = cloud(1200, true)
+	deck = Stunts.make(w.get("stunts", []), str(w.id), gfx); add_child(deck); add_child(bang); bang.start("res://art/fx/blast.png"); pickups(); marks(); smoke = cloud(1000, false); fire = cloud(1200, true)
 	if not w.race: zone = MeshInstance3D.new(); var cm := CylinderMesh.new(); cm.top_radius = 1; cm.bottom_radius = 1; cm.height = 14; cm.radial_segments = 90; cm.cap_top = false; cm.cap_bottom = false; zone.mesh = cm; var k := StandardMaterial3D.new(); k.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; k.albedo_color = Color(1.6, .3, .5, .24); k.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; k.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; k.cull_mode = BaseMaterial3D.CULL_DISABLED; zone.material_override = k; zone.position.y = 6; zone.visible = false; add_child(zone)
 	flash = OmniLight3D.new(); flash.omni_range = 34; flash.light_energy = 0; add_child(flash)
 	for i in 40: var q := MeshInstance3D.new(); var c2 := CylinderMesh.new(); c2.top_radius = 1; c2.bottom_radius = 1; c2.height = 1; c2.radial_segments = 6; q.mesh = c2; var k := StandardMaterial3D.new(); k.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; k.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; k.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; q.material_override = k; q.visible = false; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q); tm.append(q)
@@ -66,6 +67,7 @@ func torpedo(g: Node3D, k: String) -> void:
 
 func act(c: Array) -> void:
 	match c[0]:
+		"blast": bang.add(Vector3(c[1], c[2], c[3]), c[4], int(c[5]), Color(c[6]))
 		"trace": tr.append([Vector3(c[1], c[2], c[3]), c[4], c[5], c[6], int(c[7]), 0.0]); if tr.size() > 40: tr.pop_front()
 		"skid": for i in range(0, c[1].size(), 14): mark(c[1], i)
 		"flash": flash.position = Vector3(c[1], c[2], c[3]); flash.light_color = Color(c[5]); flash.light_energy = 14.0 * float(c[4])
