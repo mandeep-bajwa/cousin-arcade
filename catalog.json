@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 134,
+  "rev": 136,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -357,7 +357,7 @@
         "path": "art/thawbreakers-next.jpg",
         "sha256": "8dc0821c0b5536d100ebceb64315f8206ac6ca63fcca35f9d5a88ab93f206e19"
       },
-      "version": "1.3.1",
+      "version": "1.4",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -371,17 +371,28 @@
       "packs": [
         "thawbreakers-next-art1",
         "thawbreakers-next-art2",
+        "thawbreakers-next-art3",
         "godot-win",
         "godot-mac"
       ],
       "package": {
-        "path": "packages/thawbreakers-next-1.3.1.zip",
-        "sha256": "cd3a7f352d9378238a92c12268c73f9ec807687e4bf44330ad2573beeae5f9e8",
-        "size": 6119252
+        "path": "packages/thawbreakers-next-1.4.zip",
+        "sha256": "040262abaf8c2ee52883da9776c34ed183501e7a8fa9869aba6d43c862749d92",
+        "size": 6135757
       },
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.4",
+          "date": "2027-01-01",
+          "items": [
+            "The crew are rebuilt: glowing lanterns with brass fittings, coats with folds and belts, mittens, boots that step, and scarves that flutter",
+            "New creatures: a plated ice crawler, a mushroom with real gills, a brass clockwork beetle with its turning key, and a star owl in a wizard's hat",
+            "All the finds are proper models now, glow softly so you can spot them, and have new pictures",
+            "Dynamite goes off with a real fireball"
+          ]
+        },
         {
           "version": "1.3.1",
           "date": "2026-12-31",
@@ -1240,6 +1251,12 @@
       "path": "packages/native-cousin-crossfire-next-art5-dcc234eb.zip",
       "sha256": "dcc234eb6a5d51e096b380f07d535ac6f81d8cd616058240c1290697adabbbf3",
       "size": 2802369,
+      "native": 1
+    },
+    "thawbreakers-next-art3": {
+      "path": "packages/native-thawbreakers-next-art3-b223a98e.zip",
+      "sha256": "b223a98eacc4ce741a7c97ad04de6e297dca6bd17c465fbf7275113b5a10ec2f",
+      "size": 3008676,
       "native": 1
     }
   }
