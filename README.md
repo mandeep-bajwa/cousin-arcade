@@ -59,7 +59,7 @@ The player's name is kept by the launcher and written into each game before it s
 
 Big files (scanned surfaces, models, skies, sound) live in packs that are downloaded once and shared between versions. `tools/art/` fetches and converts them, `tools/art/packs.json` lists the packs and which games use them, and `node tools/pack.mjs <art folder>` puts them in the launcher. A game must still run without its art. All of it is CC0; see CREDITS.txt inside the packs.
 
-Cinderwake's soldiers: body from "Sci-fi Soldiers 2" (OpenGameArt, CC0), motions from Quaternius' Universal Animation Library (CC0), guns from his Sci-Fi Essentials Kit (CC0), joined by `native/bake/soldiers*`. Explosions: Unity Labs' free VFX image sequences (CC0), `native/bake/blasts.py`. Rubber Regime's buildings and vehicles are our own, made by `native/bake/toys.py`, and so are Cousin Crossfire's tanks (`native/bake/tanks.py`) and the crew and creatures of Thawbreakers (`native/bake/lanterns.py`).
+Cinderwake's soldiers: body from "Sci-fi Soldiers 2" (OpenGameArt, CC0), motions from Quaternius' Universal Animation Library (CC0), guns from his Sci-Fi Essentials Kit (CC0), joined by `native/bake/soldiers*`. Explosions: Unity Labs' free VFX image sequences (CC0), `native/bake/blasts.py`. Rubber Regime's buildings and vehicles are our own, made by `native/bake/toys.py`, and so are Cousin Crossfire's tanks (`native/bake/tanks.py`) and the crew and creatures of Thawbreakers (`native/bake/lanterns.py`), and the vehicles of Cinderwake (`native/bake/vehicles.py`).
 
 ## Friends
 

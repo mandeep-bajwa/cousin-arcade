@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 142,
+  "rev": 144,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -134,7 +134,7 @@
         "path": "art/cinderwake-next.jpg",
         "sha256": "53ef5d7e4eadfb372d911dfe1ec5bbb68003c0c30aade45d592ee34f884c20e8"
       },
-      "version": "1.5.1",
+      "version": "1.6",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -149,17 +149,28 @@
         "cinderwake-next-art1",
         "cinderwake-next-art2",
         "cinderwake-next-art3",
+        "cinderwake-next-art4",
         "godot-win",
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cinderwake-next-1.5.1.zip",
-        "sha256": "56430f5e62f0fea743e48be587df69d587e09bb38b809bdc0d5d2bb87eecdf3d",
-        "size": 6563780
+        "path": "packages/cinderwake-next-1.6.zip",
+        "sha256": "d60e04c4778b5812edf251213294718e8589f53b313dfcbcbfc056c8c1755d27",
+        "size": 6565313
       },
       "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.6",
+          "date": "2027-01-01",
+          "items": [
+            "All fifteen human vehicles are rebuilt in detail, from the scout buggy to the giant and the mobile base: real treads that run, cabs, hatches, guns and crates",
+            "The gunship, jet and bomber are new too, with engines, missiles and glass cockpits",
+            "Wrecks are charred and full of glowing embers",
+            "New pictures on the Vehicles buttons"
+          ]
+        },
         {
           "version": "1.5.1",
           "date": "2027-01-01",
@@ -1286,6 +1297,12 @@
       "path": "packages/native-sukhu-speedway-next-art8-e81bad83.zip",
       "sha256": "e81bad83314c308482745ad3e53b83c41e19d2b943530ca2101c691a283af39a",
       "size": 2422661,
+      "native": 1
+    },
+    "cinderwake-next-art4": {
+      "path": "packages/native-cinderwake-next-art4-28f109ab.zip",
+      "sha256": "28f109ab4c0dcb84f7f5ff7b643f8a766e7661a902ed798b3f4ebf1d807bf596",
+      "size": 2380338,
       "native": 1
     }
   }

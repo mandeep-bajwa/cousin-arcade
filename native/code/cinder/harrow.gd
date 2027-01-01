@@ -53,6 +53,11 @@ func man(sk: int) -> ShaderMaterial:
 	if not shd.has("man"): shd["man"] = sh("man")
 	var m := ShaderMaterial.new(); m.shader = shd["man"]; var f := sk & 1; for q: Array in [["posT", "pos.res"], ["norT", "nor.res"], ["alb", "alb%d.png" % f], ["orm", "orm%d.png" % f], ["nrm", "nrm%d.png" % f], ["galb", "galb.png"], ["gorm", "gorm.png"], ["gnrm", "gnrm.png"]]: m.set_shader_parameter(q[0], load("res://art/man/" + q[1]))
 	m.set_shader_parameter("gndT", bake("gnd")); var t := Color(COAT[sk % 16]).srgb_to_linear(); m.set_shader_parameter("team", Vector3(t.r, t.g, t.b)); m.set_shader_parameter("glow", Vector3(t.r, t.g, t.b) if f else Vector3(.4, .8, 1.0)); m.set_shader_parameter("dark", float(f)); coats[sk] = m; return m
+var rides := {}
+func veh(sk: int) -> ShaderMaterial:
+	if rides.has(sk): return rides[sk]
+	if not shd.has("veh"): shd["veh"] = sh("veh")
+	var m := ShaderMaterial.new(); m.shader = shd["veh"]; m.set_shader_parameter("gndT", bake("gnd")); var t := Color(COAT[sk % 16]).srgb_to_linear(); m.set_shader_parameter("team", Vector3(t.r, t.g, t.b)); rides[sk] = m; return m
 static func f3(a: PackedFloat32Array) -> PackedVector3Array: return a.to_byte_array().to_vector3_array()
 ## [mesh, id, scene, material, names, corners, casts, cap, order, name, list]
 func mesh(c: Array) -> void:
@@ -67,6 +72,7 @@ func mesh(c: Array) -> void:
 			"mr", "g9": A[Mesh.ARRAY_CUSTOM1] = a; fl |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
 	A[Mesh.ARRAY_INDEX] = host.vm.floats(g + "ix").to_byte_array().to_int32_array(); var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, fl); var k: ShaderMaterial = K.get(int(c[3])); var o := int(c[8]); if k and o and k.render_priority != o: k.render_priority = o
 	var nm := str(c[9]).split("|"); if nm.size() == 3 and nm[2] == "man": m = load("res://art/man/%s%d.res" % [nm[1], int(nm[0]) & 1]); k = man(int(nm[0])); var h: ArrayMesh = m.duplicate(); h.surface_set_material(0, k); m = h
+	elif nm.size() == 3 and nm[2] in ["h", "t", "spin"] and not int(nm[0]) & 1 and ResourceLoader.exists("res://art/veh/%s_%s.res" % [nm[1], nm[2]]): m = (load("res://art/veh/%s_%s.res" % [nm[1], nm[2]]) as ArrayMesh).duplicate(); m.surface_set_material(0, veh(int(nm[0])))
 	elif nm.size() == 3 and nm[2] == "hand": m = (load("res://art/man/hold_%s%d.res" % [nm[1], int(nm[0]) & 1]) as ArrayMesh).duplicate(); k = man(int(nm[0])).duplicate(); k.set_shader_parameter("still", 1.0); m.surface_set_material(0, k)
 	elif k: m.surface_set_material(0, k)
 	var q: GeometryInstance3D; var cap := int(c[7]); if cap: var r := MultiMesh.new(); r.transform_format = MultiMesh.TRANSFORM_3D; r.use_colors = true; r.use_custom_data = true; r.mesh = m; r.instance_count = cap; r.visible_instance_count = 0; var w := MultiMeshInstance3D.new(); w.multimesh = r; q = w; q.visible = false
