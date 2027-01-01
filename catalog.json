@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 138,
+  "rev": 140,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -241,7 +241,7 @@
         "path": "art/rubber-regime-next.jpg",
         "sha256": "fe4926f053f62c1655c635e6925ba7ef2b64beb9d41cab5d5ce31a7182bc12d2"
       },
-      "version": "1.6",
+      "version": "1.6.1",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -263,13 +263,20 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/rubber-regime-next-1.6.zip",
-        "sha256": "701ae82d56eaafc0f2445d0917b8dbb3223d27a501526420aae1f433dc8479f3",
-        "size": 6337116
+        "path": "packages/rubber-regime-next-1.6.1.zip",
+        "sha256": "34061ec083fbc4f597f795c195725609cdf9c1ac873421fca28ebeeaddd5d771",
+        "size": 6338466
       },
       "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.6.1",
+          "date": "2027-01-01",
+          "items": [
+            "The map and labels keep their right size and place when the window changes"
+          ]
+        },
         {
           "version": "1.6",
           "date": "2027-01-01",
