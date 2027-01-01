@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 148,
+  "rev": 150,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -392,7 +392,7 @@
         "path": "art/thawbreakers-next.jpg",
         "sha256": "8dc0821c0b5536d100ebceb64315f8206ac6ca63fcca35f9d5a88ab93f206e19"
       },
-      "version": "1.4",
+      "version": "1.4.1",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -411,13 +411,22 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/thawbreakers-next-1.4.zip",
-        "sha256": "040262abaf8c2ee52883da9776c34ed183501e7a8fa9869aba6d43c862749d92",
-        "size": 6135757
+        "path": "packages/thawbreakers-next-1.4.1.zip",
+        "sha256": "11c54e80375cd9e39e5d18a3b64b11d42ce7325a8dfb1568a155632aced9cf81",
+        "size": 6138209
       },
       "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.4.1",
+          "date": "2027-01-01",
+          "items": [
+            "Ultra is lighter on the graphics card: shadows, corner shading, bounced light and reflections are worked out more cheaply, and a 4K screen is filled from a smaller, sharpened picture",
+            "Lantern shadows cost a quarter less on Ultra",
+            "New setting, Hold 60 frames a second: when the card cannot keep up, the picture is drawn a little smaller and sharpened. It is on unless you switch it off"
+          ]
+        },
         {
           "version": "1.4",
           "date": "2027-01-01",

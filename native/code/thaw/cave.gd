@@ -15,7 +15,7 @@ func start(g: Gfx) -> void:
 	for i in 64: var l := OmniLight3D.new(); l.visible = false; l.omni_attenuation = 1.2; l.light_specular = .6; l.light_size = .15; add_child(l); lamps.append(l)
 	gfx.changed.connect(detail)
 func detail() -> void:
-	env.volumetric_fog_enabled = int(gfx.v.ao) > 1 and not gfx.gl; for i in lamps.size(): lamps[i].shadow_enabled = i < (8 if int(gfx.v.ao) > 3 and int(gfx.v.shadow) > 3 else [0, 0, 1, 2, 4][int(gfx.v.shadow)]) and not gfx.gl
+	env.volumetric_fog_enabled = int(gfx.v.ao) > 1 and not gfx.gl; for i in lamps.size(): lamps[i].shadow_enabled = i < (8 if int(gfx.v.ao) > 3 and int(gfx.v.shadow) > 3 else [0, 0, 1, 2, 3][int(gfx.v.shadow)]) and not gfx.gl
 	if motes: motes.amount_ratio = gfx.v.fx
 func keep(n: Node) -> void: things.append(n); add_child(n)
 func at(i: int) -> Vector3: return Vector3(i % W - W / 2.0 + .5, H / 2.0 - .5 - i / W, 0)
