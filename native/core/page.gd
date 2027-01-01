@@ -10,7 +10,7 @@ func resize() -> void: size = root.get_viewport_rect().size; host.js("viewsize",
 func act(c: Array) -> bool:
 	match c[0]:
 		"box": box(int(c[1]), c[2], c[3] if c.size() > 3 else 0)
-		"live": live_(str(c[1]), c[2], c[3])
+		"live": live_(str(c[1]), c[2], c[3], Vector2(c[4], c[5]) if c.size() > 5 else Vector2.ZERO)
 		"cursor": Input.set_default_cursor_shape([Input.CURSOR_ARROW, Input.CURSOR_POINTING_HAND, Input.CURSOR_CROSS, Input.CURSOR_ARROW][int(c[1])])
 		"lock": locked = bool(int(c[1])); Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if locked else Input.MOUSE_MODE_VISIBLE; lock.emit(locked)
 		"color": pickcolor(int(c[1]), c[2])
@@ -101,9 +101,13 @@ func pickcolor(id: int, v: String) -> void:
 ## a canvas that covers the picture: words and lines that change all the time
 func inlay(o: Array, par: Control, off: Vector2) -> void:
 	var h := Control.new(); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.clip_contents = true; h.position = Vector2(o[2], o[3]) - off; h.size = Vector2(o[4], o[5]); par.add_child(h); var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.scale = h.size / Vector2(o[6], o[7]); h.add_child(c); var n := str(o[1]); var L: Array = live[n][1] if live.has(n) else []; live[n] = [c, L]; c.draw.connect(func() -> void: sketch(c, live[n][1]))
-func live_(n: String, L: Array, z: Variant) -> void:
+func live_(n: String, L: Array, z: Variant, full := Vector2.ZERO) -> void:
 	if z == null:
-		if live.has(n): live[n][1] = L; if is_instance_valid(live[n][0]): live[n][0].queue_redraw()
+		if live.has(n):
+			live[n][1] = L; var q: Variant = live[n][0]
+			if is_instance_valid(q): # the picture may have changed its size after the page was laid out
+				if full.x > 0 and q.get_parent() is Control and not q.scale.is_equal_approx(q.get_parent().size / full): q.scale = q.get_parent().size / full
+				q.queue_redraw()
 		else: live[n] = [null, L]
 		return
 	if not live.has(n): var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.set_anchors_preset(Control.PRESET_FULL_RECT); c.set_meta("z", int(z)); live[n] = [c, []]; root.add_child(c); root.move_child(c, 0); c.draw.connect(func() -> void: sketch(c, live[n][1]))

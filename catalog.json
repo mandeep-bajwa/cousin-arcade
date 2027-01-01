@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 132,
+  "rev": 134,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -34,7 +34,7 @@
         "path": "art/cousin-crossfire-next.jpg",
         "sha256": "c78c4f625ca9d941d1323eb51145e4455ca1e7b676d2cb803cc79d280b08c84b"
       },
-      "version": "1.3.1",
+      "version": "1.4",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -50,17 +50,27 @@
         "cousin-crossfire-next-art2",
         "cousin-crossfire-next-art3",
         "cousin-crossfire-next-art4",
+        "cousin-crossfire-next-art5",
         "godot-win",
         "godot-mac"
       ],
       "package": {
-        "path": "packages/cousin-crossfire-next-1.3.1.zip",
-        "sha256": "9475e09aa73205b124f54a794e71b4f4a57086e557d1bcd271710ba0eee5b3d0",
-        "size": 6150031
+        "path": "packages/cousin-crossfire-next-1.4.zip",
+        "sha256": "e7ecb07a01751745d649b3d126d6142503aa7ecc94aa3b31e4062384a4b33f15",
+        "size": 6165868
       },
-      "updated": "2026-12-31",
+      "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.4",
+          "date": "2027-01-01",
+          "items": [
+            "Every tank is rebuilt in detail: four real turrets with hatches, bedrolls and smoke pots, bolted hulls, rolling tracks, and your camouflage painted over all of it",
+            "New explosions: fire that curls up and turns into smoke, bigger for bigger shells",
+            "Fixed: in some window sizes the names, health bars and aiming dots floated high above the tanks"
+          ]
+        },
         {
           "version": "1.3.1",
           "date": "2026-12-31",
@@ -1224,6 +1234,12 @@
       "path": "packages/native-rubber-regime-next-art6-5f74fca6.zip",
       "sha256": "5f74fca6ff1ea59c61ae0bf62c3a78dc622daa00bed757d39ce37a2f6f089332",
       "size": 5246690,
+      "native": 1
+    },
+    "cousin-crossfire-next-art5": {
+      "path": "packages/native-cousin-crossfire-next-art5-dcc234eb.zip",
+      "sha256": "dcc234eb6a5d51e096b380f07d535ac6f81d8cd616058240c1290697adabbbf3",
+      "size": 2802369,
       "native": 1
     }
   }

@@ -16,6 +16,8 @@
     ring(x, y, z, r, col) { this.ell(this.R, x, y, z, r, 1, r, 0, col); }
     rod(ax, ay, az, bx, by, bz, r, col, b = this.C, r2 = r) { bcyl(b.id, this.flash, this.glow, this.mt, ax, ay, az, bx, by, bz, r, r2, col); }
     bar(ax, ay, az, bx, by, bz, w, col, t = w) { bcyl(this.B.id, this.flash, this.glow, this.mt, ax, ay, az, bx, by, bz, w, t, col); }
+    /* a real model from core/models.gd: which one, where, which way it looks, its colour, camouflage, size, how far it leans */
+    toy(b, i, x, y, z, yaw, col, camo = 0, s = 1, p = 0) { const S = Math.sin(yaw) * s, C = Math.cos(yaw) * s, q = Math.sin(p), c = Math.cos(p); bput(b.id, this.flash, this.glow, i + camo * 64, C, 0, -S, S * q, c * s, C * q, S * c, -q * s, C * c, x, y, z, col); }
     spike(ax, ay, az, bx, by, bz, r, col) { bcyl(this.K.id, this.flash, this.glow, this.mt, ax, ay, az, bx, by, bz, r, r, col); }
     /* a circle standing up, facing the camera */
     hoop(x, y, z, r, w, col, n = 20, a0 = 0, a1 = 6.2832) { let px, py; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (i) this.rod(px, py, z, X, Y, z, w, col); px = X; py = Y; } }

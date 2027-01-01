@@ -1,6 +1,6 @@
 class_name Shapes extends Node3D
 ## The simple shapes everything is made of: a few meshes, drawn many times over from the lists the game keeps.
-var mats: Array = []; var mm: Array[MultiMesh] = []; var live: bool; var first: int; var host: Host; var nodes: Array[MultiMeshInstance3D] = []
+var mats: Array = []; var mm: Array[MultiMesh] = []; var live: bool; var first: int; var host: Host; var nodes: Array[MultiMeshInstance3D] = []; var mute: Array = []
 const HEAD := """shader_type spatial; render_mode cull_%s;
 varying vec3 wp; varying vec3 wn; varying flat vec4 own; varying float ao; varying vec3 lm; varying vec3 lu; varying vec3 ln;
 uniform sampler2D aC : source_color, filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D aN : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D bC : source_color, filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D bN : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D cC : source_color, filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D cN : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D det : filter_linear_mipmap, repeat_enable; uniform vec3 aM; uniform vec3 bM; uniform vec3 cM;
@@ -63,6 +63,7 @@ func start(h: Host, id0: int, moving: bool, o := {}) -> void:
 			k.set_shader_parameter("det", Mats.pic("detail")); k.set_shader_parameter("rough", (.42 if i != 2 else .5) if moving else .85); k.set_shader_parameter("shine", .5 if moving else .25); k.set_shader_parameter("coat", .55 if moving and i != 2 else .25 if moving else 0.0); k.set_shader_parameter("round_", (.05 if moving else .07) if i == 2 else 0.0); q.material_override = k; mats.append(k)
 func fill(k: float) -> void:
 	for i in 6:
+		if i in mute: continue # lent to Models
 		var b := host.vm.floats("~%d %.4f" % [first + i, k]); var n := b.size() / 20; var m := mm[i]; nodes[i].visible = n > 0; if n == 0: m.visible_instance_count = 0; continue
 		if m.instance_count < n or not live: m.instance_count = 0; m.instance_count = n if not live else nearest_po2(n + 32)
 		if b.size() < m.instance_count * 20: b.resize(m.instance_count * 20)
