@@ -8,7 +8,7 @@ var yaw := 0.0; var cy := 0.0; var snap := true; var bk := false; var shake := 0
 static func thing(n: String) -> Node3D: var m := Rider.load_(n); Rider.dress(m); return m
 func setup(w: Dictionary, h: Host, p: Place, g: Gfx, c: Camera3D, sn: Sound) -> void:
 	W = w; host = h; place = p; gfx = g; cam = c; snd = sn; me = int(w.me)
-	Rider.coats_ = [0, 0, 5, 7, 10][clampi(int(gfx.v.shadow), 0, 4)]
+	Rider.coats_ = [0, 0, 5, 7, 10 if int(gfx.v.ao) > 3 else 8][clampi(int(gfx.v.shadow), 0, 4)]
 	for i in w.cars.size(): var r := Rider.new(); add_child(r); r.setup(host, w.cars[i], i == me); V.append(r); anch.append(anchor()); if w.id == "reef": r.air()
 		await get_tree().process_frame
 	for m: Array in w.move:

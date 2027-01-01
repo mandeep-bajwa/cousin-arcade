@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 150,
+  "rev": 152,
   "launcher": {
     "version": "1.11.0",
     "shell": 1,
@@ -495,7 +495,7 @@
         "path": "art/sukhu-speedway-next.jpg",
         "sha256": "438e8af73503c3b5571c2e8b817fb538f0dd06b594188eef02b0631c7e7b3c34"
       },
-      "version": "1.5",
+      "version": "1.5.1",
       "native": {
         "win32": {
           "engine": "godot-win",
@@ -519,13 +519,22 @@
         "godot-mac"
       ],
       "package": {
-        "path": "packages/sukhu-speedway-next-1.5.zip",
-        "sha256": "ff5c4b38fe9d53b92f674829f48180e35c167db1bf5d721d737531fb76beadd0",
-        "size": 6282948
+        "path": "packages/sukhu-speedway-next-1.5.1.zip",
+        "sha256": "8b946bc3f43a579893fd9018f320beda48df95e03e89cf9209143b3f38e1ed64",
+        "size": 6285479
       },
       "updated": "2027-01-01",
       "added": "2026-12-27",
       "notes": [
+        {
+          "version": "1.5.1",
+          "date": "2027-01-01",
+          "items": [
+            "Ultra is lighter on the graphics card: shadows, corner shading, bounced light and reflections are worked out more cheaply, and a 4K screen is filled from a smaller, sharpened picture",
+            "Fur takes less work on Ultra",
+            "New setting, Hold 60 frames a second: when the card cannot keep up, the picture is drawn a little smaller and sharpened. It is on unless you switch it off"
+          ]
+        },
         {
           "version": "1.5",
           "date": "2027-01-01",
@@ -590,13 +599,6 @@
           "items": [
             "The complete game: every track, arena, weapon, cup and vehicle, the garage, and online rooms for up to eight.",
             "Graphics settings from Lowest to Ultra, single options, and an automatic mode."
-          ]
-        },
-        {
-          "version": "0.1",
-          "date": "2026-12-27",
-          "items": [
-            "First look at the new version: Sunburn Bay, seven rivals, seven vehicles and eleven drivers"
           ]
         }
       ],
